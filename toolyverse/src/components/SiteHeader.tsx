@@ -13,18 +13,18 @@ export function SiteHeader({ viewer, announcement }: { viewer: Viewer; announcem
           {announcement}
         </div>
       ) : null}
-      <div className="mx-auto flex max-w-[1180px] items-center gap-6 px-4 py-3 sm:px-6">
+      <div className="mx-auto flex max-w-[1180px] items-center gap-6 px-4 py-3 sm:px-6 lg:gap-4 xl:gap-6">
         <Link href="/" aria-label="Toolyverse home" className="shrink-0">
           <Logo />
         </Link>
         <nav aria-label="Tool categories" className="hidden flex-1 items-center gap-0.5 lg:flex">
           {CATEGORIES.map((c) => (
-            <Link key={c.id} href={categoryPath(c)} className="rounded-xs px-2.5 py-1.5 whitespace-nowrap text-[0.93rem] font-medium text-ink-2 hover:bg-paper-2 hover:text-ink">
+            <Link key={c.id} href={categoryPath(c)} className="rounded-xs px-1.5 py-1.5 whitespace-nowrap text-[0.86rem] font-medium text-ink-2 hover:bg-paper-2 hover:text-ink xl:px-2.5 xl:text-[0.93rem]">
               {c.name}
             </Link>
           ))}
         </nav>
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ml-auto flex shrink-0 items-center gap-2 whitespace-nowrap">
           {viewer ? (
             <>
               {isStaff(viewer.role) && (

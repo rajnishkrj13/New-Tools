@@ -5,7 +5,7 @@ export const alt = 'Toolyverse';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
-const ACCENT: Record<string, string> = { pdf: '#c0402b', image: '#2a6a8a', gst: '#2c6a45', convert: '#8a5d16' };
+const ACCENT: Record<string, string> = { pdf: '#c0402b', image: '#2a6a8a', gst: '#2c6a45', convert: '#8a5d16', typing: '#8a3b6a' };
 
 /** The picture shown when a tool or drawer is shared on WhatsApp, X or LinkedIn. */
 export default async function Image({ params }: { params: Promise<{ slug: string }> }) {

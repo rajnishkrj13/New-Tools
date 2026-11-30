@@ -23,6 +23,7 @@
   --convert: #8a5d16;
   --qr: #5b4a8a;
   --tally: #1f5c74;
+  --typing: #8a3b6a;
   --ok: #2c6a45;
   --warn: #9a6a00;
   --bad: #b3261e;
@@ -46,6 +47,7 @@
     --convert: #d39b3f;
     --qr: #a593d8;
     --tally: #5fb1cf;
+    --typing: #d98bb8;
     --ok: #5fae7c;
     --warn: #e0b04a;
     --bad: #f07067;
@@ -69,6 +71,7 @@
   --color-convert: var(--convert);
   --color-qr: var(--qr);
   --color-tally: var(--tally);
+  --color-typing: var(--typing);
   --color-ok: var(--ok);
   --color-warn: var(--warn);
   --color-bad: var(--bad);

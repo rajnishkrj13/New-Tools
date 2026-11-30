@@ -149,7 +149,10 @@ async function ToolPage({ tool }: { tool: Tool }) {
   const url = `${SITE.url}${toolPath(tool)}`;
   // Big working screens get the full width; the help text stays at reading width.
   const runs = tool.opens ?? tool.slug;
-  const wide = ['pdf-editor', 'gstr1-to-excel', 'gstr3b-to-excel', 'gstr1-vs-gstr3b', 'gstr2b-merger', 'gstr2b-vs-purchase-register', 'tally-journal-entry-excel', 'excel-to-tally-xml-converter', 'tally-xml-import', 'tally-xml-export', 'tally-xml-converter', 'pdf-to-excel', 'pdf-to-word', 'word-to-excel'].includes(runs);
+  // Typing pages also describe the page itself, and leave out FAQPage: Google now shows FAQ results
+  // only for government and health sites, and the typing pages were built after that change.
+  const typing = tool.category === 'typing';
+  const wide =['pdf-editor', 'gstr1-to-excel', 'gstr3b-to-excel', 'gstr1-vs-gstr3b', 'gstr2b-merger', 'gstr2b-vs-purchase-register', 'tally-journal-entry-excel', 'excel-to-tally-xml-converter', 'tally-xml-import', 'tally-xml-export', 'tally-xml-converter', 'pdf-to-excel', 'pdf-to-word', 'word-to-excel'].includes(runs);
 
   return (
     <article lang={tool.lang}>
@@ -162,7 +165,7 @@ async function ToolPage({ tool }: { tool: Tool }) {
               name: tool.name,
               url,
               description: tool.description,
-              applicationCategory: tool.category === 'gst' || tool.category === 'tally' ? 'FinanceApplication' : 'UtilitiesApplication',
+              applicationCategory: tool.category === 'gst' || tool.category === 'tally' ? 'FinanceApplication' : typing ? 'EducationalApplication' : 'UtilitiesApplication',
               operatingSystem: 'Any (runs in the browser)',
               browserRequirements: 'Requires JavaScript',
               isAccessibleForFree: true,
@@ -178,10 +181,26 @@ async function ToolPage({ tool }: { tool: Tool }) {
               { name: cat.name, href: categoryPath(cat) },
               { name: tool.name, href: toolPath(tool) },
             ]),
-            {
-              '@type': 'FAQPage',
-              mainEntity: tool.faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1') } })),
-            },
+            ...(typing
+              ? [
+                  {
+                    '@type': 'WebPage',
+                    '@id': `${url}#webpage`,
+                    url,
+                    name: tool.title,
+                    description: tool.description,
+                    inLanguage: 'en-IN',
+                    isPartOf: { '@id': `${SITE.url}/#website` },
+                    dateModified: tool.updated ?? CONTENT_UPDATED,
+                    mainEntity: { '@type': 'WebApplication', name: tool.name, url },
+                  },
+                ]
+              : [
+                  {
+                    '@type': 'FAQPage',
+                    mainEntity: tool.faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1') } })),
+                  },
+                ]),
           ],
         }}
       />

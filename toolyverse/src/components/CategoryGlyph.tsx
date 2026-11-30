@@ -47,6 +47,21 @@ export function CategoryGlyph({ id, size = 40 }: { id: CategoryId; size?: number
         <text x="20" y="28.5" textAnchor="middle" fontSize="10" fontFamily="var(--font-mono)" fontWeight="700" fill={c}>₹%</text>
       </svg>
     );
+  if (id === 'typing')
+    return (
+      <svg {...common}>
+        <rect x="3" y="11" width="34" height="20" rx="2" fill="var(--card)" stroke="var(--ink)" strokeWidth="1.6" />
+        {[7, 12, 17, 22, 27].map((x) => (
+          <rect key={x} x={x} y="15" width="3.4" height="3.4" fill="var(--ink-3)" />
+        ))}
+        {[9.5, 14.5, 19.5, 24.5].map((x) => (
+          <rect key={x} x={x} y="20.5" width="3.4" height="3.4" fill="var(--ink-3)" />
+        ))}
+        <rect x="32" y="15" width="2.6" height="8.9" fill={c} />
+        <rect x="12" y="26" width="16" height="2.6" fill={c} />
+        <path d="M13 7h14" stroke={c} strokeWidth="2" strokeLinecap="round" />
+      </svg>
+    );
   if (id === 'tally')
     return (
       <svg {...common}>

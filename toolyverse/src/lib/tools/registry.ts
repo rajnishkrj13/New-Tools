@@ -1,6 +1,7 @@
 import { EDITOR_PAGES } from './editor-pages';
 import { LANDING_PAGES } from './landing-pages';
 import { QR_PAGES, QR_SCANNER, QR_TOOL } from './qr-pages';
+import { TYPING_PAGES, TYPING_TOOL } from './typing-pages';
 import { TALLY_PAGES, TALLY_TOOLS } from './tally-pages';
 import { DOC_TOOLS } from './document-pages';
 
@@ -10,7 +11,7 @@ import { DOC_TOOLS } from './document-pages';
  * src/tools/<slug>.tsx; this file is plain data so both server and browser can read it.
  */
 
-export type CategoryId = 'pdf' | 'image' | 'qr' | 'gst' | 'tally' | 'convert';
+export type CategoryId = 'pdf' | 'image' | 'qr' | 'gst' | 'tally' | 'typing' | 'convert';
 
 export interface Category {
   id: CategoryId;
@@ -294,6 +295,36 @@ export const CATEGORIES: Category[] = [
         h2: 'Free, and they never expire',
         body: [
           'Many QR sites make “dynamic” codes that point to their own server and stop working when a free trial ends. Codes made here hold your link or details inside the pattern itself, so they keep working without Toolyverse, for as long as what they point to exists. See the [Free QR Code Generator](/free-qr-code-generator) page for the difference.',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'typing',
+    slug: 'typing-tools',
+    name: 'Typing tools',
+    mark: 'Ty',
+    blurb: 'English and Hindi typing tests and lessons, from beginner to professional.',
+    title: 'Typing Tests & Practice – English and Hindi, Free',
+    description: 'Free English and Hindi typing tests and lessons: 1 to 10 minute tests, six levels, keyword drills, InScript and phonetic Hindi, progress and certificates.',
+    intro:
+      'Typing tests and lessons that run in your browser, in English and in Hindi. Measure your speed in a timed test, climb six levels from Beginner to Professional, or drill the words you use at work. No sign-up, and your progress stays on your device.',
+    sections: [
+      {
+        h2: 'Which typing page do I need?',
+        list: [
+          'Measure your speed: the [Typing Test](/typing-test), a quick [1 Minute Typing Test](/one-minute-typing-test), a [Typing Speed Test](/typing-speed-test) on paragraphs, or the exam-style [5 Minute Typing Test](/five-minute-typing-test).',
+          'English: the [English Typing Test](/english-typing-test) and [English Typing Practice](/english-typing-practice) in six levels.',
+          'Hindi: the [Hindi Typing Test](/hindi-typing-test) and [Hindi Typing Practice](/hindi-typing-practice), with InScript, phonetic or your own keyboard.',
+          'Starting out: [Typing Practice for Beginners](/typing-practice-for-beginners).',
+          'Words you use at work: [English](/english-keyword-typing-practice) and [Hindi](/hindi-keyword-typing-practice) keyword practice.',
+          'Guides: [How to Type in Hindi](/how-to-type-in-hindi) and [How to Increase Typing Speed](/how-to-increase-typing-speed).',
+        ],
+      },
+      {
+        h2: 'How speed and accuracy are measured',
+        body: [
+          'A word is five characters, spaces included. Net WPM counts only the characters you typed correctly; gross WPM counts everything you typed; accuracy is the share typed correctly. Hindi is counted the same way in Unicode characters, so a vowel sign or a halant is a character too. Every test runs in your browser, and nothing you type is sent anywhere.',
         ],
       },
     ],
@@ -1591,7 +1622,7 @@ export const TOOLS: Tool[] = [
 
 // Landing pages for each PDF editor search intent (sign, fill forms, OCR, redact...), and for
 // the exact searches people make for the other tools (compress to 20 KB, PNG to JPG...).
-TOOLS.push(...EDITOR_PAGES, ...LANDING_PAGES, QR_TOOL, ...QR_PAGES, QR_SCANNER, ...TALLY_TOOLS, ...TALLY_PAGES, ...DOC_TOOLS);
+TOOLS.push(...EDITOR_PAGES, ...LANDING_PAGES, QR_TOOL, ...QR_PAGES, QR_SCANNER, TYPING_TOOL, ...TYPING_PAGES, ...TALLY_TOOLS, ...TALLY_PAGES, ...DOC_TOOLS);
 
 export const toolBySlug = new Map(TOOLS.map((t) => [t.slug, t]));
 export const categoryById = new Map(CATEGORIES.map((c) => [c.id, c]));

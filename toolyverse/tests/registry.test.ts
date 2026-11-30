@@ -3,6 +3,8 @@ import { CATEGORIES, TOOLS, toolBySlug } from '../src/lib/tools/registry';
 import { LANDING_PAGES } from '../src/lib/tools/landing-pages';
 import { QR_PAGES } from '../src/lib/tools/qr-pages';
 import { TALLY_PAGES } from '../src/lib/tools/tally-pages';
+import { TYPING_PAGES } from '../src/lib/tools/typing-pages';
+import { levelById } from '../src/lib/typing/content';
 import { isQrType } from '../src/lib/qr/payload';
 import { config as proxyConfig } from '../src/proxy';
 
@@ -63,8 +65,15 @@ describe('tool and landing page catalogue', () => {
       'excel-to-tally-xml-converter': (p) => p.source === 'xml',
       'tally-xml-import': (p) => p.accept === 'excel',
       'qr-code-generator': (p) => (p.type === undefined || isQrType(p.type)) && (p.logo === undefined || ['on', 'off'].includes(p.logo)) && (p.mode === undefined || p.mode === 'bulk'),
+      'typing-test': (p) =>
+        Object.keys(p).every((k) => ['lang', 'tab', 'minutes', 'level', 'input'].includes(k)) &&
+        (p.lang === undefined || ['en', 'hi'].includes(p.lang)) &&
+        (p.tab === undefined || ['test', 'levels', 'keywords', 'progress'].includes(p.tab)) &&
+        (p.minutes === undefined || (Number(p.minutes) >= 1 && Number(p.minutes) <= 60)) &&
+        (p.level === undefined || !!levelById(p.level)) &&
+        (p.input === undefined || ['own', 'inscript', 'phonetic'].includes(p.input)),
     };
-    for (const t of [...LANDING_PAGES, ...QR_PAGES, ...TALLY_PAGES]) {
+    for (const t of [...LANDING_PAGES, ...QR_PAGES, ...TALLY_PAGES, ...TYPING_PAGES]) {
       expect(toolBySlug.has(t.opens!), `${t.slug} opens ${t.opens}`).toBe(true);
       expect(toolBySlug.get(t.opens!)!.opens, `${t.slug} must open a tool, not another landing page`).toBeUndefined();
       if (t.preset) expect(known[t.opens!]?.(t.preset), `${t.slug} preset ${JSON.stringify(t.preset)}`).toBe(true);
