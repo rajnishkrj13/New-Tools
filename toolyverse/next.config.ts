@@ -6,6 +6,9 @@ const nextConfig: NextConfig = {
   // (Cache Components would prerender at build time, which needs the database during the build.)
   serverExternalPackages: ['@electric-sql/pglite', 'pg'],
   poweredByHeader: false,
+  // experimental.inlineCss was tried (Nov 2026) and left off: Next 16 puts the stylesheet into each
+  // page three times (the <style> tag and twice in the page data), so pages grew by 32-35 KB
+  // compressed to save one ~11 KB request, and the CSS file could no longer be cached.
   turbopack: {
     // The site imports shared code from ../pdf-editor, so the project root is the repository.
     root: path.join(__dirname, '..'),
@@ -23,7 +26,8 @@ const nextConfig: NextConfig = {
         headers: [
           { key: 'X-Content-Type-Options', value: 'nosniff' },
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
-          { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
+          // The camera only for this site's own pages (the QR Code Scanner); no microphone or location.
+          { key: 'Permissions-Policy', value: 'camera=(self), microphone=(), geolocation=()' },
         ],
       },
       {

@@ -11,7 +11,8 @@
   --card: #fbfaf6;
   --ink: #1b1915;
   --ink-2: #47433b;
-  --ink-3: #777064;
+  /* 5.2:1 on paper, 4.7:1 on paper-2: readable small text (WCAG AA needs 4.5:1). */
+  --ink-3: #6b6458;
   --rule: #d8d0c0;
   --rule-2: #c3b9a5;
   --signal: #d4452a;

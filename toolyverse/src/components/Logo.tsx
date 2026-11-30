@@ -14,7 +14,8 @@ export function Logo() {
   return (
     <span className="flex items-center gap-2">
       <LogoMark />
-      <span className="display text-[1.45rem] font-bold tracking-tight">
+      {/* 24 px makes the wordmark "large text" for contrast rules, so the red "verse" (4:1) passes. */}
+      <span className="display text-[1.5rem] font-bold tracking-tight">
         Tooly<span className="text-signal">verse</span>
       </span>
     </span>

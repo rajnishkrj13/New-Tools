@@ -10,7 +10,8 @@ import { allToolStates } from '@/lib/tools/settings';
 import './globals.css';
 
 const plexSans = IBM_Plex_Sans({ variable: '--font-plex-sans', subsets: ['latin'], weight: ['400', '500', '600'], display: 'swap' });
-const plexCondensed = IBM_Plex_Sans_Condensed({ variable: '--font-plex-condensed', subsets: ['latin'], weight: ['500', '600', '700'], display: 'swap' });
+// Headings use 600 and the logo 700; 500 was never used and only delayed the first screen.
+const plexCondensed = IBM_Plex_Sans_Condensed({ variable: '--font-plex-condensed', subsets: ['latin'], weight: ['600', '700'], display: 'swap' });
 const plexMono = IBM_Plex_Mono({ variable: '--font-plex-mono', subsets: ['latin'], weight: ['400', '600'], display: 'swap' });
 
 export const metadata: Metadata = {
