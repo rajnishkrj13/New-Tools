@@ -123,26 +123,35 @@ export function statsOf(c: Compared, ms: number, errors: number): Stats {
   };
 }
 
+export interface Mistakes {
+  count: number;
+  /** "word:position" of each mistake made inside a word of the text (not past its end). */
+  spots: string[];
+}
+
 /**
  * Mistakes made by one change of the typed text: each character added at a place where it does
  * not match the target counts once, even if it is corrected later. Deleting never counts.
  */
-export function newMistakes(target: string, before: string, after: string): number {
+export function mistakesOf(target: string, before: string, after: string): Mistakes {
   const a = norm(before);
   const b = norm(after);
   if (b.length <= a.length || !b.startsWith(a)) {
     // Not a plain addition (a correction, or an IME replacing letters): count the changed tail only.
     let k = 0;
     while (k < a.length && k < b.length && a[k] === b[k]) k++;
-    if (b.length <= k) return 0;
+    if (b.length <= k) return { count: 0, spots: [] };
     return mistakesIn(target, b, k);
   }
   return mistakesIn(target, b, a.length);
 }
 
-function mistakesIn(target: string, typed: string, from: number): number {
+export const newMistakes = (target: string, before: string, after: string) => mistakesOf(target, before, after).count;
+
+function mistakesIn(target: string, typed: string, from: number): Mistakes {
   const tw = cleanText(target).split(' ');
   let n = 0;
+  const spots: string[] = [];
   let word = 0;
   let pos = 0;
   const chars = cp(typed);
@@ -160,11 +169,35 @@ function mistakesIn(target: string, typed: string, from: number): number {
     }
     if (start >= from) {
       const t = tw[word] ? cp(tw[word]) : [];
-      if (pos >= t.length || t[pos] !== ch) n++;
+      if (pos >= t.length || t[pos] !== ch) {
+        n++;
+        if (pos < t.length) spots.push(`${word}:${pos}`);
+      }
     }
     pos++;
   }
-  return n;
+  return { count: n, spots };
+}
+
+/** Per character of the text: how often it was reached, and how often typed wrong. */
+export type Tally = Record<string, { tries: number; wrong: number }>;
+
+/**
+ * Each character of the text that was reached counts as a try; it counts as wrong if it is wrong or
+ * skipped in the end, or was mistyped on the way (`spots` from mistakesOf, corrected or not).
+ */
+export function tallyOf(c: Compared, spots: Iterable<string>): Tally {
+  const slipped = new Set(spots);
+  const out: Tally = {};
+  c.words.forEach((w, i) => {
+    const reached = Math.min(w.target.length, w.done ? w.target.length : w.typed.length);
+    for (let j = 0; j < reached; j++) {
+      const t = (out[w.target[j]] ??= { tries: 0, wrong: 0 });
+      t.tries++;
+      if (w.states[j] !== 'correct' || slipped.has(`${i}:${j}`)) t.wrong++;
+    }
+  });
+  return out;
 }
 
 /** Rounded for display. */

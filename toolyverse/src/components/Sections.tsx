@@ -79,7 +79,7 @@ export function Sections({ sections }: { sections: Section[] }) {
           {s.images && (
             <div className="mb-4 grid max-w-[68rem] grid-cols-2 gap-4 lg:grid-cols-4">
               {s.images.map((im) => (
-                <figure key={im.src} className="m-0">
+                <figure key={im.src} className={`m-0 ${im.wide ? 'col-span-2 lg:col-span-4' : ''}`}>
                   {/* Plain images: small, already sized, and their own address is what image search lists. */}
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={im.src} alt={im.alt} width={im.width} height={im.height} loading="lazy" decoding="async" className="h-auto w-full border border-rule bg-white" />
@@ -87,6 +87,18 @@ export function Sections({ sections }: { sections: Section[] }) {
                 </figure>
               ))}
             </div>
+          )}
+          {s.downloads && (
+            <ul className="mb-4 space-y-2">
+              {s.downloads.map((d) => (
+                <li key={d.href} className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <a href={d.href} download className="btn !no-underline">
+                    {d.label}
+                  </a>
+                  {d.note && <span className="text-[0.88rem] text-ink-3">{d.note}</span>}
+                </li>
+              ))}
+            </ul>
           )}
         </section>
       ))}

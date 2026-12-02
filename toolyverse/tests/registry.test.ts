@@ -1,3 +1,5 @@
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { CATEGORIES, TOOLS, toolBySlug } from '../src/lib/tools/registry';
 import { LANDING_PAGES } from '../src/lib/tools/landing-pages';
@@ -5,6 +7,7 @@ import { QR_PAGES } from '../src/lib/tools/qr-pages';
 import { TALLY_PAGES } from '../src/lib/tools/tally-pages';
 import { TYPING_PAGES } from '../src/lib/tools/typing-pages';
 import { levelById } from '../src/lib/typing/content';
+import { EXAMS, examById } from '../src/lib/typing/exams';
 import { isQrType } from '../src/lib/qr/payload';
 import { config as proxyConfig } from '../src/proxy';
 
@@ -55,6 +58,18 @@ describe('tool and landing page catalogue', () => {
     for (const c of CATEGORIES) for (const href of linksIn(textOf(c))) expect(pages.has(href), `${c.slug} → ${href}`).toBe(true);
   });
 
+  it('offers only pictures and downloads that exist', () => {
+    for (const t of [...TOOLS, ...CATEGORIES])
+      for (const s of t.sections ?? []) {
+        for (const im of s.images ?? []) expect(existsSync(join('public', im.src)), `${t.slug} → ${im.src}`).toBe(true);
+        for (const d of s.downloads ?? []) expect(existsSync(join('public', d.href)), `${t.slug} → ${d.href}`).toBe(true);
+      }
+  });
+
+  it('gives every exam format its own practice page', () => {
+    for (const e of EXAMS) expect(TYPING_PAGES.filter((p) => p.preset?.exam === e.id).map((p) => p.slug), e.id).toEqual([`${e.id}-typing-test`]);
+  });
+
   it('opens a real tool on every landing page, set up with values that tool understands', () => {
     const known: Record<string, (p: Record<string, string>) => boolean> = {
       'compress-image': (p) => Number(p.kb) > 0,
@@ -66,9 +81,10 @@ describe('tool and landing page catalogue', () => {
       'tally-xml-import': (p) => p.accept === 'excel',
       'qr-code-generator': (p) => (p.type === undefined || isQrType(p.type)) && (p.logo === undefined || ['on', 'off'].includes(p.logo)) && (p.mode === undefined || p.mode === 'bulk'),
       'typing-test': (p) =>
-        Object.keys(p).every((k) => ['lang', 'tab', 'minutes', 'level', 'input'].includes(k)) &&
+        Object.keys(p).every((k) => ['lang', 'tab', 'minutes', 'level', 'input', 'exam'].includes(k)) &&
         (p.lang === undefined || ['en', 'hi'].includes(p.lang)) &&
-        (p.tab === undefined || ['test', 'levels', 'keywords', 'progress'].includes(p.tab)) &&
+        (p.tab === undefined || ['test', 'levels', 'drills', 'keywords', 'progress'].includes(p.tab)) &&
+        (p.exam === undefined || (!!examById(p.exam) && examById(p.exam)!.langs.includes((p.lang ?? 'en') as 'en' | 'hi'))) &&
         (p.minutes === undefined || (Number(p.minutes) >= 1 && Number(p.minutes) <= 60)) &&
         (p.level === undefined || !!levelById(p.level)) &&
         (p.input === undefined || ['own', 'inscript', 'phonetic'].includes(p.input)),

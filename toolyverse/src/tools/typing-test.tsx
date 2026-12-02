@@ -2,23 +2,28 @@
 
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import { LEVELS, keywordText, levelById, levelText, loadTexts, parseKeywords, testText, type KeywordMode, type Lang, type Level, type LevelId, type Texts } from '@/lib/typing/content';
-import type { Compared, Stats } from '@/lib/typing/engine';
+import { LEVELS, drillText, keywordText, levelById, levelText, loadTexts, parseKeywords, testText, weakText, type KeywordMode, type Lang, type Level, type LevelId, type Texts } from '@/lib/typing/content';
+import type { Compared, Stats, Tally } from '@/lib/typing/engine';
+import { EXAMS, examById, needText, type Exam } from '@/lib/typing/exams';
 import type { HindiInput } from '@/lib/typing/layouts';
-import { addSession, mistyped, passes, progressSnapshot, recordKeywords, recordLevel, serverProgress, sessionOf, subscribeProgress, unlocked, updateProgress, type Progress } from '@/lib/typing/progress';
+import { addSession, mistyped, passes, progressSnapshot, recordChars, recordKeywords, recordLevel, serverProgress, sessionOf, showChar, subscribeProgress, unlocked, updateProgress, weakChars, type Progress } from '@/lib/typing/progress';
 import { Bench, Notice, Segmented, type ToolProps } from './kit';
 import { Dashboard } from './typing/Dashboard';
 import { Exercise, type Run } from './typing/Exercise';
 import { Results, type Done } from './typing/Results';
 
-type Tab = 'test' | 'levels' | 'keywords' | 'progress';
+type Tab = 'test' | 'levels' | 'drills' | 'keywords' | 'progress';
 const TABS: { value: Tab; label: string }[] = [
   { value: 'test', label: 'Typing test' },
   { value: 'levels', label: 'Practice by level' },
+  { value: 'drills', label: 'Exercises' },
   { value: 'keywords', label: 'Keyword practice' },
   { value: 'progress', label: 'My progress' },
 ];
-const DURATIONS = [1, 2, 5, 10];
+const DURATIONS = [1, 2, 5, 10, 15];
+type ExamId = Exam['id'];
+/** What a run is besides its kind, text and time. */
+type RunOptions = { level?: LevelId; lang?: Lang; exam?: ExamId; drill?: string };
 const isTab = (v?: string): v is Tab => TABS.some((t) => t.value === v);
 
 const HINDI_HELP: Record<HindiInput, React.ReactNode> = {
@@ -38,12 +43,18 @@ const HINDI_HELP: Record<HindiInput, React.ReactNode> = {
 export default function TypingTest(props: ToolProps) {
   const preset = props.preset ?? {};
   const presetMinutes = Number(preset.minutes);
+  const presetExam = examById(preset.exam);
   const [lang, setLang] = useState<Lang>(preset.lang === 'hi' ? 'hi' : 'en');
   const [tab, setTab] = useState<Tab>(isTab(preset.tab) ? preset.tab : 'test');
   const [input, setInput] = useState<HindiInput>(preset.input === 'inscript' || preset.input === 'phonetic' ? preset.input : 'own');
   const [minutes, setMinutes] = useState(presetMinutes >= 1 && presetMinutes <= 60 ? presetMinutes : 1);
   const [customTime, setCustomTime] = useState(!DURATIONS.includes(minutes));
-  const [difficulty, setDifficulty] = useState<LevelId>(levelById(preset.level ?? '')?.id ?? 'intermediate');
+  /** Exam aspirants practise passages, as the exams use. */
+  const [difficulty, setDifficulty] = useState<LevelId>(levelById(preset.level ?? '')?.id ?? (presetExam ? 'expert' : 'intermediate'));
+  const [examId, setExamId] = useState<ExamId | ''>(presetExam?.id ?? '');
+  /** The exam format applies only in a language the exam is typed in. */
+  const exam = examById(examId);
+  const examHere = exam?.langs.includes(lang) ? exam : undefined;
   const [texts, setTexts] = useState<Partial<Record<Lang, Texts>>>({});
   const [failed, setFailed] = useState(false);
   const [run, setRun] = useState<Run | null>(null);
@@ -66,33 +77,46 @@ export default function TypingTest(props: ToolProps) {
     };
   }, [lang, texts]);
 
-  const begin = (kind: Run['kind'], target: string, seconds: number | null, level?: LevelId, l: Lang = lang) => {
+  const begin = (kind: Run['kind'], target: string, seconds: number | null, o: RunOptions = {}) => {
     if (!target) return;
+    const l = o.lang ?? lang;
     seq.current += 1;
     setDone(null);
-    setRun({ id: seq.current, kind, target, seconds, lang: l, input: l === 'hi' ? input : 'own', ...(level ? { level } : {}) });
+    setRun({ id: seq.current, kind, target, seconds, lang: l, input: l === 'hi' ? input : 'own', ...(o.level ? { level: o.level } : {}), ...(o.exam ? { exam: o.exam } : {}), ...(o.drill ? { drill: o.drill } : {}) });
   };
 
   const startTest = () => {
     if (!t) return;
-    const make = () => begin('test', testText(t, difficulty, minutes), minutes * 60, difficulty);
+    const m = examHere ? examHere.minutes : minutes;
+    const make = () => begin('test', testText(t, difficulty, m), m * 60, { level: difficulty, exam: examHere?.id });
     again.current = make;
     make();
   };
   const startLevel = (l: Level) => {
     if (!t) return;
-    const make = () => begin('level', levelText(t, l.id), null, l.id);
+    const make = () => begin('level', levelText(t, l.id), null, { level: l.id });
     again.current = make;
     make();
   };
   const startKeywords = (list: string[], mode: KeywordMode, times: number, l: Lang = lang) => {
-    const make = () => begin('keywords', keywordText(list, mode, times), null, undefined, l);
+    const make = () => begin('keywords', keywordText(list, mode, times), null, { lang: l });
     again.current = make;
     make();
   };
+  /** An exercise; each "New text" draws its words again. */
+  const startDrill = (name: string, text: () => string, l: Lang = lang) => {
+    const make = () => begin('drill', text(), null, { drill: name, lang: l });
+    again.current = make;
+    make();
+  };
+  const startWeak = (l: Lang, letters: string[]) => {
+    const tx = texts[l];
+    if (!tx) return;
+    startDrill('Weak letters', () => weakText(tx, letters), l);
+  };
 
   const onDone = useCallback(
-    (stats: Stats, cmp: Compared) => {
+    (stats: Stats, cmp: Compared, tally: Tally) => {
       if (!run) return;
       const level = run.kind === 'level' && run.level ? levelById(run.level) : undefined;
       let passed = false;
@@ -102,11 +126,12 @@ export default function TypingTest(props: ToolProps) {
         const next = LEVELS[LEVELS.findIndex((x) => x.id === level.id) + 1];
         if (passed && next && !unlocked(progressSnapshot(), run.lang, LEVELS, next.id)) opened = next;
       }
-      setDone({ run, stats, cmp, level, passed, opened });
+      setDone({ run, stats, cmp, tally, level, passed, opened });
       // Saved once, now that the run is over.
       updateProgress((p) => {
         let q = p;
         if (stats.seconds >= 5 && stats.typed >= 5) q = addSession(q, sessionOf(run.lang, run.kind, stats, run.level));
+        if (stats.typed >= 5) q = recordChars(q, run.lang, tally);
         if (level) q = recordLevel(q, run.lang, level, stats);
         if (run.kind === 'keywords') {
           const typedWords = cmp.words.filter((w, i) => w.done || (cmp.complete && i === cmp.words.length - 1));
@@ -177,14 +202,32 @@ export default function TypingTest(props: ToolProps) {
       <div className="mt-5">
         {run ? (
           done ? (
-            <Results done={done} onAgain={() => begin(run.kind, run.target, run.seconds, run.level, run.lang)} onNewText={newText} onSettings={toSettings} />
+            <Results done={done} onAgain={() => begin(run.kind, run.target, run.seconds, run)} onNewText={newText} onSettings={toSettings} />
           ) : (
             <Exercise key={run.id} run={run} onDone={onDone} onNewText={newText} onSettings={toSettings} />
           )
         ) : tab === 'test' ? (
-          <TestSetup lang={lang} ready={!!t} minutes={minutes} setMinutes={setMinutes} customTime={customTime} setCustomTime={setCustomTime} difficulty={difficulty} setDifficulty={setDifficulty} onStart={startTest} />
+          <TestSetup
+            lang={lang}
+            ready={!!t}
+            minutes={minutes}
+            setMinutes={setMinutes}
+            customTime={customTime}
+            setCustomTime={setCustomTime}
+            difficulty={difficulty}
+            setDifficulty={setDifficulty}
+            examId={examId}
+            setExamId={setExamId}
+            onStart={startTest}
+          />
         ) : tab === 'levels' ? (
           <Levels lang={lang} ready={!!t} progress={progress} highlight={preset.level} onStart={startLevel} />
+        ) : tab === 'drills' ? (
+          t ? (
+            <Drills key={lang} texts={t} progress={progress} onStart={(name, text) => startDrill(name, text)} onWeak={(letters) => startWeak(lang, letters)} />
+          ) : (
+            <p className="label">Loading the exercises…</p>
+          )
         ) : tab === 'keywords' ? (
           t ? (
             <Keywords key={lang} texts={t} progress={progress} onStart={startKeywords} />
@@ -198,6 +241,11 @@ export default function TypingTest(props: ToolProps) {
               setLang(l);
               setTab('keywords');
               startKeywords(words, 'repeat', 3, l);
+            }}
+            onLetters={(l) => {
+              // The exercises tab of that language shows the weak letters, ready to start.
+              setLang(l);
+              setTab('drills');
             }}
           />
         )}
@@ -217,13 +265,53 @@ function TestSetup(p: {
   setCustomTime: (b: boolean) => void;
   difficulty: LevelId;
   setDifficulty: (l: LevelId) => void;
+  examId: ExamId | '';
+  setExamId: (e: ExamId | '') => void;
   onStart: () => void;
 }) {
+  const exam = examById(p.examId);
+  const examHere = exam?.langs.includes(p.lang) ? exam : undefined;
+  const minutes = examHere ? examHere.minutes : p.minutes;
   return (
     <div>
+      <div className="mb-5 border border-rule bg-card p-3">
+        <label className="flex flex-wrap items-center gap-3">
+          <span className="label">Exam format</span>
+          <select
+            className="field !w-auto"
+            value={p.examId}
+            onChange={(e) => {
+              const v = e.target.value as ExamId | '';
+              p.setExamId(v);
+              // The exams use passages of ordinary prose.
+              if (v) p.setDifficulty('expert');
+            }}
+          >
+            <option value="">None: choose the time yourself</option>
+            {EXAMS.map((e) => (
+              <option key={e.id} value={e.id}>
+                {e.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        {exam &&
+          (examHere ? (
+            <p className="mt-2 text-[0.88rem] text-ink-2">
+              {examHere.minutes} minutes on a passage, as in the exam. To qualify you need {needText(examHere, p.lang)}. The result says whether you reached it; check the current notice for the exam’s other rules.
+            </p>
+          ) : (
+            <p className="mt-2 text-[0.88rem] text-warn">
+              The {exam.name} is typed in {exam.langs.map((l) => (l === 'en' ? 'English' : 'Hindi')).join(' or ')} only. Switch the language, or this runs as an ordinary test.
+            </p>
+          ))}
+      </div>
       <div className="grid gap-5 md:grid-cols-2">
         <div>
           <span className="label mb-1 block">Duration</span>
+          {examHere ? (
+            <p className="py-2 text-[0.95rem]">{examHere.minutes} minutes, as in the exam</p>
+          ) : (
           <div className="flex flex-wrap items-center gap-2">
             <Segmented
               label="Duration"
@@ -251,6 +339,7 @@ function TestSetup(p: {
               </label>
             )}
           </div>
+          )}
         </div>
         <label className="block">
           <span className="label mb-1 block">Text</span>
@@ -265,7 +354,7 @@ function TestSetup(p: {
       </div>
       <div className="mt-5 flex flex-wrap items-center gap-3">
         <button type="button" className="btn" disabled={!p.ready} onClick={p.onStart}>
-          {p.ready ? `Start the ${p.minutes}-minute ${p.lang === 'hi' ? 'Hindi' : 'English'} test` : 'Loading the texts…'}
+          {p.ready ? `Start the ${minutes}-minute ${examHere ? `${examHere.short} ` : ''}${p.lang === 'hi' ? 'Hindi' : 'English'} test` : 'Loading the texts…'}
         </button>
         <span className="text-[0.88rem] text-ink-3">The timer starts with your first key. Nothing is uploaded: the test runs in your browser.</span>
       </div>
@@ -310,6 +399,58 @@ function Levels({ lang, ready, progress, highlight, onStart }: { lang: Lang; rea
           );
         })}
       </ol>
+    </div>
+  );
+}
+
+// ---- Exercises -----------------------------------------------------------------------------------
+
+function Drills({ texts, progress, onStart, onWeak }: { texts: Texts; progress: Progress; onStart: (name: string, text: () => string) => void; onWeak: (letters: string[]) => void }) {
+  const lang = texts.lang;
+  const weak = weakChars(progress, lang, 6);
+  return (
+    <div>
+      <p className="mb-3 text-[0.92rem] text-ink-2">Short exercises on one group of keys at a time: about 40 words, ending when they are typed. “New text” shuffles the words again.</p>
+      <div className="mb-4 border border-rule bg-card p-4">
+        <p className="label">Your weak letters</p>
+        {weak.length ? (
+          <>
+            <p className="mt-2 flex flex-wrap gap-1.5" lang={lang}>
+              {weak.map((w) => (
+                <span key={w.char} className="border border-rule px-1.5 font-mono" title={`${w.wrong} wrong of ${w.tries}`}>
+                  {showChar(w.char)} <span className="text-ink-3">{Math.round(w.rate * 100)}% wrong</span>
+                </span>
+              ))}
+            </p>
+            <button type="button" className="btn mt-3 !min-h-9" onClick={() => onWeak(weak.map((w) => w.char))}>
+              Practise these letters
+            </button>
+            <p className="mt-1 text-[0.8rem] text-ink-3">From the practice saved in this browser: how often each was typed wrong, counting mistakes you corrected. The exercise is made of words that contain them.</p>
+          </>
+        ) : (
+          <p className="mt-1 text-[0.88rem] text-ink-3">Take a test or two: the letters you mistype most often then collect here, with an exercise made of words that contain them.</p>
+        )}
+      </div>
+      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {texts.drills.map((d) => (
+          <li key={d.id} className="flex flex-col border border-rule bg-card p-4">
+            <p className="display text-[1.2rem]" lang={lang}>
+              {d.name}
+            </p>
+            <p className="mt-1 text-[0.9rem] text-ink-2" lang={lang}>
+              {d.what}
+            </p>
+            <p className="mt-2 truncate font-mono text-[0.85rem] text-ink-3" lang={lang}>
+              {d.words.slice(0, 8).join(' ')} …
+            </p>
+            <div className="mt-auto pt-3">
+              <button type="button" className="btn !min-h-9" onClick={() => onStart(d.name, () => drillText(d.words))}>
+                Start
+              </button>
+            </div>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

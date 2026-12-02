@@ -90,8 +90,10 @@ export interface Section {
   body?: string[];
   list?: string[];
   table?: { head: string[]; rows: string[][] };
-  /** Example pictures (files in /public), shown after the text and listed in the image sitemap. */
-  images?: { src: string; alt: string; caption?: string; width: number; height: number }[];
+  /** Example pictures (files in /public), shown after the text and listed in the image sitemap. `wide` takes the full row (charts). */
+  images?: { src: string; alt: string; caption?: string; width: number; height: number; wide?: boolean }[];
+  /** Files in /public offered as plain downloads, after the pictures. */
+  downloads?: { href: string; label: string; note?: string }[];
 }
 
 /** Date the catalogue's text was last revised; pages without their own date use it. */
@@ -306,19 +308,20 @@ export const CATEGORIES: Category[] = [
     mark: 'Ty',
     blurb: 'English and Hindi typing tests and lessons, from beginner to professional.',
     title: 'Typing Tests & Practice – English and Hindi, Free',
-    description: 'Free English and Hindi typing tests and lessons: 1 to 10 minute tests, six levels, keyword drills, InScript and phonetic Hindi, progress and certificates.',
+    description: 'Free English and Hindi typing tests and lessons: SSC and railway exam practice, six levels, exercises, InScript and phonetic Hindi, and certificates.',
     intro:
-      'Typing tests and lessons that run in your browser, in English and in Hindi. Measure your speed in a timed test, climb six levels from Beginner to Professional, or drill the words you use at work. No sign-up, and your progress stays on your device.',
+      'Typing tests and lessons that run in your browser, in English and in Hindi. Measure your speed in a timed test, practise for an SSC or railway typing test in its own format, climb six levels from Beginner to Professional, or drill the keys and words that slow you down. No sign-up, and your progress stays on your device.',
     sections: [
       {
         h2: 'Which typing page do I need?',
         list: [
           'Measure your speed: the [Typing Test](/typing-test), a quick [1 Minute Typing Test](/one-minute-typing-test), a [Typing Speed Test](/typing-speed-test) on paragraphs, or the exam-style [5 Minute Typing Test](/five-minute-typing-test).',
+          'Government exams: [SSC CHSL](/ssc-chsl-typing-test), [SSC DEST](/ssc-dest-typing-test) and [RRB NTPC](/rrb-ntpc-typing-test) practice in each exam’s format, and the [Government Typing Test](/government-typing-test) guide to the rest.',
           'English: the [English Typing Test](/english-typing-test) and [English Typing Practice](/english-typing-practice) in six levels.',
-          'Hindi: the [Hindi Typing Test](/hindi-typing-test) and [Hindi Typing Practice](/hindi-typing-practice), with InScript, phonetic or your own keyboard.',
-          'Starting out: [Typing Practice for Beginners](/typing-practice-for-beginners).',
+          'Hindi: the [Hindi Typing Test](/hindi-typing-test) and [Hindi Typing Practice](/hindi-typing-practice), with InScript, phonetic or your own keyboard, a printable [InScript Keyboard Chart](/inscript-keyboard-chart), and [Krutidev vs Unicode](/krutidev-vs-unicode) explained.',
+          'Starting out: [Typing Practice for Beginners](/typing-practice-for-beginners), then the [Typing Exercises](/typing-exercises) for each keyboard row and your weak letters.',
           'Words you use at work: [English](/english-keyword-typing-practice) and [Hindi](/hindi-keyword-typing-practice) keyword practice.',
-          'Guides: [How to Type in Hindi](/how-to-type-in-hindi) and [How to Increase Typing Speed](/how-to-increase-typing-speed).',
+          'Guides: [How to Type in Hindi](/how-to-type-in-hindi), [How to Increase Typing Speed](/how-to-increase-typing-speed) and [Average Typing Speed](/average-typing-speed).',
         ],
       },
       {

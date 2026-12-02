@@ -236,7 +236,8 @@ async function ToolPage({ tool }: { tool: Tool }) {
         )}
       </section>
 
-      <div className="mx-auto grid max-w-[1180px] gap-12 px-4 sm:px-6 lg:grid-cols-[1fr_300px]">
+      {/* minmax(0, 1fr): a wide help table scrolls in its own box instead of widening the page on phones. */}
+      <div className="mx-auto grid max-w-[1180px] grid-cols-[minmax(0,1fr)] gap-12 px-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_300px]">
         <div className="prose-tv">
           <h2>{tool.lang === 'hi' ? 'कैसे इस्तेमाल करें' : `How to use ${tool.name}`}</h2>
           <ol className="mt-4 space-y-3">

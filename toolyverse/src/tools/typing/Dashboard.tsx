@@ -1,14 +1,14 @@
 'use client';
 
 import { LEVELS, levelById, type Lang } from '@/lib/typing/content';
-import { mistyped, resetProgress, summary, type Progress } from '@/lib/typing/progress';
+import { mistyped, resetProgress, showChar, summary, weakChars, type Progress } from '@/lib/typing/progress';
 import { langName } from '@/lib/typing/share';
 
 const hours = (s: number) => (s >= 3600 ? `${Math.floor(s / 3600)} h ${Math.round((s % 3600) / 60)} min` : s >= 60 ? `${Math.round(s / 60)} min` : `${Math.round(s)} s`);
-const MODE = { test: 'Test', level: 'Level', keywords: 'Keywords' } as const;
+const MODE = { test: 'Test', level: 'Level', keywords: 'Keywords', drill: 'Exercise' } as const;
 
 /** Everything here is read from this browser's storage; nothing is sent anywhere. */
-export function Dashboard({ progress, onPractise }: { progress: Progress; onPractise: (lang: Lang, words: string[]) => void }) {
+export function Dashboard({ progress, onPractise, onLetters }: { progress: Progress; onPractise: (lang: Lang, words: string[]) => void; onLetters: (lang: Lang) => void }) {
   const s = summary(progress, LEVELS);
   if (!s.sessions)
     return (
@@ -41,6 +41,7 @@ export function Dashboard({ progress, onPractise }: { progress: Progress; onPrac
         {(['en', 'hi'] as const).map((lang) => {
           const p = s[lang];
           const words = mistyped(progress, lang, 8);
+          const letters = weakChars(progress, lang, 6);
           return (
             <div key={lang} className="border border-rule bg-card p-4">
               <p className="flex items-baseline justify-between">
@@ -68,6 +69,21 @@ export function Dashboard({ progress, onPractise }: { progress: Progress; onPrac
                   </p>
                   <button type="button" className="mt-2 text-[0.88rem] underline" onClick={() => onPractise(lang, words.map((w) => w.word))}>
                     Practise these words
+                  </button>
+                </>
+              )}
+              {letters.length > 0 && (
+                <>
+                  <p className="label mt-3">Letters you miss most</p>
+                  <p className="mt-1 flex flex-wrap gap-1.5" lang={lang}>
+                    {letters.map((w) => (
+                      <span key={w.char} className="border border-rule px-1.5 font-mono text-[0.9rem]" title={`${w.wrong} wrong of ${w.tries}`}>
+                        {showChar(w.char)} <span className="text-ink-3">{Math.round(w.rate * 100)}%</span>
+                      </span>
+                    ))}
+                  </p>
+                  <button type="button" className="mt-2 text-[0.88rem] underline" onClick={() => onLetters(lang)}>
+                    Practise these letters
                   </button>
                 </>
               )}

@@ -2,12 +2,13 @@
 
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Lang, LevelId } from '@/lib/typing/content';
-import { compare, newMistakes, statsOf, type CharState, type Compared, type Stats, type WordResult } from '@/lib/typing/engine';
+import { compare, mistakesOf, statsOf, tallyOf, type CharState, type Compared, type Stats, type Tally, type WordResult } from '@/lib/typing/engine';
+import type { Exam } from '@/lib/typing/exams';
 import { INSCRIPT, INSCRIPT_ROWS, KEY_CAP, inscriptChar, phonetic, type HindiInput } from '@/lib/typing/layouts';
 
 export interface Run {
   id: number;
-  kind: 'test' | 'level' | 'keywords';
+  kind: 'test' | 'level' | 'keywords' | 'drill';
   target: string;
   /** Time limit in seconds, for a test; practice runs end when the text is typed. */
   seconds: number | null;
@@ -15,6 +16,10 @@ export interface Run {
   input: HindiInput;
   /** The level practised, or the difficulty of a test's text. */
   level?: LevelId;
+  /** A test taken in an exam's format. */
+  exam?: Exam['id'];
+  /** The exercise practised, by name. */
+  drill?: string;
 }
 
 type Status = 'ready' | 'running' | 'paused' | 'done';
@@ -85,7 +90,7 @@ const elapsedOf = (c: { start: number | null; spent: number }) => c.spent + (c.s
 
 const fmtTime = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
-export function Exercise({ run, onDone, onNewText, onSettings }: { run: Run; onDone: (stats: Stats, cmp: Compared) => void; onNewText: () => void; onSettings: () => void }) {
+export function Exercise({ run, onDone, onNewText, onSettings }: { run: Run; onDone: (stats: Stats, cmp: Compared, tally: Tally) => void; onNewText: () => void; onSettings: () => void }) {
   const [typed, setTyped] = useState('');
   /** Phonetic keyboard: the Roman letters typed so far. */
   const [latin, setLatin] = useState('');
@@ -102,6 +107,8 @@ export function Exercise({ run, onDone, onNewText, onSettings }: { run: Run; onD
   const committed = useRef('');
   /** The mistake count for the clock, which runs outside React's render. */
   const errorsRef = useRef(0);
+  /** Where mistakes were made ("word:position"), corrected or not: they show which letters are weak. */
+  const slips = useRef(new Set<string>());
   /** Set once the run is over: two events for one key (an IME's compositionend and input) must not end it twice. */
   const ended = useRef(false);
   const limitMs = run.seconds ? run.seconds * 1000 : null;
@@ -122,7 +129,7 @@ export function Exercise({ run, onDone, onNewText, onSettings }: { run: Run; onD
       setMs(spent);
       setStatus('done');
       const final = compare(run.target, text);
-      onDone(statsOf(final, spent, errs), final);
+      onDone(statsOf(final, spent, errs), final, tallyOf(final, slips.current));
     },
     [limitMs, onDone, run.target],
   );
@@ -160,6 +167,13 @@ export function Exercise({ run, onDone, onNewText, onSettings }: { run: Run; onD
     if (top > b.scrollTop + line * 1.5 || top < b.scrollTop) b.scrollTo({ top: Math.max(0, top - line), behavior: 'smooth' });
   }, [cmp.cursor.word]);
 
+  /** The mistakes made since the text last counted, noting where they are. */
+  const count = (next: string) => {
+    const m = mistakesOf(run.target, committed.current, next);
+    for (const s of m.spots) slips.current.add(s);
+    return m.count;
+  };
+
   /** A new version of the typed text. `settled` is false while an IME is still composing a word. */
   const apply = (next: string, settled = true) => {
     if (ended.current || status === 'done' || status === 'paused') return;
@@ -170,7 +184,7 @@ export function Exercise({ run, onDone, onNewText, onSettings }: { run: Run; onD
     }
     let errs = errors;
     if (settled) {
-      errs += newMistakes(run.target, committed.current, clean);
+      errs += count(clean);
       committed.current = clean;
       errorsRef.current = errs;
       setErrors(errs);
@@ -195,7 +209,7 @@ export function Exercise({ run, onDone, onNewText, onSettings }: { run: Run; onD
       }
       setTyped(next);
       if (compare(run.target, next).complete) {
-        const errs = errors + newMistakes(run.target, committed.current, next);
+        const errs = errors + count(next);
         committed.current = next;
         errorsRef.current = errs;
         setErrors(errs);
@@ -221,6 +235,7 @@ export function Exercise({ run, onDone, onNewText, onSettings }: { run: Run; onD
     clock.current = { start: null, spent: 0 };
     committed.current = '';
     errorsRef.current = 0;
+    slips.current = new Set();
     ended.current = false;
     setTyped('');
     setLatin('');

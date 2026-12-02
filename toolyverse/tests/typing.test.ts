@@ -1,8 +1,10 @@
-import { describe, expect, it } from 'vitest';
-import { LEVELS, keywordText, levelText, loadTexts, parseKeywords, testText, type Texts } from '../src/lib/typing/content';
-import { compare, newMistakes, statsOf } from '../src/lib/typing/engine';
+import { describe, expect, it, vi } from 'vitest';
+import { LEVELS, drillText, keywordText, levelText, loadTexts, parseKeywords, testText, weakText, type Texts } from '../src/lib/typing/content';
+import { compare, mistakesOf, newMistakes, statsOf, tallyOf } from '../src/lib/typing/engine';
+import { examById, examVerdict, kdphOf, needText } from '../src/lib/typing/exams';
 import { INSCRIPT, inscriptChar, phonetic } from '../src/lib/typing/layouts';
-import { addSession, emptyProgress, mistyped, passes, recordKeywords, recordLevel, sessionOf, streakOf, summary, unlocked } from '../src/lib/typing/progress';
+import { addSession, emptyProgress, loadProgress, mistyped, passes, recordChars, recordKeywords, recordLevel, sessionOf, showChar, streakOf, summary, unlocked, weakChars } from '../src/lib/typing/progress';
+import { fromQuery, sharedOf, toQuery, whatText } from '../src/lib/typing/share';
 
 describe('comparing typed text', () => {
   it('counts correct characters, spaces included, and finds the cursor', () => {
@@ -125,10 +127,13 @@ describe('practice texts', () => {
       expect(t.paragraphs.length).toBeGreaterThanOrEqual(8);
       expect(t.professional.length).toBeGreaterThanOrEqual(4);
       expect(Object.keys(t.keywords).length).toBeGreaterThanOrEqual(5);
+      expect(t.drills.length).toBeGreaterThanOrEqual(4);
+      expect(new Set(t.drills.map((d) => d.id)).size).toBe(t.drills.length);
+      for (const d of t.drills) expect(d.words.length, d.id).toBeGreaterThanOrEqual(15);
     }
   });
 
-  const all = (t: Texts) => [...t.easy, ...t.common, ...t.tricky, ...Object.values(t.keywords).flat(), ...t.daily, ...t.formal, ...t.paragraphs, ...t.professional];
+  const all = (t: Texts) => [...t.easy, ...t.common, ...t.tricky, ...Object.values(t.keywords).flat(), ...t.daily, ...t.formal, ...t.paragraphs, ...t.professional, ...t.drills.flatMap((d) => d.words)];
 
   it('English uses only keys on a standard keyboard', () => {
     const bad = all(sets[0]).filter((s) => /[^\x20-\x7e]/.test(s));
@@ -206,5 +211,96 @@ describe('progress', () => {
       { word: 'ledger', tries: 3, wrong: 1, rate: 1 / 3 },
     ]);
     expect(mistyped(p, 'hi')).toEqual([]);
+  });
+
+  it('reads saves made before letters were counted', () => {
+    const store = new Map<string, string>();
+    vi.stubGlobal('localStorage', { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => store.set(k, v), removeItem: (k: string) => store.delete(k) });
+    store.set('toolyverse:typing:v1', JSON.stringify({ v: 1, sessions: [], levels: { en: {}, hi: {} }, keywords: { 'en:invoice': { tries: 2, wrong: 1 } } }));
+    expect(loadProgress()).toMatchObject({ chars: {}, keywords: { 'en:invoice': { tries: 2, wrong: 1 } } });
+    vi.unstubAllGlobals();
+  });
+});
+
+describe('weak letters', () => {
+  it('notes where mistakes were made, corrected or not', () => {
+    const t = 'cat dog';
+    let typed = '';
+    const spots = new Set<string>();
+    for (const next of ['c', 'cx', 'c', 'ca', 'cat', 'cat ', 'cat dp', 'cat d', 'cat do', 'cat dog']) {
+      for (const s of mistakesOf(t, typed, next).spots) spots.add(s);
+      typed = next;
+    }
+    expect([...spots].sort()).toEqual(['0:1', '1:1']);
+    const tally = tallyOf(compare(t, typed), spots);
+    expect(tally.a).toEqual({ tries: 1, wrong: 1 });
+    expect(tally.o).toEqual({ tries: 1, wrong: 1 });
+    expect(tally.c).toEqual({ tries: 1, wrong: 0 });
+    // A letter typed past the end of a word is a mistake, but not on any letter of the text.
+    expect(mistakesOf('cat', 'cat', 'catt')).toEqual({ count: 1, spots: [] });
+  });
+
+  it('counts letters left out of a finished word, and not those never reached', () => {
+    const tally = tallyOf(compare('the cat sat', 'th ca'), []);
+    expect(tally.e).toEqual({ tries: 1, wrong: 1 });
+    expect(tally.t).toEqual({ tries: 1, wrong: 0 });
+    expect(tally.s).toBeUndefined();
+  });
+
+  it('keeps per-letter counts and finds the weak ones', () => {
+    let p = emptyProgress();
+    p = recordChars(p, 'en', { a: { tries: 10, wrong: 0 }, A: { tries: 2, wrong: 2 }, e: { tries: 20, wrong: 4 }, z: { tries: 2, wrong: 2 }, ' ': { tries: 9, wrong: 3 }, q: { tries: 40, wrong: 1 } });
+    expect(p.chars['en:a']).toEqual({ tries: 12, wrong: 2 });
+    expect(p.chars['en: ']).toBeUndefined();
+    // z: too few tries; q: one slip in forty.
+    expect(weakChars(p, 'en').map((w) => w.char)).toEqual(['e', 'a']);
+    p = recordChars(p, 'hi', { 'ि': { tries: 6, wrong: 3 } });
+    expect(weakChars(p, 'hi')).toEqual([{ char: 'ि', tries: 6, wrong: 3, rate: 0.5 }]);
+    expect(showChar('ि')).toBe('◌ि');
+    expect(showChar('क')).toBe('क');
+  });
+
+  it('builds exercises from drills and from weak letters', async () => {
+    const t = await loadTexts('en');
+    expect(drillText(t.drills[0].words).split(' ').length).toBeGreaterThanOrEqual(40);
+    const w = weakText(t, ['q', 'z']).split(' ');
+    expect(w.length).toBeGreaterThanOrEqual(40);
+    expect(w.every((x) => /[qz]/.test(x))).toBe(true);
+    // A common letter does not crowd out a rarer one: both get words.
+    const mixed = weakText(t, ['s', 'q'], 400).split(' ');
+    expect(mixed.filter((x) => x.includes('q')).length).toBeGreaterThan(mixed.length / 4);
+    expect(weakText(t, [])).toBe('');
+    const h = await loadTexts('hi');
+    expect(weakText(h, ['ृ']).split(' ').every((x) => x.includes('ृ'))).toBe(true);
+  });
+});
+
+describe('exam formats', () => {
+  it('checks the speed in the exam’s own unit', () => {
+    const chsl = examById('ssc-chsl')!;
+    expect(examVerdict(chsl, 'en', { netWpm: 35, cpm: 175 })).toMatchObject({ ok: true, offered: true });
+    expect(examVerdict(chsl, 'en', { netWpm: 34.9, cpm: 174.5 }).ok).toBe(false);
+    expect(examVerdict(chsl, 'hi', { netWpm: 30, cpm: 150 }).ok).toBe(true);
+    expect(needText(chsl, 'en')).toBe('35 words a minute (10,500 key depressions an hour)');
+    const dest = examById('ssc-dest')!;
+    expect(kdphOf(134)).toBe(8040);
+    expect(examVerdict(dest, 'en', { netWpm: 26.8, cpm: 134 }).ok).toBe(true);
+    expect(examVerdict(dest, 'en', { netWpm: 26.6, cpm: 133 }).ok).toBe(false);
+    expect(examVerdict(dest, 'hi', { netWpm: 40, cpm: 200 })).toMatchObject({ ok: false, offered: false });
+    expect(needText(dest, 'en')).toBe('8,000 key depressions an hour (about 27 words a minute)');
+    expect(examById('upsc')).toBeUndefined();
+  });
+
+  it('carries the exam and the exercise kind in a shared link', () => {
+    const s = { grossWpm: 40, netWpm: 38, cpm: 190, accuracy: 97, correct: 1900, incorrect: 50, typed: 1950, words: 380, errors: 60, seconds: 600 };
+    const q = (x: ReturnType<typeof sharedOf>) => Object.fromEntries(new URLSearchParams(toQuery(x)));
+    const r = sharedOf('en', 'test', s, 'expert', 'ssc-chsl', '2026-12-02');
+    expect(fromQuery(q(r))).toEqual(r);
+    expect(whatText(r)).toBe('10-minute SSC CHSL English typing practice test');
+    expect(fromQuery({ ...q(r), ex: 'upsc' })?.exam).toBeUndefined();
+    // Only a test is in an exam's format.
+    const d = sharedOf('hi', 'drill', { ...s, seconds: 45 }, undefined, 'ssc-chsl', '2026-12-02');
+    expect(d.exam).toBeUndefined();
+    expect(whatText(fromQuery(q(d))!)).toBe('Hindi typing exercise');
   });
 });

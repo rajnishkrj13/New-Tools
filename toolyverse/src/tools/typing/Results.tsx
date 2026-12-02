@@ -2,7 +2,9 @@
 
 import { useState } from 'react';
 import { LEVELS, type Level } from '@/lib/typing/content';
-import type { Compared, Stats } from '@/lib/typing/engine';
+import type { Compared, Stats, Tally } from '@/lib/typing/engine';
+import { examById, examVerdict, kdphOf } from '@/lib/typing/exams';
+import { showChar } from '@/lib/typing/progress';
 import { RESULT_PATH, durationText, langName, shareText, sharedOf, toQuery, whatText } from '@/lib/typing/share';
 import { useCopy } from '../kit';
 import type { Run } from './Exercise';
@@ -11,10 +13,23 @@ export interface Done {
   run: Run;
   stats: Stats;
   cmp: Compared;
+  /** Per character: tries and mistakes in this run. */
+  tally: Tally;
   level?: Level;
   /** Level runs: passed this time, and whether that opened the next level. */
   passed?: boolean;
   opened?: Level;
+}
+
+/** Characters with mistakes this run, most first; English letters without case. */
+function slipsOf(t: Tally, lang: Run['lang']) {
+  const m = new Map<string, number>();
+  for (const [ch, v] of Object.entries(t)) {
+    if (!v.wrong || !ch.trim()) continue;
+    const k = lang === 'en' ? ch.toLowerCase() : ch;
+    m.set(k, (m.get(k) ?? 0) + v.wrong);
+  }
+  return [...m].sort((a, b) => b[1] - a[1]).slice(0, 10);
 }
 
 const fmt = (n: number) => Math.round(n).toLocaleString('en-IN');
@@ -27,11 +42,16 @@ export function Results({ done, onAgain, onNewText, onSettings }: { done: Done; 
   const { run, stats: s, level } = done;
   const { copied, copy } = useCopy();
   const [name, setName] = useState('');
-  const shared = sharedOf(run.lang, run.kind, s, level?.id);
+  const shared = sharedOf(run.lang, run.kind, s, level?.id, run.exam);
   const origin = typeof window === 'undefined' ? '' : window.location.origin;
   const link = `${origin}${RESULT_PATH}?${toQuery(shared)}`;
   const text = shareText(shared);
   const wrong = wrongWords(done.cmp);
+  const slips = slipsOf(done.tally, run.lang);
+  const exam = run.kind === 'test' ? examById(run.exam) : undefined;
+  const verdict = exam ? examVerdict(exam, run.lang, s) : null;
+  /** Stopped before the exam's time was up. */
+  const short = exam ? s.seconds < exam.minutes * 60 - 1 : false;
   const canCertify = run.kind === 'test' && s.seconds >= 59.5 && s.typed > 0;
   const enc = encodeURIComponent;
 
@@ -49,6 +69,7 @@ export function Results({ done, onAgain, onNewText, onSettings }: { done: Done; 
     <section aria-labelledby="result-title" className="border-t border-ink pt-5">
       <h2 id="result-title" className="label">
         Your result · {whatText(shared)}
+        {run.drill ? `: ${run.drill}` : ''}
       </h2>
       <div className="mt-3 flex flex-wrap items-end gap-x-10 gap-y-3" role="status">
         <p>
@@ -59,24 +80,43 @@ export function Results({ done, onAgain, onNewText, onSettings }: { done: Done; 
           <span className="display block text-[2.6rem] leading-none tabular-nums">{Math.round(s.accuracy * 10) / 10}%</span>
           <span className="label">Accuracy</span>
         </p>
-        <dl className="grid grid-cols-3 gap-x-6 gap-y-1 text-[0.95rem] sm:grid-cols-6">
+        <dl className="grid grid-cols-3 gap-x-6 gap-y-1 text-[0.95rem] sm:grid-cols-4 lg:grid-cols-7">
           {(
             [
-              ['Gross WPM', fmt(s.grossWpm)],
-              ['CPM', fmt(s.cpm)],
-              ['Correct', fmt(s.correct)],
-              ['Incorrect', fmt(s.incorrect)],
-              ['Errors', fmt(s.errors)],
-              ['Time', fmtTime(s.seconds)],
+              ['Gross WPM', fmt(s.grossWpm), ''],
+              ['CPM', fmt(s.cpm), 'Correct characters a minute'],
+              ['KDPH', fmt(kdphOf(s.cpm)), 'Key depressions an hour: correct characters a minute × 60, as government typing tests count them'],
+              ['Correct', fmt(s.correct), ''],
+              ['Incorrect', fmt(s.incorrect), ''],
+              ['Errors', fmt(s.errors), 'Mistakes made, including those corrected'],
+              ['Time', fmtTime(s.seconds), ''],
             ] as const
-          ).map(([k, v]) => (
-            <div key={k}>
+          ).map(([k, v, hint]) => (
+            <div key={k} title={hint || undefined}>
               <dt className="label">{k}</dt>
               <dd className="font-mono tabular-nums">{v}</dd>
             </div>
           ))}
         </dl>
       </div>
+
+      {exam && verdict && (
+        <div className="mt-4 border-l-[3px] bg-card px-3 py-2" style={{ borderColor: verdict.ok && !short ? 'var(--ok)' : 'var(--warn)' }}>
+          {!verdict.offered ? (
+            <p>
+              <strong>The {exam.name} is not typed in {langName(run.lang)}.</strong> Practise it in {exam.langs.map(langName).join(' or ')}.
+            </p>
+          ) : (
+            <p>
+              <strong>{verdict.ok ? `Speed met for the ${exam.name}.` : `Below the ${exam.name} speed.`}</strong> The exam asks for {verdict.need}; you typed {verdict.got}.
+              {short ? ` You stopped before the ${exam.minutes} minutes were up, so this was not a full-length run.` : ''}
+            </p>
+          )}
+          <p className="mt-1 text-[0.85rem] text-ink-3">
+            This checks speed only. The exam counts and penalises mistakes by the rules in its own notice, so aim for few errors as well. KDPH here counts correct characters, spaces included.
+          </p>
+        </div>
+      )}
 
       {level && (
         <p className="mt-4 border-l-[3px] bg-card px-3 py-2" style={{ borderColor: done.passed ? 'var(--ok)' : 'var(--warn)' }}>
@@ -104,6 +144,20 @@ export function Results({ done, onAgain, onNewText, onSettings }: { done: Done; 
             ))}
           </p>
           {run.kind === 'keywords' && <p className="mt-1 text-[0.85rem] text-ink-3">They are added to “Words you mistype most”, so you can practise them on their own.</p>}
+        </div>
+      )}
+
+      {slips.length > 0 && (
+        <div className="mt-4">
+          <p className="label">Letters you slipped on (corrected or not)</p>
+          <p className="mt-1 flex flex-wrap gap-1.5" lang={run.lang}>
+            {slips.map(([ch, n]) => (
+              <span key={ch} className="border border-rule bg-card px-1.5 font-mono">
+                {showChar(ch)} <span className="text-ink-3">×{n}</span>
+              </span>
+            ))}
+          </p>
+          <p className="mt-1 text-[0.85rem] text-ink-3">They are saved in this browser: the Exercises tab builds practice from the letters you miss most often.</p>
         </div>
       )}
 

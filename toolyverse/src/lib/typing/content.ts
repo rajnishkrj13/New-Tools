@@ -27,6 +27,13 @@ export const LEVELS: Level[] = [
 
 export const levelById = (id: string) => LEVELS.find((l) => l.id === id);
 
+export interface Drill {
+  id: string;
+  name: string;
+  what: string;
+  words: string[];
+}
+
 export interface Texts {
   lang: Lang;
   easy: string[];
@@ -38,6 +45,7 @@ export interface Texts {
   formal: string[];
   paragraphs: string[];
   professional: string[];
+  drills: Drill[];
 }
 
 const words = (s: string) => s.split(/\s+/).filter(Boolean);
@@ -46,10 +54,10 @@ const words = (s: string) => s.split(/\s+/).filter(Boolean);
 export async function loadTexts(lang: Lang): Promise<Texts> {
   if (lang === 'en') {
     const d = await import('./data/en');
-    return { lang, easy: words(d.EASY), common: words(d.COMMON), tricky: words(d.MISSPELLED), keywords: d.KEYWORDS, daily: d.DAILY, formal: [...d.EMAIL, ...d.BUSINESS], paragraphs: d.PARAGRAPHS, professional: d.PROFESSIONAL };
+    return { lang, easy: words(d.EASY), common: words(d.COMMON), tricky: words(d.MISSPELLED), keywords: d.KEYWORDS, daily: d.DAILY, formal: [...d.EMAIL, ...d.BUSINESS], paragraphs: d.PARAGRAPHS, professional: d.PROFESSIONAL, drills: d.DRILLS };
   }
   const d = await import('./data/hi');
-  return { lang, easy: words(d.EASY), common: words(d.COMMON), tricky: [], keywords: d.KEYWORDS, daily: d.DAILY, formal: d.FORMAL, paragraphs: d.PARAGRAPHS, professional: d.PROFESSIONAL };
+  return { lang, easy: words(d.EASY), common: words(d.COMMON), tricky: [], keywords: d.KEYWORDS, daily: d.DAILY, formal: d.FORMAL, paragraphs: d.PARAGRAPHS, professional: d.PROFESSIONAL, drills: d.DRILLS };
 }
 
 /** A shuffled copy (Fisher–Yates). */
@@ -121,3 +129,20 @@ export function keywordText(list: string[], mode: KeywordMode, times: number, rn
 
 /** Keywords typed by the user: separated by spaces, commas or new lines. */
 export const parseKeywords = (s: string) => [...new Set(s.split(/[\s,;]+/).map((w) => w.trim()).filter(Boolean))].slice(0, 200);
+
+/** A drill: its words in shuffled rounds, about 40 words. */
+export const drillText = (words: string[], minWords = 40, rnd = Math.random) => fill(words, minWords, rnd);
+
+/**
+ * Practice on the letters typed wrong most often: from all the word lists, each letter gets an
+ * equal share of the words that contain it (those with it most often first), so a letter found in
+ * fewer words is not crowded out. Shuffled rounds of about 40 words.
+ */
+export function weakText(t: Texts, letters: string[], minWords = 40, rnd = Math.random): string {
+  if (!letters.length) return '';
+  const pool = [...new Set([...t.drills.flatMap((d) => d.words), ...t.easy, ...t.common, ...t.tricky, ...Object.values(t.keywords).flat()])];
+  const times = (w: string, l: string) => w.split(l).length - 1;
+  const share = Math.max(6, Math.ceil(60 / letters.length));
+  const hits = [...new Set(letters.flatMap((l) => pool.filter((w) => times(w, l) > 0).sort((a, b) => times(b, l) - times(a, l)).slice(0, share)))];
+  return hits.length ? fill(hits, minWords, rnd) : '';
+}

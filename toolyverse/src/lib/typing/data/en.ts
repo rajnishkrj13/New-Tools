@@ -182,3 +182,37 @@ export const PROFESSIONAL = [
   'Clear writing saves time for both the writer and the reader. A business email should state its purpose in the first sentence, give the necessary details in short paragraphs and end with a specific request, such as a decision or a date. Long messages are easier to read when they use headings or numbered points. Before pressing send, it is worth reading the message once from the point of view of the person who will receive it.',
   'Working capital is the money a business needs to run its daily operations: buying stock, paying salaries and meeting other short term expenses while it waits to be paid by customers. It is measured as current assets minus current liabilities. A business can be profitable on paper and still run out of cash if customers pay late or too much money is tied up in inventory. Careful control of credit periods and stock levels keeps working capital healthy.',
 ];
+
+/** Drills, one part of the keyboard at a time. */
+export const DRILLS = [
+  {
+    id: 'home',
+    name: 'Home row',
+    what: 'A S D F G H J K L and ; only: where your fingers rest',
+    words: 'a as ad add all ask dad fad fall gas glad had hall has lad lag lass sad salad flask flag dash gash half shall lash slag flash glass alas jag hash sag gall flak ash'.split(' '),
+  },
+  {
+    id: 'top',
+    name: 'Top row',
+    what: 'Q W E R T Y U I O P: the letters above the home row',
+    words: 'we were wet wit pet pit top tip toy try type tree true pure pour power tower pretty quiet quit quote write wire your youth route report repeat poetry territory typewriter property puppet require equity rope ripe tire'.split(' '),
+  },
+  {
+    id: 'bottom',
+    name: 'Bottom row',
+    what: 'Z X C V B N M with the home row',
+    words: 'can cab van man mad bad ban band bank hand land sand calm balm black slack snack smack cash clash flash max fax lax jazz zag bass mass scan clan cabs vans banks'.split(' '),
+  },
+  {
+    id: 'numbers',
+    name: 'Numbers',
+    what: 'Figures, amounts, dates and times',
+    words: '10 25 100 2026 15.5 1,250 3,999 Rs. 450 07:30 9876 2.5% 12/08 64 128 512 1024 40-50 2nd 3rd 18% 5,00,000'.split(' '),
+  },
+  {
+    id: 'punctuation',
+    name: 'Capitals and punctuation',
+    what: 'Capital letters, commas, quotes and other marks',
+    words: ['Yes,', 'No.', 'Hello!', 'Why?', 'Mr.', 'Mrs.', 'Dr.', 'e.g.', 'i.e.', '(note)', '"quote"', "it's", "don't", 'Rs. 500;', 'A-1', 'co-op', 'Delhi,', 'India.', 'GST:', 'Q&A', 'Monday,', 'Thank you.'],
+  },
+];

@@ -3,13 +3,13 @@
  * never while typing; nothing is sent to a server. The summary functions are pure, for testing.
  */
 import type { Lang, Level, LevelId } from './content';
-import type { Stats } from './engine';
+import type { Stats, Tally } from './engine';
 
 export interface Session {
   /** When it ended (ms since 1970). */
   at: number;
   lang: Lang;
-  mode: 'test' | 'level' | 'keywords';
+  mode: 'test' | 'level' | 'keywords' | 'drill';
   level?: LevelId;
   seconds: number;
   grossWpm: number;
@@ -32,17 +32,22 @@ export interface Progress {
   levels: Record<Lang, Partial<Record<LevelId, LevelRecord>>>;
   /** Per keyword ("en:invoice"): times typed and times typed wrong. */
   keywords: Record<string, { tries: number; wrong: number }>;
+  /** Per character ("en:q", "hi:ि"): times reached and times typed wrong. Added later, so it may be missing from old saves. */
+  chars: Record<string, { tries: number; wrong: number }>;
 }
 
 const KEY = 'toolyverse:typing:v1';
 const KEEP = 300;
 
-export const emptyProgress = (): Progress => ({ v: 1, sessions: [], levels: { en: {}, hi: {} }, keywords: {} });
+export const emptyProgress = (): Progress => ({ v: 1, sessions: [], levels: { en: {}, hi: {} }, keywords: {}, chars: {} });
+
+const isObject = (x: unknown) => !!x && typeof x === 'object' && !Array.isArray(x);
 
 export function loadProgress(): Progress {
   try {
     const p = JSON.parse(localStorage.getItem(KEY) || 'null') as Progress | null;
-    if (p && p.v === 1 && Array.isArray(p.sessions)) return { ...emptyProgress(), ...p, levels: { en: p.levels?.en ?? {}, hi: p.levels?.hi ?? {} } };
+    if (p && p.v === 1 && Array.isArray(p.sessions))
+      return { ...emptyProgress(), ...p, levels: { en: p.levels?.en ?? {}, hi: p.levels?.hi ?? {} }, keywords: isObject(p.keywords) ? p.keywords : {}, chars: isObject(p.chars) ? p.chars : {} };
   } catch {
     // Storage blocked or damaged: start afresh.
   }
@@ -165,6 +170,35 @@ export function recordKeywords(p: Progress, lang: Lang, results: { word: string;
   }
   return { ...p, keywords };
 }
+
+/** English letters are counted without case: a slip on A or a is the same finger. Spaces are not counted. */
+const charKey = (lang: Lang, ch: string) => `${lang}:${lang === 'en' ? ch.toLowerCase() : ch}`;
+
+export function recordChars(p: Progress, lang: Lang, tally: Tally): Progress {
+  const chars = { ...p.chars };
+  for (const [ch, t] of Object.entries(tally)) {
+    if (!t.tries || !ch.trim()) continue;
+    const k = charKey(lang, ch);
+    const old = chars[k] ?? { tries: 0, wrong: 0 };
+    chars[k] = { tries: old.tries + t.tries, wrong: old.wrong + Math.min(t.wrong, t.tries) };
+  }
+  return { ...p, chars };
+}
+
+/**
+ * The characters typed wrong most often for their use: at least 5 tries, 2 mistakes and a 3% miss
+ * rate, so one slip on a rare letter does not count. Worst first.
+ */
+export function weakChars(p: Progress, lang: Lang, n = 6) {
+  return Object.entries(p.chars)
+    .filter(([k, v]) => k.startsWith(`${lang}:`) && v.tries >= 5 && v.wrong >= 2 && v.wrong / v.tries >= 0.03)
+    .map(([k, v]) => ({ char: k.slice(lang.length + 1), ...v, rate: v.wrong / v.tries }))
+    .sort((a, b) => b.rate - a.rate || b.wrong - a.wrong)
+    .slice(0, n);
+}
+
+/** A character as shown on its own: a vowel sign or other mark is drawn on a dotted circle (◌ि). */
+export const showChar = (ch: string) => (/^\p{M}/u.test(ch) ? `◌${ch}` : ch);
 
 /** Words typed wrong most often (at least twice tried), worst first. */
 export function mistyped(p: Progress, lang: Lang, n = 10) {

@@ -5,8 +5,10 @@
  */
 import { levelById, type Lang, type LevelId } from './content';
 import type { Stats } from './engine';
+import { examById, type Exam } from './exams';
 
-export type Kind = 'test' | 'level' | 'keywords';
+export type Kind = 'test' | 'level' | 'keywords' | 'drill';
+const KINDS: Kind[] = ['test', 'level', 'keywords', 'drill'];
 
 export interface SharedResult {
   lang: Lang;
@@ -21,13 +23,15 @@ export interface SharedResult {
   /** YYYY-MM-DD */
   date: string;
   level?: LevelId;
+  /** A test taken in an exam's format. */
+  exam?: Exam['id'];
 }
 
 export const RESULT_PATH = '/typing-test-result';
 
 const today = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
-export function sharedOf(lang: Lang, kind: Kind, s: Stats, level?: LevelId, date = today()): SharedResult {
+export function sharedOf(lang: Lang, kind: Kind, s: Stats, level?: LevelId, exam?: Exam['id'], date = today()): SharedResult {
   return {
     lang,
     kind,
@@ -40,6 +44,7 @@ export function sharedOf(lang: Lang, kind: Kind, s: Stats, level?: LevelId, date
     seconds: Math.round(s.seconds),
     date,
     ...(level ? { level } : {}),
+    ...(exam && kind === 'test' ? { exam } : {}),
   };
 }
 
@@ -57,6 +62,7 @@ export function toQuery(r: SharedResult): string {
     d: r.date,
   });
   if (r.level) q.set('lv', r.level);
+  if (r.exam) q.set('ex', r.exam);
   return q.toString();
 }
 
@@ -82,11 +88,25 @@ export function fromQuery(q: Query): SharedResult | null {
   const err = num('err', 0, 100000);
   const words = num('w', 0, 100000);
   const secs = num('s', 1, 3600);
-  if ((lang !== 'en' && lang !== 'hi') || (kind !== 'test' && kind !== 'level' && kind !== 'keywords')) return null;
+  if ((lang !== 'en' && lang !== 'hi') || !KINDS.includes(kind as Kind)) return null;
   if (net == null || gross == null || acc == null || cpm == null || err == null || words == null || secs == null || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
   if (net > gross + 0.5) return null;
   const level = levelById(one('lv') ?? '')?.id;
-  return { lang, kind, netWpm: Math.round(net), grossWpm: Math.round(gross), accuracy: acc, cpm: Math.round(cpm), errors: Math.round(err), words: Math.round(words), seconds: Math.round(secs), date, ...(level ? { level } : {}) };
+  const exam = kind === 'test' ? examById(one('ex'))?.id : undefined;
+  return {
+    lang,
+    kind: kind as Kind,
+    netWpm: Math.round(net),
+    grossWpm: Math.round(gross),
+    accuracy: acc,
+    cpm: Math.round(cpm),
+    errors: Math.round(err),
+    words: Math.round(words),
+    seconds: Math.round(secs),
+    date,
+    ...(level ? { level } : {}),
+    ...(exam ? { exam } : {}),
+  };
 }
 
 export const langName = (l: Lang) => (l === 'en' ? 'English' : 'Hindi');
@@ -95,8 +115,10 @@ export const langName = (l: Lang) => (l === 'en' ? 'English' : 'Hindi');
 export const durationText = (seconds: number) => (seconds % 60 === 0 ? `${seconds / 60}-minute` : `${seconds}-second`);
 
 export function whatText(r: SharedResult): string {
-  if (r.kind === 'test') return `${durationText(r.seconds)} ${langName(r.lang)} typing test`;
+  const exam = examById(r.exam);
+  if (r.kind === 'test') return exam ? `${durationText(r.seconds)} ${exam.short} ${langName(r.lang)} typing practice test` : `${durationText(r.seconds)} ${langName(r.lang)} typing test`;
   if (r.kind === 'level') return `${langName(r.lang)} typing practice${r.level ? ` (${levelById(r.level)!.name} level)` : ''}`;
+  if (r.kind === 'drill') return `${langName(r.lang)} typing exercise`;
   return `${langName(r.lang)} keyword typing practice`;
 }
 

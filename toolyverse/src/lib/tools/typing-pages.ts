@@ -7,7 +7,7 @@ import type { Tool } from './registry';
  * The last two pages are guides that people can link to.
  */
 
-const UPDATED = '2026-11-30';
+const UPDATED = '2026-12-02';
 const typing = { category: 'typing', opens: 'typing-test', updated: UPDATED } as const;
 
 export const TYPING_TOOL: Tool = {
@@ -18,10 +18,10 @@ export const TYPING_TOOL: Tool = {
   name: 'Typing Test',
   short: 'English and Hindi typing test with WPM, accuracy and practice',
   title: 'Typing Test – Check Your WPM in English & Hindi, Free',
-  description: 'Free typing test in English and Hindi: 1 to 10 minute tests, live WPM, CPM and accuracy, six practice levels, keyword drills and a printable certificate.',
+  description: 'Free typing test in English and Hindi: timed tests, SSC and railway exam formats, live WPM and accuracy, six levels, exercises and a printable certificate.',
   h1: 'Typing test: English and Hindi',
   intro:
-    'Find out how fast and how accurately you type, then practise to get better. Choose a test from one to ten minutes, in English or in Hindi, and watch your words per minute, accuracy and mistakes change as you type. Six levels take you from your first words to long office passages, and keyword practice drills the words you use at work. It all runs in your browser: no sign-up, and your progress stays on your device.',
+    'Find out how fast and how accurately you type, then practise to get better. Choose a test from one to fifteen minutes, or the format of an SSC or railway typing test, in English or in Hindi, and watch your words per minute, accuracy and mistakes change as you type. Six levels take you from your first words to long office passages, exercises work on one group of keys at a time, and keyword practice drills the words you use at work. It all runs in your browser: no sign-up, and your progress stays on your device.',
   steps: [
     'Choose English or Hindi; for Hindi, choose the keyboard you type with.',
     'Pick a test length and the kind of text, or a practice level.',
@@ -38,6 +38,7 @@ export const TYPING_TOOL: Tool = {
           ['Net WPM', 'Correct characters ÷ 5 ÷ minutes', '250 ÷ 5 ÷ 1 = 50'],
           ['CPM', 'Correct characters per minute', '250'],
           ['Accuracy', 'Correct characters ÷ characters typed × 100', '250 ÷ 260 × 100 = 96.2%'],
+          ['KDPH', 'Correct characters a minute × 60: key depressions an hour, as government tests count', '250 × 60 = 15,000'],
           ['Errors', 'Every wrong key, even if you corrected it afterwards', 'Shown separately'],
           ['Words', 'Words finished, each followed by a space', ''],
         ],
@@ -47,10 +48,11 @@ export const TYPING_TOOL: Tool = {
       ],
     },
     {
-      h2: 'Test, levels, keywords or progress?',
+      h2: 'Test, levels, exercises, keywords or progress?',
       list: [
-        'Typing test: a timed test of 1, 2, 5 or 10 minutes, or any length you set, on words, sentences or paragraphs.',
+        'Typing test: a timed test of 1, 2, 5, 10 or 15 minutes, or any length you set, on words, sentences or paragraphs. Or choose an exam format: [SSC CHSL](/ssc-chsl-typing-test), [SSC DEST](/ssc-dest-typing-test) or [RRB NTPC](/rrb-ntpc-typing-test), with the result checked against the exam’s speed.',
         'Practice by level: six levels from Beginner to Professional. Pass one at its speed and accuracy target and the next opens; any level can also be practised freely.',
+        'Exercises: one group of keys at a time, from the home row to numbers and Hindi vowel signs, and an exercise built from the letters you miss most. See [Typing Exercises](/typing-exercises).',
         'Keyword practice: drill business, accounting, finance, technology, programming, education or Hindi words, or a list of your own, and see which ones you get wrong.',
         'My progress: practice time, average and best speed, accuracy, levels passed, recent sessions and your daily streak.',
       ],
@@ -81,11 +83,14 @@ export const TYPING_TOOL: Tool = {
     { q: 'Can I take the test in Hindi?', a: 'Yes. Type with your own Hindi keyboard, or use the built-in InScript or phonetic typing. See the [Hindi Typing Test](/hindi-typing-test).' },
     { q: 'Are my results saved?', a: 'In this browser, on this device, so they are there next time you visit. Nothing is sent to a server, and “My progress” has a button to delete them.' },
     { q: 'Can I get a typing certificate?', a: 'After a test of one minute or more, enter your name and print the certificate or save it as a PDF. It is a practice certificate showing your result, not an official qualification.' },
+    { q: 'Can I practise for a government typing test?', a: 'Yes. Choose the exam format in the typing test, SSC CHSL, SSC DEST or RRB NTPC, for its time and speed; the result shows key depressions an hour too. See the [Government Typing Test](/government-typing-test) page.' },
   ],
   featureList: [
-    'English and Hindi typing tests of 1, 2, 5, 10 or any number of minutes',
+    'English and Hindi typing tests of 1, 2, 5, 10, 15 or any number of minutes',
+    'SSC CHSL, SSC DEST and RRB NTPC exam formats, with key depressions an hour',
     'Live gross WPM, net WPM, CPM, accuracy and error count',
     'Six levels from Beginner to Professional that unlock as you pass them',
+    'Exercises by keyboard row, numbers and Hindi vowel signs, and for your weak letters',
     'Keyword practice with categories, search and your own word lists',
     'Hindi with your own keyboard, or built-in InScript and phonetic typing',
     'Progress dashboard with daily streak, kept in your browser',
@@ -135,7 +140,7 @@ export const TYPING_PAGES: Tool[] = [
       {
         h2: 'Preparing for a typing test at work or for an exam',
         body: [
-          'Many job tests ask for a minimum speed in English: the SSC CHSL typing test, for example, asks for 35 words a minute, which is 10,500 key presses an hour. Practise on paragraphs rather than word lists, and take the [5 Minute Typing Test](/five-minute-typing-test) or a 10-minute test to build the stamina a long test needs.',
+          'Many job tests ask for a minimum speed in English: the SSC CHSL typing test, for example, asks for 35 words a minute, which is 10,500 key presses an hour. Practise on paragraphs rather than word lists, and take the [5 Minute Typing Test](/five-minute-typing-test) or a 10-minute test to build the stamina a long test needs. The [SSC CHSL Typing Test](/ssc-chsl-typing-test) page sets the test up in that exam’s format, and the [Government Typing Test](/government-typing-test) page compares the others.',
           'Most exams also limit the mistakes you may make, so keep an eye on accuracy as well as speed. If your accuracy drops below about 95%, slow down slightly: fewer corrections usually means a higher net speed.',
         ],
       },
@@ -184,12 +189,12 @@ export const TYPING_PAGES: Tool[] = [
       {
         h2: 'Hindi typing tests for jobs',
         body: [
-          'Many recruitment tests accept typing in Hindi: the SSC CHSL test, for example, asks for 30 words a minute in Hindi, which is 9,000 key presses an hour. Some state and court exams require a particular layout, InScript or Remington, and a particular font, so read the notice of your exam first. Then practise on paragraphs with the [Hindi Typing Practice](/hindi-typing-practice) levels.',
+          'Many recruitment tests accept typing in Hindi: the SSC CHSL test, for example, asks for 30 words a minute in Hindi, which is 9,000 key presses an hour. Some state and court exams require a particular layout, InScript or Remington, and a particular font, so read the notice of your exam first; [Krutidev vs Unicode](/krutidev-vs-unicode) explains the fonts. Then practise on paragraphs with the [Hindi Typing Practice](/hindi-typing-practice) levels, and in your exam’s format with the [Government Typing Test](/government-typing-test) page.',
         ],
       },
     ],
     faqs: [
-      { q: 'Is this test in Unicode or Krutidev?', a: 'Unicode. Krutidev is an older font that draws Hindi letters on top of English keys; text typed in it is not real Hindi to a computer. Unicode Hindi works everywhere: in documents, emails, searches and government portals.' },
+      { q: 'Is this test in Unicode or Krutidev?', a: 'Unicode. Krutidev is an older font that draws Hindi letters on top of English keys; text typed in it is not real Hindi to a computer. Unicode Hindi works everywhere: in documents, emails, searches and government portals. See [Krutidev vs Unicode](/krutidev-vs-unicode).' },
       { q: 'Does it support Remington (GAIL)?', a: 'Not built in. If you have a Remington keyboard program on your computer, choose “My keyboard” and type with it as usual.' },
       { q: 'Can I take the Hindi test on my phone?', a: 'Yes. Choose “My keyboard” and switch your phone keyboard to Hindi, for example Gboard with Hindi added. The built-in InScript and phonetic keyboards need a physical keyboard.' },
     ],
@@ -287,7 +292,7 @@ export const TYPING_PAGES: Tool[] = [
             ['Professional typists', '70 WPM and above'],
           ],
         },
-        body: ['These are broad ranges, not exact statistics: speeds depend heavily on the text. Paragraphs with punctuation are slower than single words, which is why this test uses paragraphs.'],
+        body: ['These are broad ranges, not exact statistics: speeds depend heavily on the text. Paragraphs with punctuation are slower than single words, which is why this test uses paragraphs. For speeds by job and the speeds exams ask for, see [Average Typing Speed](/average-typing-speed).'],
       },
       {
         h2: 'Getting a true reading',
@@ -327,6 +332,7 @@ export const TYPING_PAGES: Tool[] = [
           'Each finger owns a column: the left index finger types R T F G V B, the right index finger Y U H J N M.',
           'Thumbs: either thumb presses the space bar.',
           'Return: after each key, your finger goes back to its home key.',
+          'One row at a time: the [Typing Exercises](/typing-exercises) start with the home row, then add the rows above and below.',
         ],
       },
       {
@@ -514,7 +520,7 @@ export const TYPING_PAGES: Tool[] = [
       },
     ],
     faqs: [
-      { q: 'Is a five-minute test like a government typing exam?', a: 'It is closer than a short test: paragraphs and a sustained pace. Exam tests often last 10 to 15 minutes; choose 10 minutes, or Custom, for full exam practice.' },
+      { q: 'Is a five-minute test like a government typing exam?', a: 'It is closer than a short test: paragraphs and a sustained pace. Exam tests often last 10 to 15 minutes; for full exam practice, choose your exam’s format in the test. See the [Government Typing Test](/government-typing-test) page.' },
       { q: 'Can I pause the test?', a: 'Yes, with Esc or the Pause button; the clock stops until you resume. In a real exam you cannot pause, so practise without it too.' },
     ],
     related: ['one-minute-typing-test', 'english-typing-test', 'hindi-typing-test', 'typing-speed-test'],
@@ -560,7 +566,8 @@ export const TYPING_PAGES: Tool[] = [
         body: [
           'Each key gives one letter or sign: the lower character without Shift, the upper with Shift. Vowel signs (ा ि ी ु ू े ै ो ौ) sit under the left hand and the common consonants (प र क त च ट) under the right. To make a conjunct, type the consonant, the halant (्, the D key) and the next consonant: क ् ष gives क्ष.',
         ],
-        images: [{ src: '/images/typing/inscript-hindi-keyboard-layout.svg', alt: 'InScript Hindi keyboard layout: the Devanagari letter on each key of a standard keyboard, with and without Shift', caption: 'InScript Hindi keyboard layout. Lower character: without Shift; upper: with Shift.', width: 960, height: 346 }],
+        images: [{ src: '/images/typing/inscript-hindi-keyboard-layout.svg', alt: 'InScript Hindi keyboard layout: the Devanagari letter on each key of a standard keyboard, with and without Shift', caption: 'InScript Hindi keyboard layout. Lower character: without Shift; upper: with Shift.', width: 960, height: 346, wide: true }],
+        list: ['Printable version: the [InScript Keyboard Chart](/inscript-keyboard-chart) page has this layout as a PDF to print and keep beside your keyboard.'],
       },
       {
         h2: 'The phonetic scheme used here',
@@ -584,7 +591,7 @@ export const TYPING_PAGES: Tool[] = [
       {
         h2: 'Unicode and Krutidev',
         body: [
-          'Unicode Hindi is real Hindi text that every computer and phone understands: you can search it, copy it into any document and paste it into government portals. Krutidev and similar fonts are older: they draw Hindi shapes over English letters, so the text turns into gibberish without the font. Everything on this site uses Unicode.',
+          'Unicode Hindi is real Hindi text that every computer and phone understands: you can search it, copy it into any document and paste it into government portals. Krutidev and similar fonts are older: they draw Hindi shapes over English letters, so the text turns into gibberish without the font. Everything on this site uses Unicode. [Krutidev vs Unicode](/krutidev-vs-unicode) explains how to tell them apart and which to learn.',
         ],
       },
     ],
@@ -632,7 +639,7 @@ export const TYPING_PAGES: Tool[] = [
           rows: [
             ['1', 'Beginner and Basic levels, without looking at the keys', '95% accuracy, any speed'],
             ['2', 'Basic and Intermediate; one 1-minute test a day', 'Pass Basic (25 WPM)'],
-            ['3', 'Intermediate and Advanced; keyword practice on your weakest words', 'Pass Intermediate (32 WPM)'],
+            ['3', 'Intermediate and Advanced; keyword practice and exercises on your weakest words and letters', 'Pass Intermediate (32 WPM)'],
             ['4', 'Expert paragraphs; a 5-minute test every other day', 'Hold your speed for five minutes'],
           ],
         },
@@ -641,7 +648,7 @@ export const TYPING_PAGES: Tool[] = [
       {
         h2: 'Measure progress properly',
         body: [
-          'Compare like with like: the same test length and the same kind of text, at the same time of day. Use net WPM, which counts only correct characters, and average three tests. “My progress” on this page records every session in your browser, with your best and average speeds and your daily streak.',
+          'Compare like with like: the same test length and the same kind of text, at the same time of day. Use net WPM, which counts only correct characters, and average three tests. “My progress” on this page records every session in your browser, with your best and average speeds, your daily streak and the letters you miss most. To see where your speed stands, compare it with the [Average Typing Speed](/average-typing-speed) guide.',
         ],
       },
       {
@@ -660,5 +667,486 @@ export const TYPING_PAGES: Tool[] = [
     ],
     related: ['typing-practice-for-beginners', 'typing-speed-test', 'english-typing-practice', 'how-to-type-in-hindi'],
     keywords: ['how to increase typing speed', 'improve typing speed', 'type faster', 'increase wpm', 'typing speed tips'],
+  },
+
+  // ---- Exams: each opens the test already set to that exam's time and speed -------------------------
+  {
+    ...typing,
+    slug: 'ssc-chsl-typing-test',
+    no: 94,
+    preset: { lang: 'en', tab: 'test', exam: 'ssc-chsl' },
+    name: 'SSC CHSL Typing Test',
+    short: 'Practise the SSC CHSL typing test: 10 minutes, 35 or 30 WPM',
+    title: 'SSC CHSL Typing Test Practice – 35 WPM English, 30 Hindi',
+    description: 'Practise the SSC CHSL typing test in its own format: 10 minutes on a passage, checked against 35 WPM in English or 30 in Hindi, with your KDPH.',
+    h1: 'SSC CHSL typing test practice',
+    intro:
+      'The SSC CHSL typing test is the skill test for the Lower Division Clerk (LDC) and Junior Secretariat Assistant (JSA) posts. It is qualifying: it adds no marks, but you have to reach the speed. The practice test on this page is set up the same way, ten minutes on a passage in English or Hindi, and the result tells you whether you reached 35 or 30 words a minute, together with your key depressions an hour, the unit SSC uses.',
+    steps: ['Choose English or Hindi, the language you chose in your application.', 'For Hindi, choose the keyboard you will use in the exam.', 'Start the 10-minute test and type the passage without stopping.', 'Read whether you reached the SSC speed, and which words had mistakes.'],
+    sections: [
+      {
+        h2: 'The SSC CHSL typing test at a glance',
+        table: {
+          head: ['', 'Rule', 'Notes'],
+          rows: [
+            ['Posts', 'Lower Division Clerk and Junior Secretariat Assistant', 'Data Entry Operator posts have a different test, the DEST'],
+            ['Speed in English', '35 words a minute', '10,500 key depressions an hour'],
+            ['Speed in Hindi', '30 words a minute', '9,000 key depressions an hour'],
+            ['Time', '10 minutes', 'On a computer'],
+            ['Result', 'Qualifying', 'You pass or fail; no marks are added'],
+            ['Language', 'English or Hindi', 'Chosen in the application'],
+          ],
+        },
+        body: [
+          'SSC counts speed in key depressions, with five key depressions to a word: 35 words a minute is 35 × 5 × 60 = 10,500 key depressions an hour. These figures are from recent SSC CHSL notices. How mistakes are counted, and the rules for candidates with disabilities, including extra time, are set in the notice for your year, so read it before the test. Data Entry Operator candidates should practise the [SSC DEST](/ssc-dest-typing-test) instead.',
+        ],
+      },
+      {
+        h2: 'Practising with this page',
+        list: [
+          'Exam format: the test above is already set to SSC CHSL: ten minutes on paragraphs, with the result checked against the speed for your language.',
+          'Key depressions an hour: every result shows KDPH, worked out as correct characters a minute × 60, so you can compare it with the figure in the notice.',
+          'Hindi: practise on the layout you will use in the exam. InScript is built in; for Remington, use your own Remington keyboard program with “My keyboard”. See [Krutidev vs Unicode](/krutidev-vs-unicode) if your notice names a font.',
+          'Mistakes: the result here checks the speed only. SSC applies its own rules to mistakes, so keep your accuracy above about 95%.',
+        ],
+      },
+      {
+        h2: 'A six-week plan to reach 35 words a minute',
+        table: {
+          head: ['Weeks', 'Every day, 20 to 30 minutes', 'Aim'],
+          rows: [
+            ['1 and 2', 'Practice levels up to Intermediate, eyes on the screen', '95% accuracy at any speed'],
+            ['3 and 4', 'Expert paragraphs, exercises on your weak letters, one 5-minute test', '30 words a minute for five minutes'],
+            ['5 and 6', 'A full 10-minute SSC CHSL test every other day', '35 words a minute (30 in Hindi) for all ten minutes'],
+          ],
+        },
+        body: [
+          'The [Typing Exercises](/typing-exercises) build an exercise from the letters you miss most, and the [English Typing Practice](/english-typing-practice) levels take you from words to paragraphs. Aim a few words a minute above the requirement: nerves and an unfamiliar keyboard usually cost some speed on the day.',
+        ],
+      },
+    ],
+    faqs: [
+      { q: 'What speed is needed in the SSC CHSL typing test?', a: '35 words a minute in English or 30 in Hindi, which SSC states as 10,500 and 9,000 key depressions an hour. The test lasts 10 minutes.' },
+      { q: 'Is the SSC CHSL typing test qualifying?', a: 'Yes. It adds nothing to your marks; you only have to reach the required speed.' },
+      { q: 'Can I take the SSC CHSL typing test in Hindi?', a: 'Yes, if you chose Hindi in your application. Practise in Hindi here with the built-in InScript keyboard or your own Hindi keyboard; see the [Hindi Typing Test](/hindi-typing-test).' },
+      { q: 'Is a pass here the same as passing the exam?', a: 'It is the same speed over the same time, but SSC counts and penalises mistakes by its own rules. Treat a pass here, with good accuracy, as a sign that you are ready.' },
+    ],
+    related: ['ssc-dest-typing-test', 'rrb-ntpc-typing-test', 'government-typing-test', 'hindi-typing-test'],
+    keywords: ['ssc chsl typing test', 'ssc typing test', 'ssc chsl typing test practice', 'ssc chsl typing speed', 'ssc typing test 35 wpm', 'ssc chsl hindi typing test'],
+    updated: '2026-12-02',
+  },
+  {
+    ...typing,
+    slug: 'ssc-dest-typing-test',
+    no: 95,
+    preset: { lang: 'en', tab: 'test', exam: 'ssc-dest' },
+    name: 'SSC DEST Practice',
+    short: 'Practise the SSC data entry speed test: 15 minutes, 8,000 KDPH',
+    title: 'SSC DEST Practice – Data Entry Speed Test, 8,000 KDPH',
+    description: 'Practise the SSC data entry speed test (DEST): 15 minutes on an English passage, with your key depressions an hour checked against 8,000.',
+    h1: 'SSC data entry speed test (DEST) practice',
+    intro:
+      'The data entry speed test, or DEST, is the skill test for Data Entry Operator posts in SSC CHSL and for Tax Assistant posts in SSC CGL. It measures key depressions an hour rather than words a minute, and judges them on what you type correctly. The practice test here runs the same way: fifteen minutes on an English passage, with your result in key depressions an hour (KDPH), checked against the 8,000 that most posts ask for.',
+    steps: ['Press Start: the test is set to 15 minutes on English paragraphs.', 'Type the passage steadily; every correct key counts.', 'Read your KDPH against the 8,000 required.', 'Practise numbers and punctuation in the exercises if they slow you down.'],
+    sections: [
+      {
+        h2: 'DEST rules at a glance',
+        table: {
+          head: ['', 'Rule', 'Notes'],
+          rows: [
+            ['Posts', 'Data Entry Operator (SSC CHSL); Tax Assistant (SSC CGL)', 'Some DEO posts in particular departments ask for 15,000 KDPH'],
+            ['Speed', '8,000 key depressions an hour', 'About 27 words a minute, judged on correct entries'],
+            ['Time', '15 minutes', 'Candidates eligible for a scribe get extra time'],
+            ['Passage', 'English, about 2,000 to 2,200 key depressions', 'Typed on a computer'],
+            ['Result', 'Qualifying', 'You pass or fail; no marks are added'],
+          ],
+        },
+        body: ['The figures are from recent SSC notices and instructions. The notice for your exam is the final word, especially on the higher speed for some posts and on extra time.'],
+      },
+      {
+        h2: 'What 8,000 key depressions an hour means',
+        body: [
+          'A key depression is a key press. In fifteen minutes, 8,000 an hour means 2,000: about the length of the whole passage. That is roughly 27 words a minute, slower than the [SSC CHSL Typing Test](/ssc-chsl-typing-test) asks for, but the speed is judged on what you type correctly, so a wrong key is a lost key.',
+          'Here, KDPH is correct characters a minute, spaces included, × 60, and a capital letter counts once. The exam may count keys slightly differently, so leave yourself a margin.',
+        ],
+      },
+      {
+        h2: 'How to practise for the DEST',
+        list: [
+          'Accuracy: aim for 98% or better. Every wrong key is a key depression you do not get.',
+          'Figures and punctuation: DEST passages carry numbers, commas and capitals. Drill them in the numbers and punctuation [Typing Exercises](/typing-exercises).',
+          'Stamina: fifteen minutes is long. Work up from the [5 Minute Typing Test](/five-minute-typing-test) to ten minutes, then the full fifteen.',
+          'Rhythm: a steady 30 words a minute is 9,000 key depressions an hour, enough with room to spare. Bursts and stops are slower than an even pace.',
+        ],
+      },
+    ],
+    faqs: [
+      { q: 'How many words a minute is 8,000 key depressions an hour?', a: 'About 27. Divide 8,000 by 60 to get 133 key depressions a minute, then by 5, the key depressions in a word.' },
+      { q: 'Can the DEST be taken in Hindi?', a: 'The DEST is an English test. Hindi is offered in the typing test for LDC and JSA posts; see the [SSC CHSL Typing Test](/ssc-chsl-typing-test).' },
+      { q: 'Does this practice test judge mistakes like SSC?', a: 'It counts only correct characters towards your speed, as SSC judges speed on correct entries. The exam’s exact rules are in its notice, so keep your accuracy high.' },
+    ],
+    related: ['ssc-chsl-typing-test', 'government-typing-test', 'typing-exercises', 'five-minute-typing-test'],
+    keywords: ['ssc dest', 'data entry speed test', 'ssc dest typing test', 'dest typing practice', '8000 key depressions per hour', 'ssc cgl typing test', 'data entry typing test'],
+    updated: '2026-12-02',
+  },
+  {
+    ...typing,
+    slug: 'rrb-ntpc-typing-test',
+    no: 96,
+    preset: { lang: 'en', tab: 'test', exam: 'rrb-ntpc' },
+    name: 'RRB NTPC Typing Test',
+    short: 'Practise the railway typing skill test: 30 WPM English, 25 Hindi',
+    title: 'RRB NTPC Typing Test Practice – 30 WPM English, 25 Hindi',
+    description: 'Practise the RRB NTPC typing skill test: 10 minutes on a passage, checked against 30 WPM in English or 25 WPM in Hindi. Free and in your browser.',
+    h1: 'RRB NTPC typing skill test practice',
+    intro:
+      'The clerk-typist posts in the railway NTPC recruitment have a typing skill test: 30 words a minute in English or 25 in Hindi, on a computer. It is qualifying, so it adds no marks, but you must pass it to be selected for those posts. The practice test on this page runs for ten minutes on a passage and tells you whether you reached the speed for your language.',
+    steps: ['Choose English or Hindi; for Hindi, choose your keyboard.', 'Start the 10-minute test.', 'Type the passage at a pace you can hold to the end.', 'Read whether you reached 30 or 25 words a minute.'],
+    sections: [
+      {
+        h2: 'The RRB NTPC typing test at a glance',
+        table: {
+          head: ['', 'Rule', 'Notes'],
+          rows: [
+            ['Posts', 'Posts with “Typist” in the name', 'Such as Junior Clerk cum Typist and Senior Clerk cum Typist'],
+            ['Speed', '30 words a minute in English, 25 in Hindi', 'On a computer'],
+            ['Time', '10 minutes', 'About 300 words in English, 250 in Hindi'],
+            ['Result', 'Qualifying', 'You pass or fail; no marks are added'],
+          ],
+        },
+        body: [
+          'Notices also set the test conditions: whether editing tools or a spell check are available, which Hindi fonts and keyboards may be used, and how many mistakes are allowed. These have changed between recruitments, so check the notice for yours. The figures above are from recent notices.',
+        ],
+      },
+      {
+        h2: 'Practising for the railway typing test',
+        list: [
+          'Exam format: the test above is set to RRB NTPC: ten minutes on paragraphs, with the result checked against 30 or 25 words a minute.',
+          'Few corrections: practise typing straight through, fixing only what you notice at once, as you will on the exam computer.',
+          'Hindi: practise the layout your notice allows. InScript is built in here; for Remington, use your own Remington keyboard program with “My keyboard”. The [Krutidev vs Unicode](/krutidev-vs-unicode) guide explains the fonts that notices name.',
+          'Stamina: work up from the [5 Minute Typing Test](/five-minute-typing-test) to the full ten minutes.',
+        ],
+      },
+      {
+        h2: 'Getting past 30 words a minute',
+        body: [
+          'If you are below 30 words a minute, touch typing usually closes the gap faster than anything else. Start with [Typing Practice for Beginners](/typing-practice-for-beginners) to place your fingers, then climb the [English Typing Practice](/english-typing-practice) levels: Basic is 25 words a minute and Intermediate 32, just past the railway target.',
+        ],
+      },
+    ],
+    faqs: [
+      { q: 'What typing speed does RRB NTPC require?', a: '30 words a minute in English or 25 in Hindi, on a computer, for the posts that need typing.' },
+      { q: 'Is the RRB NTPC typing test qualifying?', a: 'Yes. It adds no marks, but you must pass it to be selected for the typist posts.' },
+      { q: 'How long is the railway typing test?', a: 'Recent notices give 10 minutes. Check the notice for your recruitment, as the details can change.' },
+    ],
+    related: ['ssc-chsl-typing-test', 'government-typing-test', 'hindi-typing-test', 'krutidev-vs-unicode'],
+    keywords: ['rrb ntpc typing test', 'railway typing test', 'rrb typing test', 'ntpc typing skill test', 'rrb ntpc typing speed', 'railway hindi typing test'],
+    updated: '2026-12-02',
+  },
+  {
+    ...typing,
+    slug: 'government-typing-test',
+    no: 97,
+    preset: { tab: 'test', minutes: '10', level: 'expert' },
+    name: 'Government Typing Test',
+    short: 'Typing tests for SSC, railway, court and state jobs compared',
+    title: 'Government Typing Test Practice – SSC, Railway, Court',
+    description: 'Practise for government typing tests: SSC CHSL, SSC DEST, RRB NTPC, court and state exams. Speeds, time limits, KDPH and Hindi layouts explained.',
+    h1: 'Government typing test practice',
+    intro:
+      'Clerk, assistant and data entry posts in central and state government usually have a typing test after the written exam. The speed, the time, the language and even the keyboard differ from one exam to the next, so this page sets the common ones side by side, explains words a minute and key depressions an hour, and opens a ten-minute practice test on paragraphs, the length of the SSC and railway tests.',
+    steps: ['Find your exam in the table below.', 'Choose its format in the test, or set the time yourself.', 'Practise on paragraphs in the language of your exam.', 'Check your speed against the requirement after every test.'],
+    sections: [
+      {
+        h2: 'Typing tests compared',
+        table: {
+          head: ['Exam', 'Speed', 'Time'],
+          rows: [
+            ['SSC CHSL (LDC, JSA)', '35 WPM English, 30 WPM Hindi', '10 minutes'],
+            ['SSC DEST (CHSL DEO, CGL Tax Assistant)', '8,000 key depressions an hour, English', '15 minutes'],
+            ['RRB NTPC (clerk-typist posts)', '30 WPM English, 25 WPM Hindi', '10 minutes'],
+            ['High Court and district court exams', 'Set in each advertisement', 'Set in each advertisement'],
+            ['State recruitment exams', 'Set in each notice', 'Set in each notice'],
+          ],
+        },
+        body: [
+          'Central exam figures are from recent notices; each has its own practice page: [SSC CHSL](/ssc-chsl-typing-test), [SSC DEST](/ssc-dest-typing-test) and [RRB NTPC](/rrb-ntpc-typing-test). Court and state exams set their own speed, time, mistake allowance and keyboard, often with a Hindi layout and font named, so read the advertisement before you practise.',
+        ],
+      },
+      {
+        h2: 'Words a minute and key depressions an hour',
+        body: ['Exams give speed in one of two units. Words a minute (WPM) treats five key depressions as a word; key depressions an hour (KDPH) counts every key. One converts into the other simply: KDPH = WPM × 5 × 60. Every result on this site shows both.'],
+        table: {
+          head: ['Words a minute', 'Key depressions an hour'],
+          rows: [
+            ['25', '7,500'],
+            ['27', '8,100'],
+            ['30', '9,000'],
+            ['35', '10,500'],
+            ['40', '12,000'],
+            ['50', '15,000'],
+          ],
+        },
+      },
+      {
+        h2: 'Hindi in government typing tests',
+        body: [
+          'Hindi typing tests differ in the keyboard layout and font they allow: InScript with a Unicode font such as Mangal, Remington (GAIL) typing Unicode, or Remington with the older Krutidev font. The keys are in different places in each layout, so practise the one your exam allows and you will use on the day. The [Krutidev vs Unicode](/krutidev-vs-unicode) guide explains the fonts, and the [InScript Keyboard Chart](/inscript-keyboard-chart) shows every InScript key.',
+        ],
+      },
+      {
+        h2: 'A routine for exam preparation',
+        list: [
+          'Every day: ten minutes of [Typing Exercises](/typing-exercises) on your weak letters, then a full-length test in your exam’s format.',
+          'Once a week: a test under exam conditions, with no pausing and no stopping early.',
+          'Accuracy: keep it above 95%. Most exams limit or penalise mistakes, whatever your speed.',
+          'Stamina: if your speed drops in the second half of a test, add a longer test once a week.',
+        ],
+      },
+    ],
+    faqs: [
+      { q: 'Which government exams have a typing test?', a: 'Among central exams: SSC CHSL (for LDC and JSA posts, and the DEST for data entry operators), the Tax Assistant posts in SSC CGL, and the clerk-typist posts in RRB NTPC. Many High Court, district court and state recruitment exams have one too.' },
+      { q: 'Is 30 WPM enough for government jobs?', a: 'It meets RRB NTPC in English and SSC CHSL in Hindi, but not SSC CHSL in English, which asks for 35. Aim a few words a minute above the requirement, as exam nerves cost speed. See the [Average Typing Speed](/average-typing-speed) guide.' },
+      { q: 'Which Hindi keyboard should I learn for a government exam?', a: 'The one your exam allows and you can learn well. If it accepts Unicode with InScript, that is the Indian standard; if it requires Remington with Krutidev, learn Remington. See [How to Type in Hindi](/how-to-type-in-hindi).' },
+    ],
+    related: ['ssc-chsl-typing-test', 'ssc-dest-typing-test', 'rrb-ntpc-typing-test', 'average-typing-speed'],
+    keywords: ['government typing test', 'typing test for government jobs', 'govt typing test practice', 'court typing test', 'clerk typing test', 'typing test for exams'],
+    updated: '2026-12-02',
+  },
+
+  // ---- Hindi -------------------------------------------------------------------------------------------
+  {
+    ...typing,
+    slug: 'inscript-keyboard-chart',
+    no: 98,
+    preset: { lang: 'hi', tab: 'drills', input: 'inscript' },
+    name: 'InScript Keyboard Chart',
+    short: 'The InScript Hindi layout as a printable chart, with a PDF',
+    title: 'InScript Hindi Keyboard Chart – Printable PDF Layout',
+    description: 'The InScript Hindi keyboard layout as a printable chart: every key with and without Shift, plus tips for vowel signs and conjuncts. Free PDF download.',
+    h1: 'InScript Hindi keyboard chart',
+    intro:
+      'InScript is the standard Hindi keyboard layout in India and the Hindi keyboard built into Windows. This chart shows the Devanagari character on every key, with and without Shift, and you can download it as a PDF to print and keep beside your keyboard. Below it: how the layout is organised, how vowel signs and conjuncts are typed, and exercises with the InScript keyboard built in, so you can practise without installing anything.',
+    steps: ['Download and print the chart, or keep this page open.', 'Rest your fingers on the home row: ो े ् ि ु under the left hand, प र क त च under the right.', 'Start with the InScript home row exercise below.', 'Move on to vowel signs and conjuncts, then the Hindi typing test.'],
+    sections: [
+      {
+        h2: 'The InScript layout',
+        body: ['Each key gives one character: the lower one without Shift, the upper one with Shift. The layout follows the positions of the keys, not the letters printed on them, so it is the same on any computer.'],
+        images: [{ src: '/images/typing/inscript-hindi-keyboard-layout.svg', alt: 'InScript Hindi keyboard chart: the Devanagari character on every key of a standard keyboard, with and without Shift', caption: 'InScript Hindi keyboard layout. Lower character: without Shift; upper: with Shift.', width: 960, height: 346, wide: true }],
+        downloads: [{ href: '/downloads/inscript-hindi-keyboard-chart.pdf', label: 'Download the chart (PDF)', note: 'A4 landscape, 380 KB. Free to print and share.' }],
+      },
+      {
+        h2: 'How the keys are arranged',
+        list: [
+          'Vowel signs, left hand: ो े ि ु on the home row (A S F G), with the halant ् between them on D, and ौ ै ा ी ू on the row above (Q W E R T). With Shift, the same keys give the full vowels: ओ ए इ उ, अ on D, and औ ऐ आ ई ऊ.',
+          'Common consonants, right hand: प र क त च ट on the home row (H J K L ; \'), and ब ह ग द ज ड above them (Y U I O P [).',
+          'Aspirated pairs share a key: Shift gives the aspirated letter, so क becomes ख, ग becomes घ, त becomes थ and प becomes फ.',
+          'Bottom row: ं (Shift: ँ) on X, then म न व ल स; ष and । are Shift with the comma and full stop keys.',
+          'Number row: Hindi numerals ० to ९, with ज्ञ त्र क्ष श्र on Shift with 5, 6, 7 and 8.',
+        ],
+      },
+      {
+        h2: 'Vowel signs, conjuncts and nukta',
+        list: [
+          'Consonant first: type क and then ि to get कि, even though ि is drawn before the letter.',
+          'Conjuncts: a consonant, the halant (्, the D key) and the next consonant. क ् य gives क्य, स ् क gives स्क.',
+          'Nukta: the ] key adds ़ to the letter before it, so ड then ] gives ड़ (सड़क) and ढ then ] gives ढ़.',
+          'Anusvara and chandrabindu: ं is X and ँ is Shift + X, as in हैं and हाँ.',
+        ],
+        body: ['Practise each of these in the Hindi [Typing Exercises](/typing-exercises): vowel signs, conjuncts, nukta letters and the InScript home row.'],
+      },
+    ],
+    faqs: [
+      { q: 'Is InScript the Windows Hindi keyboard?', a: 'Yes. The Hindi keyboard Windows adds by default, called “Hindi Traditional”, is InScript. See [How to Type in Hindi](/how-to-type-in-hindi) to turn it on.' },
+      { q: 'Can I print the InScript chart?', a: 'Yes. Download the PDF and print it on A4 paper in landscape. It is free to print and to share for practice.' },
+      { q: 'Should I learn InScript or Remington?', a: 'InScript for Unicode Hindi at work, and for exams that allow it; Remington if your exam requires it. The [Krutidev vs Unicode](/krutidev-vs-unicode) guide explains why notices name different fonts.' },
+    ],
+    related: ['how-to-type-in-hindi', 'hindi-typing-practice', 'typing-exercises', 'krutidev-vs-unicode'],
+    keywords: ['inscript keyboard', 'inscript keyboard chart', 'hindi keyboard chart', 'inscript hindi keyboard layout pdf', 'hindi typing keyboard chart', 'inscript layout'],
+    updated: '2026-12-02',
+  },
+  {
+    ...typing,
+    slug: 'krutidev-vs-unicode',
+    no: 99,
+    preset: { lang: 'hi', tab: 'test' },
+    name: 'Krutidev vs Unicode',
+    short: 'How Krutidev and Unicode Hindi differ, and which to learn',
+    title: 'Krutidev vs Unicode Hindi – What Is the Difference?',
+    description: 'Krutidev and Unicode Hindi look alike on screen but are stored very differently. What each one is, how to tell them apart, and which one to learn.',
+    h1: 'Krutidev vs Unicode Hindi',
+    intro:
+      'Hindi typed in Krutidev and Hindi typed in Unicode can look the same on screen, yet underneath they are completely different. Krutidev is a font that draws Hindi shapes in place of English letters; Unicode stores real Hindi characters. That difference decides whether your text can be searched, emailed and read on another computer, and which keyboard to practise for an exam.',
+    steps: ['Read the difference in the table below.', 'Check which one your text, or your exam notice, uses.', 'Practise on the matching keyboard layout.', 'Take the Hindi typing test, which is in Unicode.'],
+    sections: [
+      {
+        h2: 'The difference in one table',
+        table: {
+          head: ['', 'Krutidev', 'Unicode'],
+          rows: [
+            ['What is stored', 'English letters and symbols, drawn as Hindi by the font', 'Hindi characters: क, ि, ्, and so on'],
+            ['Without the font', 'A jumble of English letters and symbols', 'Still Hindi, in any Hindi font'],
+            ['Search, copy and paste', 'Not read as Hindi by search engines, portals or phones', 'Works everywhere'],
+            ['Keyboard', 'Remington (GAIL), the old typewriter layout', 'InScript, phonetic, or Remington that types Unicode'],
+            ['Where you meet it', 'Older office files, some state and court typing tests', 'Windows, phones, websites and government portals'],
+          ],
+        },
+      },
+      {
+        h2: 'How to tell which one a text is',
+        list: [
+          'Change the font: select the text and choose a Hindi font such as Mangal or Nirmala UI. Unicode stays Hindi; Krutidev turns into English letters.',
+          'Paste it into plain text: in Notepad, a search box or a chat app, Unicode stays Hindi and Krutidev shows as English letters and symbols.',
+          'Look at the font name: Kruti Dev 010 and similar names are legacy fonts; Mangal, Nirmala UI and Noto Sans Devanagari are Unicode fonts.',
+        ],
+      },
+      {
+        h2: 'Which one should you learn?',
+        body: [
+          'For Hindi at work, on a phone or on the web, learn Unicode: it is what Windows, Android and every website use. Krutidev matters only if an exam asks for it, as some state and court typing tests do, usually with the Remington (GAIL) layout. Read your notice. If it allows Unicode, often named as the Mangal font, you can use InScript or a Remington keyboard that types Unicode; if it requires Krutidev, learn Remington.',
+          'The keys of InScript and Remington are in different places, so switching layouts close to an exam costs speed. The [InScript Keyboard Chart](/inscript-keyboard-chart) shows the InScript keys, and [How to Type in Hindi](/how-to-type-in-hindi) compares the layouts.',
+        ],
+      },
+      {
+        h2: 'Converting Krutidev text to Unicode',
+        body: [
+          'A converter replaces each English letter with the Hindi character it stands for and moves vowel signs such as ि to the right place. Results are mostly right but not always, so check half letters, conjuncts and ि placement afterwards. Everything typed on this site is already Unicode, so there is nothing to convert.',
+        ],
+      },
+    ],
+    faqs: [
+      { q: 'Is Mangal a Unicode font?', a: 'Yes. Mangal, Nirmala UI and Noto Sans Devanagari are Unicode fonts. Kruti Dev is a legacy font, not Unicode.' },
+      { q: 'Why does my Hindi text turn into English letters?', a: 'It was typed in Krutidev or a similar legacy font, and the device showing it does not have that font. Install the font, or convert the text to Unicode.' },
+      { q: 'Can I practise Krutidev typing here?', a: 'No: the tests here check Unicode Hindi. Krutidev sends English letters, which are marked wrong. A Remington keyboard program that types Unicode works with “My keyboard”, and so does InScript. See the [Hindi Typing Test](/hindi-typing-test).' },
+    ],
+    related: ['how-to-type-in-hindi', 'inscript-keyboard-chart', 'hindi-typing-test', 'government-typing-test'],
+    keywords: ['krutidev vs unicode', 'difference between krutidev and unicode', 'krutidev font', 'unicode hindi', 'mangal font', 'kruti dev unicode'],
+    updated: '2026-12-02',
+  },
+
+  // ---- Speed ---------------------------------------------------------------------------------------------
+  {
+    ...typing,
+    slug: 'typing-exercises',
+    no: 100,
+    preset: { tab: 'drills' },
+    name: 'Typing Exercises',
+    short: 'Exercises for each keyboard row, numbers, Hindi and your weak letters',
+    title: 'Typing Exercises – Home Row, Numbers & Weak Letters',
+    description: 'Typing exercises on one group of keys at a time: the home, top and bottom rows, numbers, punctuation, Hindi vowel signs and conjuncts, and your weak letters.',
+    h1: 'Typing exercises',
+    intro:
+      'Short exercises that work on one group of keys at a time, in English and in Hindi. Start with the home row, add the rows above and below, then the numbers and punctuation that slow most typists down. As you practise anywhere on this page, the letters you miss are counted, and a personal exercise is built from words that contain them.',
+    steps: ['Choose English or Hindi.', 'Pick an exercise, starting with the home row if you are new.', 'Type the words to the end; the exercise stops by itself.', 'After a few tests, practise your weak letters.'],
+    sections: [
+      {
+        h2: 'The exercises',
+        table: {
+          head: ['Exercise', 'Keys', 'Good for'],
+          rows: [
+            ['Home row', 'A S D F G H J K L', 'Beginners: the keys under your fingers'],
+            ['Top row', 'Q W E R T Y U I O P', 'Reaching up without looking'],
+            ['Bottom row', 'Z X C V B N M', 'The longest reaches'],
+            ['Numbers', '0 to 9 with . , % / : -', 'Amounts, dates and data entry'],
+            ['Capitals and punctuation', 'Shift, commas, quotes, ? ! ( )', 'Office text and exam passages'],
+            ['Vowel signs (Hindi)', 'ा ि ी ु ू े ै ो ौ', 'The commonest Hindi mistakes'],
+            ['Conjuncts (Hindi)', 'Consonant, ् and consonant', 'क्या, प्रश्न, स्कूल'],
+            ['ड़, ढ़, ं and ँ (Hindi)', 'Nukta, anusvara and chandrabindu', 'सड़क, नहीं, हाँ'],
+            ['InScript home row (Hindi)', 'ो े ् ि ु and प र क त च ट', 'Learning the InScript layout'],
+          ],
+        },
+      },
+      {
+        h2: 'Your weak letters',
+        body: [
+          'Every test, level and exercise on this page counts, letter by letter, how often you typed each one and how often you got it wrong, mistakes you corrected included. A letter with at least five tries, two mistakes and a miss rate of 3% or more is a weak letter. The Exercises tab lists them with their miss rate and builds an exercise from words that contain them, worst first. The counts stay in this browser and are deleted with “Reset my progress”.',
+        ],
+      },
+      {
+        h2: 'How to get the most from exercises',
+        list: [
+          'Before a test: two or three exercises warm your fingers up.',
+          'Exact, not fast: in an exercise, aim for 98% accuracy; speed comes later.',
+          'One group at a time: stay on an exercise until you finish it with few mistakes, then move on.',
+          'Back to real text: then test yourself on paragraphs in the [Typing Test](/typing-test) to see the gain.',
+        ],
+        body: ['New to typing? Read [Typing Practice for Beginners](/typing-practice-for-beginners) first. For Hindi, the [InScript Keyboard Chart](/inscript-keyboard-chart) shows where every key is.'],
+      },
+    ],
+    faqs: [
+      { q: 'How are my weak letters found?', a: 'From all your practice saved in this browser: each letter’s tries and mistakes, corrected or not. Letters missed often enough to matter are listed, worst first, with an exercise made from words containing them.' },
+      { q: 'Are there Hindi typing exercises?', a: 'Yes: vowel signs, conjuncts, nukta letters with anusvara and chandrabindu, and the InScript home row. Switch the language to हिंदी.' },
+      { q: 'Can I reset my weak letters?', a: 'Yes. “Reset my progress” under My progress deletes them, with the rest of your saved practice.' },
+    ],
+    related: ['typing-practice-for-beginners', 'how-to-increase-typing-speed', 'inscript-keyboard-chart', 'english-typing-practice'],
+    keywords: ['typing exercises', 'typing drills', 'home row typing practice', 'number typing practice', 'hindi typing exercise', 'typing practice weak keys'],
+    updated: '2026-12-02',
+  },
+  {
+    ...typing,
+    slug: 'average-typing-speed',
+    no: 101,
+    preset: { tab: 'test', minutes: '1' },
+    name: 'Average Typing Speed',
+    short: 'Typical typing speeds by skill level, job and exam',
+    title: 'Average Typing Speed – WPM by Skill Level, Job & Exam',
+    description: 'What is the average typing speed? Typical words a minute by skill level and job, the speeds exams ask for, Hindi speeds, and how to measure your own.',
+    h1: 'Average typing speed',
+    intro:
+      'In one of the largest studies of typing, 168,000 volunteers who took an online typing test averaged about 52 words a minute. People who choose to take a typing test probably type faster than most, so treat that as an upper average: around 40 words a minute is the usual rule of thumb for everyday computer users. This page sets out typical speeds by skill level and by job, the speeds typing exams ask for, and what to aim for.',
+    steps: ['Take a one-minute test to find your speed.', 'Compare it with the tables below.', 'Average three tests for a figure you can trust.', 'Set a target for the job or exam you want.'],
+    sections: [
+      {
+        h2: 'Typing speed by skill level',
+        table: {
+          head: ['Level', 'Net speed', 'What it looks like'],
+          rows: [
+            ['Hunt and peck', '10 to 25 WPM', 'Looks at the keys and uses a few fingers'],
+            ['Everyday user', '30 to 45 WPM', 'Types daily, partly by touch'],
+            ['Good touch typist', '50 to 70 WPM', 'Eyes on the screen, all ten fingers'],
+            ['Fast', '70 to 100 WPM', 'Professional typists and keen practisers'],
+            ['Exceptional', 'Over 100 WPM', 'Rare: the fastest in that study reached about 120'],
+          ],
+        },
+        body: ['These ranges are rough guides, not measured averages. The same person types single words far faster than paragraphs with capitals and punctuation, so compare speeds measured on the same kind of text.'],
+      },
+      {
+        h2: 'Typing speed by job',
+        table: {
+          head: ['Work', 'Speed usually needed', 'Notes'],
+          rows: [
+            ['Government clerk (SSC CHSL LDC and JSA)', '35 WPM English, 30 Hindi', 'Set in the exam notice'],
+            ['Railway clerk-typist (RRB NTPC)', '30 WPM English, 25 Hindi', 'Set in the exam notice'],
+            ['Data entry operator (SSC DEST)', '8,000 key depressions an hour', 'About 27 WPM, typed accurately'],
+            ['Office and accounts work', '35 to 50 WPM', 'Rough guide: emails, letters and entries'],
+            ['Transcription and writing', '50 to 70 WPM', 'Rough guide: long, continuous typing'],
+          ],
+        },
+        body: ['Exam figures are from recent notices; see the [Government Typing Test](/government-typing-test) page for each exam. The other rows are rough guides for comparison, not requirements.'],
+      },
+      {
+        h2: 'Hindi typing speeds',
+        body: [
+          'Hindi takes more key presses than English for the same text, for vowel signs, halants and conjuncts, so Hindi speeds are lower. Exams allow for this: SSC CHSL asks for 30 words a minute in Hindi against 35 in English, and RRB NTPC for 25 against 30. A Hindi typist at 25 to 30 words a minute is at the level these government tests ask for.',
+        ],
+      },
+      {
+        h2: 'Find and raise your own speed',
+        list: [
+          'Quick check: the [1 Minute Typing Test](/one-minute-typing-test).',
+          'A figure you can trust: three tests averaged, or the [Typing Speed Test](/typing-speed-test) on paragraphs.',
+          'Exam readiness: a full-length test in your exam’s format, such as the [SSC CHSL Typing Test](/ssc-chsl-typing-test).',
+          'Getting faster: [How to Increase Typing Speed](/how-to-increase-typing-speed) and the [Typing Exercises](/typing-exercises).',
+        ],
+      },
+    ],
+    faqs: [
+      { q: 'What is the average typing speed?', a: 'Around 40 words a minute is the usual rule of thumb for everyday computer users. Volunteers in a large 2018 online study averaged about 52, but people who take typing tests tend to type faster than average.' },
+      { q: 'Is 40 WPM a good typing speed?', a: 'Yes, for everyday and office work. It also clears the SSC CHSL requirement of 35 words a minute in English, with a margin.' },
+      { q: 'How is typing speed measured?', a: 'In words a minute, where a word is five characters, spaces included. Net WPM counts only correct characters. Some exams use key depressions an hour instead, which is words a minute × 300.' },
+    ],
+    related: ['typing-speed-test', 'how-to-increase-typing-speed', 'government-typing-test', 'one-minute-typing-test'],
+    keywords: ['average typing speed', 'average wpm', 'good typing speed', 'typing speed by job', 'typing speed chart', 'what is a good typing speed'],
+    updated: '2026-12-02',
   },
 ];
