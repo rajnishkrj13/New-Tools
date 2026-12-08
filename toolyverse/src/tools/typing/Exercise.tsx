@@ -4,7 +4,8 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Lang, LevelId } from '@/lib/typing/content';
 import { compare, mistakesOf, statsOf, tallyOf, type CharState, type Compared, type Stats, type Tally, type WordResult } from '@/lib/typing/engine';
 import type { Exam } from '@/lib/typing/exams';
-import { INSCRIPT, INSCRIPT_ROWS, KEY_CAP, inscriptChar, phonetic, type HindiInput } from '@/lib/typing/layouts';
+import { inscriptChar, phonetic, type HindiInput } from '@/lib/typing/layouts';
+import { FingerKeyboard } from './Keyboard';
 
 export interface Run {
   id: number;
@@ -98,7 +99,8 @@ export function Exercise({ run, onDone, onNewText, onSettings }: { run: Run; onD
   const [status, setStatus] = useState<Status>('ready');
   const [ms, setMs] = useState(0);
   const [restarts, setRestarts] = useState(0);
-  const [showKeys, setShowKeys] = useState(run.input === 'inscript');
+  /** The keyboard and finger guide: shown for the built-in InScript, and while learning English (exercises, the first two levels). */
+  const [showKeys, setShowKeys] = useState(run.lang === 'hi' ? run.input === 'inscript' : run.kind === 'drill' || (run.kind === 'level' && (run.level === 'beginner' || run.level === 'basic')));
   /** The device sends text without key positions (phone keyboards): the built-in layouts cannot work, so its own keyboard is used. */
   const [native, setNative] = useState(false);
   const area = useRef<HTMLTextAreaElement>(null);
@@ -360,6 +362,7 @@ export function Exercise({ run, onDone, onNewText, onSettings }: { run: Run; onD
           Roman letters: {latin.split(' ').slice(-3).join(' ')}
         </p>
       )}
+      {showKeys && <FingerKeyboard layout={hindi ? 'inscript' : 'qwerty'} next={status === 'done' ? null : next} />}
 
       <dl className="mt-4 grid grid-cols-3 gap-x-4 gap-y-3 border-y border-rule py-3 sm:grid-cols-5 lg:grid-cols-9">
         {(
@@ -407,14 +410,11 @@ export function Exercise({ run, onDone, onNewText, onSettings }: { run: Run; onD
         <button type="button" className="btn btn-ghost" onClick={onSettings}>
           Settings
         </button>
-        {hindi && (
-          <button type="button" className="ml-auto text-[0.88rem] underline" aria-expanded={showKeys} onClick={() => setShowKeys(!showKeys)}>
-            {showKeys ? 'Hide' : 'Show'} the InScript keyboard
-          </button>
-        )}
+        <button type="button" className="ml-auto text-[0.88rem] underline" aria-expanded={showKeys} onClick={() => setShowKeys(!showKeys)}>
+          {showKeys ? 'Hide' : 'Show'} the {hindi ? 'InScript keyboard' : 'keyboard'} and fingers
+        </button>
       </div>
       <p className="mt-2 text-[0.8rem] text-ink-3">Shortcuts: Esc pauses or resumes · Ctrl + Enter restarts. Paste is turned off.</p>
-      {hindi && showKeys && <InscriptKeys next={next} />}
     </div>
   );
 }
@@ -425,44 +425,4 @@ function nextChar(c: Compared): string | null {
   if (!w) return null;
   if (c.cursor.char < w.target.length) return w.target[c.cursor.char];
   return c.cursor.word < c.words.length - 1 ? ' ' : null;
-}
-
-const KEY_OF = new Map<string, { code: string; shift: boolean }>();
-for (const [code, [a, b]] of Object.entries(INSCRIPT)) {
-  if ([...a].length === 1 && !KEY_OF.has(a)) KEY_OF.set(a, { code, shift: false });
-  if ([...b].length === 1 && !KEY_OF.has(b)) KEY_OF.set(b, { code, shift: true });
-}
-
-/** The InScript layout, with the key for the next character lit up. */
-export function InscriptKeys({ next }: { next: string | null }) {
-  const want = next ? KEY_OF.get(next) : undefined;
-  return (
-    <figure className="mt-4 overflow-x-auto" lang="hi">
-      <div className="inline-flex min-w-[640px] flex-col gap-1">
-        {INSCRIPT_ROWS.map((row, r) => (
-          <div key={r} className="flex gap-1" style={{ paddingLeft: `${r * 0.9}rem` }}>
-            {row.map((code) => {
-              const [plain, shifted] = INSCRIPT[code];
-              const hit = want?.code === code;
-              return (
-                <div key={code} className={`grid h-12 w-11 grid-rows-2 border px-1 text-[0.95rem] leading-none ${hit ? 'border-signal bg-[color-mix(in_srgb,var(--signal)_16%,var(--card))]' : 'border-rule bg-card'}`}>
-                  <span className="flex items-start justify-between pt-1">
-                    <span className="font-mono text-[0.65rem] text-ink-3">{KEY_CAP[code]}</span>
-                    <span className={hit && want?.shift ? 'font-semibold text-signal' : 'text-ink-3'}>{shifted}</span>
-                  </span>
-                  <span className={`self-end pb-1 text-center ${hit && !want?.shift ? 'font-semibold text-signal' : ''}`}>{plain}</span>
-                </div>
-              );
-            })}
-          </div>
-        ))}
-        <div className="flex gap-1 pl-[3.6rem]">
-          <div className={`h-9 w-[22rem] border text-center text-[0.75rem] leading-9 ${want?.code === undefined && next === ' ' ? 'border-signal' : 'border-rule'} bg-card`}>Space</div>
-        </div>
-      </div>
-      <figcaption className="mt-1 text-[0.8rem] text-ink-3">
-        InScript layout: the lower letter without Shift, the upper with Shift.{want?.shift ? ' Hold Shift for the next letter.' : ''} A conjunct is a consonant, the halant (्, the D key) and the next consonant.
-      </figcaption>
-    </figure>
-  );
 }

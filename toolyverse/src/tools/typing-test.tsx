@@ -32,7 +32,7 @@ const HINDI_HELP: Record<HindiInput, React.ReactNode> = {
       Type with your device’s Hindi keyboard: Gboard or SwiftKey on Android, the Hindi keyboard on an iPhone, or Windows Hindi (InScript) and Google Input Tools on a computer. A Remington (GAIL) keyboard program works here too. <Link href="/how-to-type-in-hindi">How to turn on a Hindi keyboard</Link>.
     </>
   ),
-  inscript: <>Built in, nothing to install: the standard InScript layout on a physical keyboard. The keyboard below the text shows which key comes next. On a phone, choose “My keyboard” instead.</>,
+  inscript: <>Built in, nothing to install: the standard InScript layout on a physical keyboard. The keyboard below the text shows which key comes next and which finger types it. On a phone, choose “My keyboard” instead.</>,
   phonetic: (
     <>
       Built in: type Hindi in Roman letters, as it is written. <span lang="hi">namaste → नमस्ते, kyaa → क्या, hiMdii → हिंदी</span>. Type the vowel that is written: <span lang="hi">laRakaa → लड़का</span>. Long vowels are doubled (aa, ii, uu); T, D, N and Sh are ट, ड, ण and ष; M is ं and .N is ँ. <Link href="/how-to-type-in-hindi">The full scheme</Link>.
@@ -410,7 +410,9 @@ function Drills({ texts, progress, onStart, onWeak }: { texts: Texts; progress: 
   const weak = weakChars(progress, lang, 6);
   return (
     <div>
-      <p className="mb-3 text-[0.92rem] text-ink-2">Short exercises on one group of keys at a time: about 40 words, ending when they are typed. “New text” shuffles the words again.</p>
+      <p className="mb-3 text-[0.92rem] text-ink-2">
+        Short exercises on one group of keys at a time: about 40 words, ending when they are typed. “New text” shuffles the words again. The keyboard under the text shows which finger types each key, and the <Link href="/typing-finger-chart">typing finger chart</Link> where your hands go.
+      </p>
       <div className="mb-4 border border-rule bg-card p-4">
         <p className="label">Your weak letters</p>
         {weak.length ? (

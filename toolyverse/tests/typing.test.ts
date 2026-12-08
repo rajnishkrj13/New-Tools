@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { LEVELS, drillText, keywordText, levelText, loadTexts, parseKeywords, testText, weakText, type Texts } from '../src/lib/typing/content';
 import { compare, mistakesOf, newMistakes, statsOf, tallyOf } from '../src/lib/typing/engine';
 import { examById, examVerdict, kdphOf, needText } from '../src/lib/typing/exams';
+import { FINGERS, FINGER_OF, HOME_KEY, KEYBOARD, QWERTY, fingersFor, handShapes, keyFor, shiftFor } from '../src/lib/typing/fingers';
 import { INSCRIPT, inscriptChar, phonetic } from '../src/lib/typing/layouts';
 import { addSession, emptyProgress, loadProgress, mistyped, passes, recordChars, recordKeywords, recordLevel, sessionOf, showChar, streakOf, summary, unlocked, weakChars } from '../src/lib/typing/progress';
 import { fromQuery, sharedOf, toQuery, whatText } from '../src/lib/typing/share';
@@ -302,5 +303,58 @@ describe('exam formats', () => {
     const d = sharedOf('hi', 'drill', { ...s, seconds: 45 }, undefined, 'ssc-chsl', '2026-12-02');
     expect(d.exam).toBeUndefined();
     expect(whatText(fromQuery(q(d))!)).toBe('Hindi typing exercise');
+  });
+});
+
+describe('finger guide', () => {
+  it('gives every key that types a character a finger, the same keys in English and Hindi', () => {
+    expect(Object.keys(QWERTY).sort()).toEqual(Object.keys(INSCRIPT).sort());
+    for (const code of Object.keys(QWERTY)) expect(FINGER_OF[code], code).toBeDefined();
+    // Only the modifier keys no finger owns are left without one.
+    const keys = KEYBOARD.flat().map(([c]) => c);
+    expect(keys.filter((c) => !fingersFor(c).length).sort()).toEqual(['AltLeft', 'AltRight', 'ContextMenu', 'MetaLeft', 'MetaRight']);
+    expect(KEYBOARD.map((row) => row.reduce((w, [, kw]) => w + kw, 0))).toEqual([15, 15, 15, 15, 15]);
+  });
+
+  it('rests each finger on its home key and the thumbs on the space bar', () => {
+    for (const [f, code] of Object.entries(HOME_KEY)) expect(FINGER_OF[code!], code).toBe(f);
+    expect(fingersFor('Space')).toEqual(['L1', 'R1']);
+    // B belongs to the left hand, a common slip; 6 to the right index finger, as on the chart.
+    expect(FINGER_OF.KeyB).toBe('L2');
+    expect(FINGER_OF.Digit6).toBe('R2');
+  });
+
+  it('finds the key for a character, and the hand that holds Shift', () => {
+    expect(keyFor('a', QWERTY)).toEqual({ code: 'KeyA', shift: false });
+    expect(keyFor('A', QWERTY)).toEqual({ code: 'KeyA', shift: true });
+    expect(keyFor(':', QWERTY)).toEqual({ code: 'Semicolon', shift: true });
+    expect(keyFor(' ', INSCRIPT)).toEqual({ code: 'Space', shift: false });
+    expect(keyFor('ि', INSCRIPT)).toEqual({ code: 'KeyF', shift: false });
+    expect(keyFor('ख', INSCRIPT)).toEqual({ code: 'KeyK', shift: true });
+    expect(keyFor('१', INSCRIPT)).toEqual({ code: 'Digit1', shift: false });
+    expect(keyFor('€', QWERTY)).toBeUndefined();
+    // Shift is held by the other hand.
+    expect(shiftFor('KeyA')).toBe('ShiftRight');
+    expect(shiftFor('KeyK')).toBe('ShiftLeft');
+  });
+
+  it('has a key for every character of the practice texts', async () => {
+    for (const lang of ['en', 'hi'] as const) {
+      const t = await loadTexts(lang);
+      const text = [...t.easy, ...t.common, ...t.tricky, ...Object.values(t.keywords).flat(), ...t.daily, ...t.formal, ...t.paragraphs, ...t.professional, ...t.drills.flatMap((d) => d.words)].join(' ').normalize('NFC');
+      // Hindi texts also hold Latin digits and punctuation, typed as on an English keyboard.
+      const missing = [...new Set(text)].filter((ch) => !(keyFor(ch, lang === 'hi' ? INSCRIPT : QWERTY) ?? keyFor(ch, QWERTY)));
+      expect(missing, lang).toEqual([]);
+    }
+  });
+
+  it('draws two hands of five fingers, index fingers over F and J', () => {
+    const h = handShapes(40, 0, 0, 2.7);
+    expect(Object.keys(h.fingers).sort()).toEqual([...FINGERS].sort());
+    for (const d of [...h.palms, ...Object.values(h.fingers)]) expect(d).toMatch(/^M[-\d. ]+[LC].*Z$/);
+    expect(JSON.stringify(h)).not.toMatch(/NaN|Infinity/);
+    // F is centred 5.25 keys from the left edge, J 8.25: the right hand mirrors the left.
+    expect(Math.abs(h.nails.L2.cx - 5.25 * 40)).toBeLessThan(3);
+    expect(Math.abs(h.nails.R2.cx - 8.25 * 40)).toBeLessThan(3);
   });
 });

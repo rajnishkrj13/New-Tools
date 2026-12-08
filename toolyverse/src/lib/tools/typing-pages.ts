@@ -14,7 +14,7 @@ export const TYPING_TOOL: Tool = {
   slug: 'typing-test',
   category: 'typing',
   no: 81,
-  updated: UPDATED,
+  updated: '2026-12-08',
   name: 'Typing Test',
   short: 'English and Hindi typing test with WPM, accuracy and practice',
   title: 'Typing Test – Check Your WPM in English & Hindi, Free',
@@ -52,7 +52,7 @@ export const TYPING_TOOL: Tool = {
       list: [
         'Typing test: a timed test of 1, 2, 5, 10 or 15 minutes, or any length you set, on words, sentences or paragraphs. Or choose an exam format: [SSC CHSL](/ssc-chsl-typing-test), [SSC DEST](/ssc-dest-typing-test) or [RRB NTPC](/rrb-ntpc-typing-test), with the result checked against the exam’s speed.',
         'Practice by level: six levels from Beginner to Professional. Pass one at its speed and accuracy target and the next opens; any level can also be practised freely.',
-        'Exercises: one group of keys at a time, from the home row to numbers and Hindi vowel signs, and an exercise built from the letters you miss most. See [Typing Exercises](/typing-exercises).',
+        'Exercises: one group of keys at a time, from the home row to numbers and Hindi vowel signs, and an exercise built from the letters you miss most, with a keyboard that shows which finger types each key. See [Typing Exercises](/typing-exercises) and the [Typing Finger Chart](/typing-finger-chart).',
         'Keyword practice: drill business, accounting, finance, technology, programming, education or Hindi words, or a list of your own, and see which ones you get wrong.',
         'My progress: practice time, average and best speed, accuracy, levels passed, recent sessions and your daily streak.',
       ],
@@ -91,6 +91,7 @@ export const TYPING_TOOL: Tool = {
     'Live gross WPM, net WPM, CPM, accuracy and error count',
     'Six levels from Beginner to Professional that unlock as you pass them',
     'Exercises by keyboard row, numbers and Hindi vowel signs, and for your weak letters',
+    'On-screen keyboard in finger colours, with hands that light up the finger for each key',
     'Keyword practice with categories, search and your own word lists',
     'Hindi with your own keyboard, or built-in InScript and phonetic typing',
     'Progress dashboard with daily streak, kept in your browser',
@@ -333,6 +334,7 @@ export const TYPING_PAGES: Tool[] = [
           'Thumbs: either thumb presses the space bar.',
           'Return: after each key, your finger goes back to its home key.',
           'One row at a time: the [Typing Exercises](/typing-exercises) start with the home row, then add the rows above and below.',
+          'Chart: the [Typing Finger Chart](/typing-finger-chart) shows both hands on the keyboard and every key in the colour of its finger, in English and Hindi.',
         ],
       },
       {
@@ -362,6 +364,7 @@ export const TYPING_PAGES: Tool[] = [
     ],
     related: ['english-typing-practice', 'hindi-typing-practice', 'how-to-increase-typing-speed', 'one-minute-typing-test'],
     keywords: ['typing practice for beginners', 'learn touch typing', 'typing for beginners', 'beginner typing lessons', 'touch typing practice'],
+    updated: '2026-12-08',
   },
   {
     ...typing,
@@ -630,6 +633,7 @@ export const TYPING_PAGES: Tool[] = [
           'Keep your elbows at about a right angle and your wrists level, not resting on the desk edge.',
           'Rest your fingers lightly on the home row (A S D F, J K L ;) and return there after every key.',
           'Strike keys lightly: a soft touch is quicker and less tiring than pressing hard.',
+          'Use the right finger for every key: the [Typing Finger Chart](/typing-finger-chart) shows which one, in English and Hindi.',
         ],
       },
       {
@@ -667,6 +671,7 @@ export const TYPING_PAGES: Tool[] = [
     ],
     related: ['typing-practice-for-beginners', 'typing-speed-test', 'english-typing-practice', 'how-to-type-in-hindi'],
     keywords: ['how to increase typing speed', 'improve typing speed', 'type faster', 'increase wpm', 'typing speed tips'],
+    updated: '2026-12-08',
   },
 
   // ---- Exams: each opens the test already set to that exam's time and speed -------------------------
@@ -937,6 +942,7 @@ export const TYPING_PAGES: Tool[] = [
       },
       {
         h2: 'How the keys are arranged',
+        body: ['Your hands rest where they do for English, and each finger types the same keys: the [Typing Finger Chart](/typing-finger-chart) shows which finger types each InScript key.'],
         list: [
           'Vowel signs, left hand: ो े ि ु on the home row (A S F G), with the halant ् between them on D, and ौ ै ा ी ू on the row above (Q W E R T). With Shift, the same keys give the full vowels: ओ ए इ उ, अ on D, and औ ऐ आ ई ऊ.',
           'Common consonants, right hand: प र क त च ट on the home row (H J K L ; \'), and ब ह ग द ज ड above them (Y U I O P [).',
@@ -963,7 +969,7 @@ export const TYPING_PAGES: Tool[] = [
     ],
     related: ['how-to-type-in-hindi', 'hindi-typing-practice', 'typing-exercises', 'krutidev-vs-unicode'],
     keywords: ['inscript keyboard', 'inscript keyboard chart', 'hindi keyboard chart', 'inscript hindi keyboard layout pdf', 'hindi typing keyboard chart', 'inscript layout'],
-    updated: '2026-12-02',
+    updated: '2026-12-08',
   },
   {
     ...typing,
@@ -1070,7 +1076,7 @@ export const TYPING_PAGES: Tool[] = [
           'One group at a time: stay on an exercise until you finish it with few mistakes, then move on.',
           'Back to real text: then test yourself on paragraphs in the [Typing Test](/typing-test) to see the gain.',
         ],
-        body: ['New to typing? Read [Typing Practice for Beginners](/typing-practice-for-beginners) first. For Hindi, the [InScript Keyboard Chart](/inscript-keyboard-chart) shows where every key is.'],
+        body: ['New to typing? Read [Typing Practice for Beginners](/typing-practice-for-beginners) first, and see the [Typing Finger Chart](/typing-finger-chart) for where your hands go; the keyboard under each exercise shows which finger types the next key. For Hindi, the [InScript Keyboard Chart](/inscript-keyboard-chart) shows where every key is.'],
       },
     ],
     faqs: [
@@ -1080,7 +1086,100 @@ export const TYPING_PAGES: Tool[] = [
     ],
     related: ['typing-practice-for-beginners', 'how-to-increase-typing-speed', 'inscript-keyboard-chart', 'english-typing-practice'],
     keywords: ['typing exercises', 'typing drills', 'home row typing practice', 'number typing practice', 'hindi typing exercise', 'typing practice weak keys'],
-    updated: '2026-12-02',
+    updated: '2026-12-08',
+  },
+  {
+    ...typing,
+    slug: 'typing-finger-chart',
+    no: 102,
+    preset: { tab: 'drills' },
+    name: 'Typing Finger Chart',
+    short: 'Where to put your hands, and which finger types each key, in English and Hindi',
+    title: 'Typing Finger Chart – Hand Position for English & Hindi',
+    description: 'Where to put your hands for touch typing and which finger presses each key: finger charts for English and Hindi (InScript), and a printable PDF.',
+    h1: 'Typing finger chart: where to put your hands',
+    intro:
+      'Fast typists do not hunt for keys. Each finger rests on its own key in the middle row and reaches only the keys around it, so the hands hardly move and the eyes stay on the screen. These charts show where your hands go and which finger types each key, for English and for Hindi. Hindi InScript uses the same keys, so the hand position is the same in both languages: learn it once. The exercises just below have a keyboard that lights up the finger for every key.',
+    steps: [
+      'Put your index fingers on F and J: feel for the small bumps.',
+      'Rest the other fingers beside them, A S D on the left and K L ; on the right, with your thumbs on the space bar.',
+      'Type each key with the finger of its colour, then bring that finger back to the home row.',
+      'Practise with the exercises on this page, eyes on the screen and not on your hands.',
+    ],
+    sections: [
+      {
+        h2: 'Hand position for English typing',
+        body: [
+          'Rest your left fingertips on A S D F and your right on J K L ;, with both thumbs lightly on the space bar. These eight keys are the home row. The small bumps on F and J let your index fingers find it without looking down. From there, each finger types the keys of its colour: a slanting column above and below its home key, two columns for each index finger.',
+        ],
+        images: [{ src: '/images/typing/typing-finger-chart-english.svg', alt: 'Typing finger chart for English: two hands resting on the home row of a QWERTY keyboard, fingertips on A S D F and J K L ;, thumbs on the space bar, every key coloured by the finger that types it', caption: 'English (QWERTY): each key is in the colour of the finger that types it.', width: 960, height: 561, wide: true }],
+      },
+      {
+        h2: 'Hand position for Hindi typing (InScript)',
+        body: [
+          'InScript, the Hindi keyboard built into Windows, uses the same keys as English, so your hands rest in the same place and each finger types the same keys. Only the letters change: the home row is ो े ् ि under the left hand and र क त च under the right. Vowel signs are on the left and most consonants on the right, so a syllable usually takes both hands: the consonant with the right, its vowel sign with the left.',
+          'Remington (GAIL) and other Hindi layouts put different letters on the keys, but the hand position and each finger’s keys stay the same. For every InScript key with and without Shift, see the [InScript Keyboard Chart](/inscript-keyboard-chart).',
+        ],
+        images: [{ src: '/images/typing/typing-finger-chart-hindi.svg', alt: 'Typing finger chart for Hindi InScript: two hands resting on the home row, left fingertips on ो े ् ि (A S D F), right on र क त च (J K L ;), every key coloured by the finger that types it', caption: 'Hindi (InScript): the same fingers as English. Large letter: without Shift; small, top right: with Shift.', width: 960, height: 561, wide: true }],
+        downloads: [{ href: '/downloads/typing-finger-chart.pdf', label: 'Download both charts (PDF)', note: 'Two A4 landscape pages, English and Hindi, 530 KB. Free to print and share.' }],
+      },
+      {
+        h2: 'Which finger presses which key',
+        table: {
+          head: ['Finger', 'English keys', 'Hindi (InScript) keys'],
+          rows: [
+            ['Left little', '` 1 Q A Z, and Tab, Caps Lock, left Shift', 'ॊ १ ौ ो ॆ'],
+            ['Left ring', '2 W S X', '२ ै े ं'],
+            ['Left middle', '3 E D C', '३ ा ् म'],
+            ['Left index', '4 5 R T F G V B', '४ ५ ी ू ि ु न व'],
+            ['Right index', '6 7 Y U H J N M', '६ ७ ब ह प र ल स'],
+            ['Right middle', '8 I K ,', '८ ग क ,'],
+            ['Right ring', '9 O L .', '९ द त .'],
+            ['Right little', '0 - = P [ ] \\ ; \' /, and Enter, Backspace, right Shift', '० - ृ ज ड ़ ॉ च ट य'],
+            ['Thumbs', 'Space bar', 'Space bar'],
+          ],
+        },
+        body: [
+          'With Shift, a key is typed by the same finger while the little finger of the other hand holds Shift: a capital A, or ओ in Hindi, is the left little finger with the right Shift. Here 6 belongs to the right index finger; some courses give it to the left one, and either works if you always use the same.',
+        ],
+      },
+      {
+        h2: 'Posture: the rest of the hand position',
+        list: [
+          'Wrists: straight and relaxed, just above the keyboard while you type. Resting them on the desk edge makes your fingers stretch for the top row.',
+          'Fingers: curved, touching the keys with the pads of the fingertips.',
+          'Elbows: close to your sides and bent at about a right angle, shoulders relaxed.',
+          'Screen: at eye level and about an arm’s length away, so you look at it and not down at the keys.',
+          'Touch: press lightly. A quick, soft tap is faster and less tiring than a hard press.',
+        ],
+      },
+      {
+        h2: 'Mistakes that cost speed',
+        list: [
+          'Looking down: every glance breaks your rhythm. Glance at the chart or the on-screen keyboard instead, and find home by the bumps on F and J.',
+          'The wrong finger: typing B with the right hand, or one finger for a whole row. It feels quicker today and caps your speed later.',
+          'Not going home: a finger that wanders hits the wrong key next time. Return to the home row after every key.',
+          'Shift with the same hand: hold Shift with the little finger of the other hand.',
+          'Hindi: changing layouts. InScript and Remington put the letters in different places, so choose one and stay with it.',
+        ],
+      },
+      {
+        h2: 'Practise with the finger guide',
+        body: [
+          'The exercises at the top of this page have the same keyboard built in: each key in its finger’s colour, with two hands under it that light up the finger for the next key, and the little finger that holds Shift. It works in English, and in Hindi with the built-in InScript keyboard. Start with the home row, then add the rows above and below in the [Typing Exercises](/typing-exercises). Turn the keyboard off once your fingers know the way, and for tests.',
+        ],
+      },
+    ],
+    faqs: [
+      { q: 'Which finger types which key?', a: 'Each finger types a slanting column of keys above and below its home key: the little fingers the outer keys, the ring and middle fingers one column each, and the index fingers two columns each, R T F G V B on the left and Y U H J N M on the right. The table on this page lists every key.' },
+      { q: 'Is the finger position the same for Hindi typing?', a: 'Yes. InScript, Remington and other Hindi layouts use the same keyboard, so your hands rest on the same keys and each finger types the same keys; only the letters differ. On InScript the home row is ो े ् ि and र क त च.' },
+      { q: 'Which thumb presses the space bar?', a: 'Either. Many typists always use the same thumb; others use the thumb of the hand that did not type the last letter. Both work. Keep the other thumb resting lightly on the bar.' },
+      { q: 'Why do F and J have bumps?', a: 'So your index fingers can find the home row without looking. When you feel both bumps, every other finger is in the right place too.' },
+      { q: 'Can I print the finger chart?', a: 'Yes. Download the PDF: page one is English, page two Hindi InScript, both A4 landscape. It is free to print and to share for practice.' },
+    ],
+    related: ['typing-practice-for-beginners', 'typing-exercises', 'inscript-keyboard-chart', 'how-to-increase-typing-speed'],
+    keywords: ['typing finger chart', 'typing finger placement', 'finger position for typing', 'hand position for typing', 'home row keys', 'hindi typing finger chart', 'inscript finger chart', 'touch typing finger chart'],
+    updated: '2026-12-08',
   },
   {
     ...typing,

@@ -319,7 +319,7 @@ export const CATEGORIES: Category[] = [
           'Government exams: [SSC CHSL](/ssc-chsl-typing-test), [SSC DEST](/ssc-dest-typing-test) and [RRB NTPC](/rrb-ntpc-typing-test) practice in each exam’s format, and the [Government Typing Test](/government-typing-test) guide to the rest.',
           'English: the [English Typing Test](/english-typing-test) and [English Typing Practice](/english-typing-practice) in six levels.',
           'Hindi: the [Hindi Typing Test](/hindi-typing-test) and [Hindi Typing Practice](/hindi-typing-practice), with InScript, phonetic or your own keyboard, a printable [InScript Keyboard Chart](/inscript-keyboard-chart), and [Krutidev vs Unicode](/krutidev-vs-unicode) explained.',
-          'Starting out: [Typing Practice for Beginners](/typing-practice-for-beginners), then the [Typing Exercises](/typing-exercises) for each keyboard row and your weak letters.',
+          'Starting out: [Typing Practice for Beginners](/typing-practice-for-beginners), the [Typing Finger Chart](/typing-finger-chart) for where your hands go, then the [Typing Exercises](/typing-exercises) for each keyboard row and your weak letters.',
           'Words you use at work: [English](/english-keyword-typing-practice) and [Hindi](/hindi-keyword-typing-practice) keyword practice.',
           'Guides: [How to Type in Hindi](/how-to-type-in-hindi), [How to Increase Typing Speed](/how-to-increase-typing-speed) and [Average Typing Speed](/average-typing-speed).',
         ],
