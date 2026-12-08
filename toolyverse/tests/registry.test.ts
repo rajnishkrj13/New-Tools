@@ -73,6 +73,7 @@ describe('tool and landing page catalogue', () => {
   it('opens a real tool on every landing page, set up with values that tool understands', () => {
     const known: Record<string, (p: Record<string, string>) => boolean> = {
       'compress-image': (p) => Number(p.kb) > 0,
+      'compress-pdf': (p) => Number(p.kb) > 0 && Number.isInteger(Number(p.kb)),
       'convert-image': (p) => ['jpg', 'png', 'webp'].includes(p.to),
       'pdf-to-jpg': (p) => ['jpg', 'png'].includes(p.format),
       'crop-image': (p) => p.ratio === 'passport',
@@ -105,6 +106,18 @@ describe('tool and landing page catalogue', () => {
       expect(t.slug).toBe(`compress-image-to-${kb}kb`);
       expect(t.title).toContain(`${kb} KB`);
       expect(t.h1).toContain(`${kb} KB`);
+    }
+  });
+
+  it('names each compress-PDF-to-a-size page after its limit', () => {
+    const sized = LANDING_PAGES.filter((p) => p.opens === 'compress-pdf');
+    expect(sized.length).toBe(4);
+    for (const t of sized) {
+      const kb = Number(t.preset!.kb);
+      const label = kb >= 1000 && kb % 1000 === 0 ? `${kb / 1000} MB` : `${kb} KB`;
+      expect(t.slug).toBe(`compress-pdf-to-${label.replace(' ', '').toLowerCase()}`);
+      expect(t.title).toContain(label);
+      expect(t.h1).toContain(label);
     }
   });
 });

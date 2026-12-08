@@ -226,6 +226,8 @@ export const TALLY_GROUPS = [
 export function guessGroup(name: string): string {
   const s = name.toLowerCase();
   if (/\b(c|s|i|ut)gst\b|\bgst\b|\btds\b|\btcs\b|\bcess\b|professional tax|\bpt payable/.test(s)) return 'Duties & Taxes';
+  // "Bank Charges" is an expense, not a bank account.
+  if (/\b(bank|atm|sms)\b.*\b(charges?|chgs|commission|fees?)\b/.test(s)) return 'Indirect Expenses';
   if (/\bbank\b|hdfc|icici|\bsbi\b|axis|kotak|\bpnb\b|yes bank/.test(s)) return 'Bank Accounts';
   if (/\bcash\b|petty/.test(s)) return 'Cash-in-Hand';
   if (/\bsales?\b|revenue|turnover/.test(s)) return 'Sales Accounts';

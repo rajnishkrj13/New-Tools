@@ -34,6 +34,23 @@ export function encode(canvas: HTMLCanvasElement, type: OutType, quality = 0.9):
   );
 }
 
+/** A canvas as JPEG bytes, for work on the file itself (sizes, padding). */
+export async function encodeJpeg(canvas: HTMLCanvasElement, quality: number): Promise<Uint8Array> {
+  return new Uint8Array(await (await encode(canvas, 'image/jpeg', quality)).arrayBuffer());
+}
+
+/** The picture turned a quarter clockwise. */
+export function rotate90(src: CanvasImageSource & { width: number; height: number }): HTMLCanvasElement {
+  const c = document.createElement('canvas');
+  c.width = src.height;
+  c.height = src.width;
+  const ctx = c.getContext('2d')!;
+  ctx.translate(c.width, 0);
+  ctx.rotate(Math.PI / 2);
+  ctx.drawImage(src, 0, 0);
+  return c;
+}
+
 /** JPG has no transparency: anything transparent becomes this colour. */
 export const needsBackground = (type: OutType) => type === 'image/jpeg';
 

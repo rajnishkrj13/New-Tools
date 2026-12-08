@@ -4,6 +4,7 @@ import { QR_PAGES, QR_SCANNER, QR_TOOL } from './qr-pages';
 import { TYPING_PAGES, TYPING_TOOL } from './typing-pages';
 import { TALLY_PAGES, TALLY_TOOLS } from './tally-pages';
 import { DOC_TOOLS } from './document-pages';
+import { PHOTO_TOOLS } from './photo-pages';
 
 /**
  * Every tool on Toolyverse: its address, what search engines see, the help text on its page
@@ -116,7 +117,7 @@ export const CATEGORIES: Category[] = [
         list: [
           'Change what the PDF says: the [PDF Editor](/pdf-editor) edits existing text, adds text and images, and fills forms.',
           'Sign it: [Sign PDF](/sign-pdf) places a drawn or uploaded signature, initials and the date.',
-          'Too big to email or upload: [Compress PDF](/compress-pdf) shrinks the photos inside it.',
+          'Too big to email or upload: [Compress PDF](/compress-pdf) shrinks the photos inside it, to a limit if you have one: [100 KB](/compress-pdf-to-100kb), [200 KB](/compress-pdf-to-200kb), [500 KB](/compress-pdf-to-500kb) or [1 MB](/compress-pdf-to-1mb).',
           'Several files into one: [Merge PDF](/merge-pdf); one file into several: [Split PDF](/split-pdf).',
           'Pages sideways: [Rotate PDF](/rotate-pdf).',
           'Photos or screenshots into a PDF: [JPG to PDF](/jpg-to-pdf) or [PNG to PDF](/png-to-pdf); the other way: [PDF to JPG](/pdf-to-jpg) or [PDF to PNG](/pdf-to-png).',
@@ -150,6 +151,9 @@ export const CATEGORIES: Category[] = [
           'Too many KB for a form: [Compress Image](/compress-image), or start from the common limits: [20 KB](/compress-image-to-20kb), [50 KB](/compress-image-to-50kb), [100 KB](/compress-image-to-100kb), [200 KB](/compress-image-to-200kb).',
           'Exact pixels or centimetres: [Resize Image](/resize-image).',
           'Passport shape or a square profile picture: [Passport Size Photo](/passport-size-photo) or [Crop Image](/crop-image).',
+          'A form photo with your name and the date under it: [Photo with Name and Date](/photo-with-name-and-date).',
+          'A signature, thumb impression or declaration at exact pixels and KB: [Signature Resizer](/signature-resizer).',
+          'Too few KB for a form’s minimum: [Increase Image Size in KB](/increase-image-size-in-kb).',
           'Wrong file type: [PNG to JPG](/png-to-jpg), [JPG to PNG](/jpg-to-png), [WebP to JPG](/webp-to-jpg), or any of them in [Convert Image](/convert-image).',
           'Several photos into one document: [JPG to PDF](/jpg-to-pdf).',
           'Text inside a picture: [Image to Text](/image-to-text) copies it out.',
@@ -159,7 +163,7 @@ export const CATEGORIES: Category[] = [
         h2: 'Photos and signatures for online application forms',
         body: [
           'Recruitment, university and scholarship portals usually set three rules for the photo and the signature: the file type (almost always JPG), a size in KB, and sometimes the dimensions in pixels. A common pattern is a photo of 20 to 50 KB and a signature of 10 to 20 KB, but each notification sets its own numbers, so read it first.',
-          'Work in this order for the sharpest result: crop to the face or signature, resize to the pixels asked for, then compress to the KB limit. Each step runs in your browser, so your photo and signature are never uploaded to Toolyverse.',
+          'Work in this order for the sharpest result: crop to the face or signature, resize to the pixels asked for, then compress to the KB limit. [Signature Resizer](/signature-resizer) and [Photo with Name and Date](/photo-with-name-and-date) do all three in one step and keep the file between the minimum and maximum KB. Each step runs in your browser, so your photo and signature are never uploaded to Toolyverse.',
         ],
       },
     ],
@@ -213,6 +217,7 @@ export const CATEGORIES: Category[] = [
           'Write entries yourself: the [Excel Journal Entry Creator](/tally-journal-entry-excel) for journal, payment, receipt, contra, sales, purchase and note vouchers, with cost centres and bill references.',
           'Start from a ready entry: [Journal Entry Templates](/tally-journal-entry-templates) for GST, TDS, payroll, depreciation, provisions, loans and intercompany entries.',
           'Entries already in a spreadsheet: the [Excel to Tally XML Converter](/excel-to-tally-xml-converter) matches your columns; for XML from other software, the [XML to Tally Converter](/xml-to-tally-converter).',
+          'A bank statement: [Bank Statement to Tally](/bank-statement-to-tally) reads the PDF, Excel or CSV statement, checks every balance and makes payment, receipt and contra vouchers, with rules that pick the ledgers.',
           'Getting a file into Tally: [XML to Tally Import](/tally-xml-import) checks it, finds missing ledgers and duplicates, and prepares a clean file; [Tally Voucher Import](/tally-voucher-import) covers bulk vouchers from Excel.',
           'Getting data out of Tally: [Tally to XML Export](/tally-xml-export) and [Tally Voucher Export](/tally-voucher-export) filter an export down to what you need; the [Tally XML to Excel Converter](/tally-xml-to-excel-converter) opens any Tally XML as a workbook.',
           'Changing a Tally file: the [Tally XML Converter](/tally-xml-converter) renames ledgers and voucher types, changes the company and removes IDs.',
@@ -232,6 +237,7 @@ export const CATEGORIES: Category[] = [
           rows: [
             ['Typing', 'Excel or Tally XML', '[Excel Journal Entry Creator](/tally-journal-entry-excel)'],
             ['Excel, XLS, CSV', 'Tally XML', '[Excel to Tally XML Converter](/excel-to-tally-xml-converter)'],
+            ['Bank statement (PDF, Excel, CSV)', 'Tally XML', '[Bank Statement to Tally](/bank-statement-to-tally)'],
             ['Other software XML', 'Tally XML', '[XML to Tally Converter](/xml-to-tally-converter)'],
             ['Tally XML', 'Excel', '[Tally XML to Excel Converter](/tally-xml-to-excel-converter)'],
             ['Tally XML', 'Tally XML (renamed, other company)', '[Tally XML Converter](/tally-xml-converter)'],
@@ -581,17 +587,22 @@ export const TOOLS: Tool[] = [
     slug: 'compress-pdf',
     category: 'pdf',
     no: 4,
+    updated: '2026-12-08',
     name: 'Compress PDF',
     short: 'Make a PDF smaller for email and upload limits',
     title: 'Compress PDF Online – Reduce PDF File Size Free',
-    description: 'Reduce the size of a PDF by shrinking the photos inside it. Text stays sharp. Choose balanced or strong compression; free and private.',
+    description: 'Reduce PDF file size online: compress to a limit such as 100 KB or 200 KB, or choose balanced or strong compression. Text stays sharp; free and private.',
     h1: 'Compress a PDF',
-    intro: 'Most of a large PDF is usually its photos and scans. This tool redraws them at a sensible resolution and quality, while text and drawings are left exactly as they are.',
-    steps: ['Open the PDF.', 'Choose Balanced (screen quality) or Strong (smallest, for email).', 'Compare the sizes and download.'],
+    intro:
+      'Most of a large PDF is usually its photos and scans. This tool redraws them at a sensible resolution and quality, while text and drawings are left exactly as they are. Give it the size limit of the portal you are uploading to, such as 100 KB or 200 KB, and it finds the best quality that fits.',
+    steps: ['Open the PDF.', 'Choose To a size and type the limit (for example 100 KB), or choose Balanced (screen quality) or Strong (smallest, for email).', 'Compare the sizes and download.'],
     faqs: [
       { q: 'Why did my file not get much smaller?', a: 'If the PDF has no photos, or they are already small, there is little to gain: text and vector drawings are already compact.' },
       { q: 'Does compression blur the text?', a: 'No. Only photos and scanned page images are reduced; real text is untouched.' },
-      { q: 'Can I compress a PDF to 100 KB or 200 KB?', a: 'Often, when most of the size is photos or scans: choose Strong. If it is still too big, keep only the pages that are needed with [Split PDF](/split-pdf), or scan again at a lower resolution.' },
+      {
+        q: 'Can I compress a PDF to 100 KB or 200 KB?',
+        a: 'Yes, when most of the size is photos or scans: choose To a size and type the limit, or start from [100 KB](/compress-pdf-to-100kb), [200 KB](/compress-pdf-to-200kb), [500 KB](/compress-pdf-to-500kb) or [1 MB](/compress-pdf-to-1mb). If even the smallest setting is too big, keep only the pages that are needed with [Split PDF](/split-pdf), or scan again at a lower resolution.',
+      },
       { q: 'Is the compressed PDF still searchable?', a: 'Yes. Text stays real text, so you can still search, select and copy it, and it prints as sharp as before.' },
       { q: 'Can I compress a password-protected PDF?', a: 'Remove the password first with [Unlock PDF](/unlock-pdf), compress it, and add a password again with [Protect PDF](/protect-pdf) if you need one.' },
     ],
@@ -609,16 +620,17 @@ export const TOOLS: Tool[] = [
         },
       },
       {
-        h2: 'Balanced or Strong?',
+        h2: 'To a size, Balanced or Strong?',
         body: [
-          'Balanced redraws each photo at up to 1,600 pixels on its longer side, at JPEG quality 72%. On screen and in ordinary prints it looks the same as the original. Strong goes down to 1,000 pixels and quality 55%: what email attachments and upload limits usually need. Small print inside scanned pages can look softer, so zoom in on the result before you send it.',
+          'To a size is for upload limits. It tries settings from gentle to strong and keeps the gentlest one that brings the file under your limit, so the result is as sharp as the limit allows. The limit is counted as 1,000 bytes per KB, so the file passes whether the portal counts a KB as 1,000 or 1,024 bytes.',
+          'Balanced redraws each photo at up to 1,600 pixels on its longer side, at JPEG quality 72%. On screen and in ordinary prints it looks the same as the original. Strong goes down to 1,000 pixels and quality 55%: what email attachments usually need. Small print inside scanned pages can look softer, so zoom in on the result before you send it.',
           'A photo that would not get smaller is left as it was, and the tool tells you how many photos it reduced and by how much the file shrank.',
         ],
       },
       {
         h2: 'Getting a PDF under an upload limit',
         list: [
-          'Try Strong first: it gives the smallest file.',
+          'Use To a size with the limit the portal gives: it finds the best quality that fits.',
           'Send only what is asked for: take the needed pages out with [Split PDF](/split-pdf).',
           'Scan smarter: 150 to 200 dpi in greyscale is plenty for documents; a 600 dpi colour scan is many times larger.',
           'Phone photos: shrink them with [Compress Image](/compress-image), then make the PDF with [JPG to PDF](/jpg-to-pdf).',
@@ -628,8 +640,8 @@ export const TOOLS: Tool[] = [
       },
     ],
     limits: { publicMb: 25, memberMb: 150 },
-    related: ['merge-pdf', 'compress-image', 'pdf-to-jpg'],
-    keywords: ['compress pdf', 'reduce pdf size', 'pdf compressor', 'shrink pdf'],
+    related: ['compress-pdf-to-100kb', 'compress-pdf-to-200kb', 'merge-pdf', 'compress-image'],
+    keywords: ['compress pdf', 'reduce pdf size', 'pdf compressor', 'shrink pdf', 'compress pdf to a specific size', 'reduce pdf size in kb'],
   },
   {
     slug: 'rotate-pdf',
@@ -1625,7 +1637,7 @@ export const TOOLS: Tool[] = [
 
 // Landing pages for each PDF editor search intent (sign, fill forms, OCR, redact...), and for
 // the exact searches people make for the other tools (compress to 20 KB, PNG to JPG...).
-TOOLS.push(...EDITOR_PAGES, ...LANDING_PAGES, QR_TOOL, ...QR_PAGES, QR_SCANNER, TYPING_TOOL, ...TYPING_PAGES, ...TALLY_TOOLS, ...TALLY_PAGES, ...DOC_TOOLS);
+TOOLS.push(...EDITOR_PAGES, ...LANDING_PAGES, QR_TOOL, ...QR_PAGES, QR_SCANNER, TYPING_TOOL, ...TYPING_PAGES, ...TALLY_TOOLS, ...TALLY_PAGES, ...DOC_TOOLS, ...PHOTO_TOOLS);
 
 export const toolBySlug = new Map(TOOLS.map((t) => [t.slug, t]));
 export const categoryById = new Map(CATEGORIES.map((c) => [c.id, c]));

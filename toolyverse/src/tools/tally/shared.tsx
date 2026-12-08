@@ -49,6 +49,8 @@ export interface Reference {
   opts: CheckOptions;
   ledgerCount: number;
   voucherCount: number;
+  /** Ledger names as Tally spells them, to choose from. */
+  ledgerNames: string[];
 }
 
 /**
@@ -66,7 +68,7 @@ export async function readReference(file: File): Promise<Reference> {
   if (ledgerRows.length) opts.ledgers = new Set(ledgerRows.map((r) => r.NAME.toLowerCase()).filter(Boolean));
   if (typeRows.length) opts.types = new Map(typeRows.map((r) => [r.NAME.toLowerCase(), r.PARENT || r.NAME]));
   if (read.vouchers.length) opts.existing = new Set(read.vouchers.map(voucherKey));
-  return { name: up.name, kind: read.kind, opts, ledgerCount: ledgerRows.length, voucherCount: read.vouchers.length };
+  return { name: up.name, kind: read.kind, opts, ledgerCount: ledgerRows.length, voucherCount: read.vouchers.length, ledgerNames: ledgerRows.map((r) => r.NAME).filter(Boolean) };
 }
 
 /** Upload a Tally export to compare with; shows what it holds. */

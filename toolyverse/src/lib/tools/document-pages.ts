@@ -105,7 +105,7 @@ export const DOC_TOOLS: Tool[] = [
     slug: 'pdf-to-excel',
     category: 'pdf',
     no: 76,
-    updated: UPDATED,
+    updated: '2026-12-08',
     name: 'PDF to Excel',
     short: 'Extract tables from a PDF into an Excel workbook',
     title: 'PDF to Excel Converter – Extract Tables from PDF to XLSX',
@@ -167,7 +167,7 @@ export const DOC_TOOLS: Tool[] = [
     faqs: [
       { q: 'Is PDF to Excel free and private?', a: 'Yes. It is free with no sign-up, and the PDF is read in your browser. Bank statements and client documents are never uploaded.' },
       { q: 'Will the columns line up correctly?', a: 'For PDFs with text, columns come from the lines the PDF draws or from the white space between columns, and each value goes into the cell it sits in on the page. Click any cell in the preview to see its place on the PDF; correct cells, rows and columns there before downloading.' },
-      { q: 'Can it convert a bank statement that runs over many pages?', a: 'Yes. Pages with the same columns are joined into one sheet and the heading repeated on each page is left out. Running balances are then checked from the first row to the last.' },
+      { q: 'Can it convert a bank statement that runs over many pages?', a: 'Yes. Pages with the same columns are joined into one sheet and the heading repeated on each page is left out. Running balances are then checked from the first row to the last. To post it in Tally, [Bank Statement to Tally](/bank-statement-to-tally) makes the vouchers directly.' },
       { q: 'Does it work with scanned PDFs?', a: 'Yes. Scanned pages are read with OCR in English or an Indian language, chosen automatically or by you. Check OCR values: they are marked when the reading was uncertain.' },
       { q: 'Are numbers real numbers in Excel?', a: 'Yes, and dates are real dates, so totals and filters work. Invoice numbers, GSTINs, PANs, account numbers and anything with leading zeros stay text. Untick "Numbers and dates as Excel values" to keep every cell as the text shown in the PDF.' },
       { q: 'What if a table is not found?', a: 'Try "Ruled tables only" or "Unruled tables only", or OCR every page for scans. You can also add, delete, merge and split rows, columns and cells in the preview.' },

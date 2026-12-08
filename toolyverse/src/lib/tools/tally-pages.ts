@@ -83,7 +83,7 @@ export const TALLY_TOOLS: Tool[] = [
     slug: 'excel-to-tally-xml-converter',
     category: 'tally',
     no: 66,
-    updated: UPDATED,
+    updated: '2026-12-08',
     name: 'Excel to Tally XML Converter',
     short: 'Turn any Excel or CSV of entries into Tally import XML',
     title: 'Excel to Tally XML Converter – Free, All Voucher Types',
@@ -96,7 +96,7 @@ export const TALLY_TOOLS: Tool[] = [
       {
         h2: 'What is Excel to Tally XML?',
         body: [
-          'Tally cannot read an Excel file directly, but it imports XML: a text file in which every voucher, ledger line and amount is marked with tags Tally knows. Converting the sheet to that format is how bank statements, payroll sheets, sales from other software or a month of journal entries get into Tally without typing them again.',
+          'Tally cannot read an Excel file directly, but it imports XML: a text file in which every voucher, ledger line and amount is marked with tags Tally knows. Converting the sheet to that format is how bank statements, payroll sheets, sales from other software or a month of journal entries get into Tally without typing them again. For a bank statement, [Bank Statement to Tally](/bank-statement-to-tally) does it in one step, PDF included.',
         ],
       },
       {
@@ -437,6 +437,73 @@ export const TALLY_TOOLS: Tool[] = [
     limits: FILES,
     related: ['tally-xml-import', 'tally-xml-converter', 'excel-to-tally-xml-converter', 'tally-xml-to-excel-converter'],
     keywords: ['tally xml validator', 'validate tally xml', 'check tally xml file', 'tally xml error', 'tally import xml error checker', 'tally xml format check'],
+  },
+  {
+    slug: 'bank-statement-to-tally',
+    category: 'tally',
+    no: 107,
+    updated: '2026-12-08',
+    name: 'Bank Statement to Tally',
+    short: 'Turn a bank statement PDF or Excel into Tally vouchers',
+    title: 'Bank Statement to Tally – PDF or Excel to Tally XML',
+    description: 'Convert a bank statement PDF, Excel or CSV into Tally payment, receipt and contra vouchers. Rules pick ledgers and every balance is checked. Free, no upload.',
+    h1: 'Bank statement to Tally',
+    intro:
+      'Bring a month of bank entries into Tally without typing them. Choose the statement your bank gave you, as a PDF, Excel or CSV file: the tool finds the transactions, checks every amount against the running balance, picks a ledger for each line with rules you set, and writes the XML Tally imports as payment, receipt and contra vouchers.',
+    steps: [
+      'Choose the bank statement: a PDF (with its password, if it has one), or the Excel or CSV download from net banking.',
+      'Check the summary: the period, money in and out, and that every balance follows from the line before.',
+      'Type the bank ledger’s name, set rules such as SWIGGY → Staff Welfare, and change any single line.',
+      'Download the Tally XML and import it: Gateway of Tally → Import → Transactions.',
+    ],
+    sections: [
+      {
+        h2: 'How each line becomes a voucher',
+        table: {
+          head: ['In the statement', 'Voucher in Tally', 'Ledger lines'],
+          rows: [
+            ['Withdrawal (money out)', 'Payment', 'Debit the rule’s ledger, credit the bank'],
+            ['Deposit (money in)', 'Receipt', 'Debit the bank, credit the rule’s ledger'],
+            ['Cash withdrawn or deposited, or a transfer to another bank account of yours', 'Contra', 'Between the bank and the Cash or other bank ledger'],
+            ['A line no rule matches', 'Payment or Receipt', 'Against Suspense A/c (or the ledger you choose), to sort out later'],
+          ],
+        },
+      },
+      {
+        h2: 'Rules: which ledger each line goes to',
+        body: [
+          'A rule is a few words to look for in the narration and the ledger to use: “SWIGGY, ZOMATO → Staff Welfare”, “LIC → LIC Premium”, “SALARY → Salary”. The first rule that matches wins, so put the specific ones first. A word matches the start of a word in the narration, so ATM finds “ATM WDL” but not “BATMAN”. The tool starts with rules for bank charges, cash at the ATM and savings interest; change them to suit your books.',
+          'Rules stay in your browser, and on your account when you are signed in, so next month’s statement takes a minute. For a one-off line, type the ledger on that line; “Make a rule” turns it into a rule for every line with the same name in it.',
+        ],
+      },
+      {
+        h2: 'Statements it reads',
+        list: [
+          'PDF statements from net banking: the columns are found from the headings Indian banks use, such as Date, Narration or Particulars, Withdrawal and Deposit or Debit and Credit, and Balance.',
+          'Password-protected PDFs: type the password and the file opens in your browser.',
+          'Excel (XLSX, XLS) and CSV downloads, including those with one Amount column and a Dr/Cr column.',
+          'Scanned statements: read with OCR. Check them closely; the balance check points at any amount that was misread.',
+          'Newest-first statements are turned round, so the vouchers go in date order.',
+        ],
+      },
+      {
+        h2: 'Checking before you import',
+        body: [
+          'Each balance on a statement should be the one before it, less the withdrawal, plus the deposit. The tool checks this on every line, so a misread amount or a missing line shows up before anything reaches Tally. Add an XML export of your Tally ledgers (List of Accounts) to pick names from it and catch any Tally would not recognise, or the Day Book to catch vouchers already entered. For ledgers that do not exist yet, download a ledgers XML and import it first.',
+        ],
+      },
+    ],
+    faqs: [
+      { q: 'Is my bank statement uploaded?', a: 'No. The statement is read in your browser and the XML is made there. Nothing is sent to our server, which matters for a document with your account number and every transaction on it.' },
+      { q: 'Does it connect to Tally?', a: 'No. It makes an XML file, and you import it in Tally yourself (Gateway of Tally → Import → Transactions). It works the same for TallyPrime and Tally.ERP 9.' },
+      { q: 'Where do entries no rule matches go?', a: 'To Suspense A/c, unless you choose another ledger. After importing, open the Suspense ledger in Tally and move each entry to its proper ledger, or add a rule and convert the statement again.' },
+      { q: 'What if a balance does not match?', a: 'The tool shows which lines. With a scanned statement, an amount was probably misread: compare it with the paper, or use the PDF or Excel statement from net banking, which reads without OCR.' },
+      { q: 'Can I use my own voucher types, such as Bank Payment?', a: 'Yes. Under “Voucher types and numbers”, type the names your company uses; you can also number the vouchers with a prefix such as HDFC/.' },
+    ],
+    featureList: ['PDF, Excel and CSV statements', 'Password-protected PDFs', 'Columns found from the headings', 'Balance check on every line', 'Rules on the narration, kept for next time', 'Payment, Receipt and Contra vouchers', 'TallyPrime and Tally.ERP 9 XML', 'Ledgers XML for new ledgers'],
+    limits: FILES,
+    related: ['excel-to-tally-xml-converter', 'pdf-to-excel', 'tally-xml-validator', 'tally-journal-entry-excel'],
+    keywords: ['bank statement to tally', 'bank statement pdf to tally', 'import bank statement in tally prime', 'bank statement excel to tally xml', 'convert bank statement to tally', 'bank entries in tally'],
   },
 ];
 

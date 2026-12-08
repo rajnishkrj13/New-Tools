@@ -9,6 +9,7 @@ import { db, schema } from '@/lib/db';
 const KEYS: Record<string, number> = {
   'gst-invoice-business': 16_000,
   'gstr2b-state-names': 40_000,
+  'bank-tally-rules': 40_000,
   'pdf-profile-details': 16_000,
   'pdf-profile-marks': 1_500_000,
   'pdf-profile-dateFormat': 100,

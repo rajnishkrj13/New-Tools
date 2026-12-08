@@ -10,6 +10,7 @@ import type { Tool } from './registry';
 const UPDATED = '2026-11-17';
 const imageLimits = { publicMb: 15, memberMb: 50 };
 const compress = { category: 'image', opens: 'compress-image', limits: imageLimits, updated: UPDATED } as const;
+const compressPdf = { category: 'pdf', opens: 'compress-pdf', limits: { publicMb: 25, memberMb: 150 }, updated: '2026-12-08' } as const;
 const convert = { category: 'image', opens: 'convert-image', limits: imageLimits, updated: UPDATED } as const;
 
 export const LANDING_PAGES: Tool[] = [
@@ -17,6 +18,7 @@ export const LANDING_PAGES: Tool[] = [
   {
     ...compress,
     slug: 'compress-image-to-20kb',
+    updated: '2026-12-08',
     no: 33,
     preset: { kb: '20' },
     name: 'Compress Image to 20 KB',
@@ -46,7 +48,7 @@ export const LANDING_PAGES: Tool[] = [
     ],
     faqs: [
       { q: 'Will the image be exactly 20 KB?', a: 'It will be 20 KB or a little under: forms reject files that are even one byte too big, so the tool always stays below the limit.' },
-      { q: 'My form says 10 to 20 KB. What if it comes out smaller than 10 KB?', a: 'That happens with very simple images such as a signature on white. Raise the quality in the "By quality" mode until the size is between the two limits.' },
+      { q: 'My form says 10 to 20 KB. What if it comes out smaller than 10 KB?', a: 'That happens with very simple images such as a signature on white. [Signature Resizer](/signature-resizer) keeps a signature between both limits and sets its pixels too; for any other image, [Increase Image Size in KB](/increase-image-size-in-kb) brings it up to the minimum.' },
       { q: 'Is my signature uploaded anywhere?', a: 'No. The image is compressed inside your browser and saved straight to your device.' },
     ],
     related: ['compress-image-to-50kb', 'crop-image', 'resize-image', 'passport-size-photo'],
@@ -55,6 +57,7 @@ export const LANDING_PAGES: Tool[] = [
   {
     ...compress,
     slug: 'compress-image-to-50kb',
+    updated: '2026-12-08',
     no: 34,
     preset: { kb: '50' },
     name: 'Compress Image to 50 KB',
@@ -70,7 +73,7 @@ export const LANDING_PAGES: Tool[] = [
         h2: 'Before you compress: what forms usually check',
         list: [
           'File type: nearly always JPG or JPEG. A PNG is converted to JPG here automatically.',
-          'Size range: often a minimum as well as a maximum, such as 20 to 50 KB. Stay inside both.',
+          'Size range: often a minimum as well as a maximum, such as 20 to 50 KB. Stay inside both; if a photo is too small, [Increase Image Size in KB](/increase-image-size-in-kb) fixes it.',
           'Dimensions: some forms also give pixels (for example 200 × 230). Set those in [Resize Image](/resize-image) first.',
           'Background and framing: a plain light background and the face filling most of the frame; [Crop Image](/crop-image) helps.',
         ],
@@ -94,6 +97,7 @@ export const LANDING_PAGES: Tool[] = [
   {
     ...compress,
     slug: 'compress-image-to-100kb',
+    updated: '2026-12-08',
     no: 35,
     preset: { kb: '100' },
     name: 'Compress Image to 100 KB',
@@ -122,7 +126,7 @@ export const LANDING_PAGES: Tool[] = [
       },
     ],
     faqs: [
-      { q: 'Can it compress a PDF to 100 KB?', a: 'This page is for images. For PDFs use [Compress PDF](/compress-pdf), which reduces the photos inside the PDF.' },
+      { q: 'Can it compress a PDF to 100 KB?', a: 'This page is for images. For PDFs use [Compress PDF to 100 KB](/compress-pdf-to-100kb), which reduces the photos inside the PDF until it fits.' },
       { q: 'Why is my 80 KB image not made smaller?', a: 'It already fits. The tool only compresses until the file is under the target, so the quality stays as high as possible.' },
       { q: 'Is the picture uploaded?', a: 'No. It is compressed in your browser and never sent to our server.' },
     ],
@@ -166,12 +170,175 @@ export const LANDING_PAGES: Tool[] = [
     keywords: ['compress image to 200kb', 'reduce image size to 200kb', 'photo compressor 200kb', 'jpg 200kb'],
   },
 
+  // ---- Compress a PDF to a size --------------------------------------------------------------------
+  {
+    ...compressPdf,
+    slug: 'compress-pdf-to-100kb',
+    no: 103,
+    preset: { kb: '100' },
+    name: 'Compress PDF to 100 KB',
+    short: 'Get a scanned PDF under 100 KB for an upload',
+    title: 'Compress PDF to 100 KB Online – Free, No Upload',
+    description: 'Reduce a PDF to under 100 KB for exam, job and admission portals. Keeps the best quality that fits, text stays sharp, and the file stays on your device.',
+    h1: 'Compress a PDF to 100 KB',
+    intro:
+      'Application portals often accept a certificate, mark sheet or ID proof only as a PDF of 100 KB or less. Open the PDF and the limit is already set: the tool tries settings from gentle to strong and keeps the sharpest version that fits under 100 KB.',
+    steps: ['Choose the PDF.', 'The limit is already 100 KB; change it if the portal asks for another size.', 'Press Compress, zoom in on the result, and download it.'],
+    sections: [
+      {
+        h2: 'What fits in 100 KB',
+        table: {
+          head: ['What the PDF holds', 'Under 100 KB?'],
+          rows: [
+            ['One scanned page: a certificate, ID card or mark sheet', 'Yes, with normal-size text still readable'],
+            ['Two or three scanned pages', 'Usually, at a lower resolution: zoom in to check the small print'],
+            ['Many scanned pages', 'Hard: send only the pages the portal asks for'],
+            ['A PDF typed in Word, with no photos', 'Usually small already; if not, its size is fonts and text, which this tool does not reduce'],
+          ],
+        },
+      },
+      {
+        h2: 'Scanning so the PDF fits',
+        list: [
+          'Greyscale, not colour: unless the portal asks for colour, a grey scan is a fraction of the size.',
+          'Resolution: 150 to 200 dpi is enough for documents; 300 dpi and more only makes the file bigger.',
+          'Phone scans: crop to the paper and keep the page flat and well lit; shadows and the table around the page cost bytes.',
+          'Only what is asked for: if the portal wants the certificate, leave out the covering letter. [Split PDF](/split-pdf) takes out the pages you need.',
+        ],
+      },
+      {
+        h2: 'If it will not go under 100 KB',
+        body: [
+          'The tool tells you, and shows the smallest size it reached. That happens when the PDF has many pages, or no photos at all (its size is then text and fonts). Take out the pages that are not needed with [Split PDF](/split-pdf), or make the PDF again from photos: shrink each photo with [Compress Image to 50 KB](/compress-image-to-50kb) and join them with [JPG to PDF](/jpg-to-pdf).',
+        ],
+      },
+    ],
+    faqs: [
+      { q: 'Will the PDF be exactly 100 KB?', a: 'It will be under 100 KB, usually a little under. The limit is counted as 100,000 bytes, so the file passes whether the portal counts a KB as 1,000 or 1,024 bytes.' },
+      { q: 'Does it work on a PDF of photos taken with my phone?', a: 'Yes, that is where it works best: phone photos have far more pixels than a page needs, so they shrink a lot.' },
+      { q: 'Is my document uploaded to your server?', a: 'No. The PDF is compressed in your browser and saved straight to your device, so certificates and ID proofs never leave it.' },
+    ],
+    related: ['compress-pdf-to-200kb', 'compress-pdf', 'split-pdf', 'jpg-to-pdf'],
+    keywords: ['compress pdf to 100kb', 'reduce pdf size to 100kb', 'pdf size reduce 100kb', 'pdf compressor 100kb', 'convert pdf to 100kb'],
+  },
+  {
+    ...compressPdf,
+    slug: 'compress-pdf-to-200kb',
+    no: 104,
+    preset: { kb: '200' },
+    name: 'Compress PDF to 200 KB',
+    short: 'Shrink a PDF to under 200 KB for forms and email',
+    title: 'Compress PDF to 200 KB Online – Reduce PDF Size Free',
+    description: 'Make a PDF smaller than 200 KB for online forms and email. The best quality that fits is found for you, text stays sharp, and nothing is uploaded.',
+    h1: 'Compress a PDF to 200 KB',
+    intro:
+      '200 KB is a common limit for documents on recruitment, scholarship and university portals, and it leaves room for a few readable scanned pages. Open the PDF: the limit is already set to 200 KB, and the tool keeps the sharpest version that fits.',
+    steps: ['Choose the PDF.', 'The limit is set to 200 KB; change it if you need another size.', 'Press Compress, check the result, and download it.'],
+    sections: [
+      {
+        h2: 'Several documents in one 200 KB PDF',
+        list: [
+          'Merge first, then compress: the limit is for the whole file, and compressing the [merged PDF](/merge-pdf) once spreads it fairly over every page.',
+          'Photos instead of a PDF: [JPG to PDF](/jpg-to-pdf) makes one file from them, then compress that.',
+          'Leave out what is not asked for: blank backs of pages and covering letters cost as much as real pages.',
+        ],
+      },
+      {
+        h2: 'How the size is reached',
+        body: [
+          'The tool rewrites the photos inside the PDF at a series of settings, from 2,400 pixels at high quality down to 500 pixels, and stops at the gentlest one under 200 KB. Text, lines and drawings are copied exactly as they are, so a typed PDF stays sharp at any size; only the scanned or photographed parts get softer.',
+        ],
+      },
+    ],
+    faqs: [
+      { q: 'Why does my PDF not get under 200 KB?', a: 'Either its size is not in photos (fonts, text and drawings are already compact), or it has many pages. The tool shows the smallest size it can reach; take out pages you do not need with [Split PDF](/split-pdf).' },
+      { q: 'Can I choose a different limit on this page?', a: 'Yes. Type any size, or choose 100 KB, 300 KB, 500 KB, 1 MB or 2 MB.' },
+      { q: 'Does it add a watermark?', a: 'No. There is no watermark and no sign-up, and the file is not uploaded.' },
+    ],
+    related: ['compress-pdf-to-100kb', 'compress-pdf-to-500kb', 'merge-pdf', 'compress-pdf'],
+    keywords: ['compress pdf to 200kb', 'reduce pdf size to 200kb', 'pdf size 200kb', 'pdf compressor 200 kb', 'pdf below 200kb'],
+  },
+  {
+    ...compressPdf,
+    slug: 'compress-pdf-to-500kb',
+    no: 105,
+    preset: { kb: '500' },
+    name: 'Compress PDF to 500 KB',
+    short: 'Bring a long PDF under 500 KB, scans still readable',
+    title: 'Compress PDF to 500 KB – Reduce PDF File Size Online',
+    description: 'Get a multi-page PDF under 500 KB for portals and email while keeping scans readable. Compressed in your browser: free, no watermark, nothing uploaded.',
+    h1: 'Compress a PDF to 500 KB',
+    intro:
+      'A 500 KB limit leaves room for longer documents: an application with its attachments, a scanned agreement, a set of bills. Open the PDF and the tool finds the gentlest compression that brings it under 500 KB, so small print stays as sharp as possible.',
+    steps: ['Choose the PDF.', 'The limit is set to 500 KB; change it if the portal says otherwise.', 'Press Compress, check the smallest print in the result, and download it.'],
+    sections: [
+      {
+        h2: 'Long scanned documents',
+        list: [
+          'About ten scanned A4 pages usually fit in 500 KB at a resolution that keeps normal text readable.',
+          'Check the details that matter: stamps, signatures and the smallest print. Zoom in before you upload.',
+          'Very long files: if the portal takes several uploads, divide the PDF with [Split PDF](/split-pdf).',
+        ],
+      },
+      {
+        h2: 'Email and chat',
+        body: [
+          'Attachments of 500 KB open quickly on phones and slow connections, and they are well inside every mail service’s limit. When there is no limit to meet and you only want a smaller file, Balanced or Strong in [Compress PDF](/compress-pdf) is quicker, because it rewrites the PDF once.',
+        ],
+      },
+    ],
+    faqs: [
+      { q: 'Is 500 KB enough for a scanned document?', a: 'For most documents of up to about ten pages, yes. Longer scans fit too, at a lower resolution: the tool tells you when the pages had to be made small, so you know to check the text.' },
+      { q: 'Will the text in my PDF become blurry?', a: 'Typed text stays sharp, because only photos and scanned pages are redrawn. In a scan the text is part of the picture, so check it at full zoom.' },
+      { q: 'Is it free?', a: 'Yes, with no sign-up and no watermark. The PDF is compressed on your device and never uploaded.' },
+    ],
+    related: ['compress-pdf-to-1mb', 'compress-pdf-to-200kb', 'split-pdf', 'compress-pdf'],
+    keywords: ['compress pdf to 500kb', 'reduce pdf size to 500kb', 'pdf size 500 kb', 'pdf compressor 500kb', 'pdf less than 500kb'],
+  },
+  {
+    ...compressPdf,
+    slug: 'compress-pdf-to-1mb',
+    no: 106,
+    preset: { kb: '1000' },
+    name: 'Compress PDF to 1 MB',
+    short: 'Shrink a large PDF to under 1 MB',
+    title: 'Compress PDF to 1 MB Online – Reduce Size Under 1 MB',
+    description: 'Shrink a large PDF to under 1 MB for email, online applications and portals. The best quality that fits is found for you; free, private, no sign-up.',
+    h1: 'Compress a PDF to 1 MB',
+    intro:
+      'Many upload forms stop at 1 MB, and a few phone photos saved as a PDF can easily be 5 or 10 MB. Open the PDF and the tool brings it under 1 MB with as little loss as possible: photos are redrawn only as much as the limit needs.',
+    steps: ['Choose the PDF.', 'The limit is set to 1 MB; change it if you need another size.', 'Press Compress, compare the sizes, and download.'],
+    sections: [
+      {
+        h2: 'From 10 MB to under 1 MB',
+        body: [
+          'A phone photo is 3,000 to 4,000 pixels wide, three or four times what a printed page needs. Redrawing each photo at a page-sized resolution removes most of the size without a visible change, which is why a PDF of phone photos often shrinks by 80 to 90%. Text, tables and drawings are kept exactly as they are.',
+        ],
+      },
+      {
+        h2: 'When 1 MB is not the right target',
+        list: [
+          'A smaller limit on the portal: use it instead, for example [200 KB](/compress-pdf-to-200kb) or [100 KB](/compress-pdf-to-100kb).',
+          'Several files to send together: [merge](/merge-pdf) them, then compress once.',
+          'Only a part is needed: take those pages out with [Split PDF](/split-pdf) first; fewer pages leave more room for each.',
+        ],
+      },
+    ],
+    faqs: [
+      { q: 'Is 1 MB here 1,000 KB or 1,024 KB?', a: 'The file is kept under 1,000,000 bytes, so it passes whichever way the portal counts.' },
+      { q: 'My PDF is already under 1 MB. What happens?', a: 'The tool says so and leaves it alone: the original already fits, so there is nothing new to download.' },
+      { q: 'How big a PDF can it handle?', a: 'Up to 25 MB without an account and 150 MB with a free account. Big files take longer, because the photos are redrawn a few times to find the best fit.' },
+    ],
+    related: ['compress-pdf-to-500kb', 'compress-pdf', 'merge-pdf', 'jpg-to-pdf'],
+    keywords: ['compress pdf to 1mb', 'reduce pdf size to 1mb', 'pdf under 1 mb', 'pdf compressor 1mb', 'compress pdf less than 1mb'],
+  },
+
   // ---- Photos for forms ---------------------------------------------------------------------------
   {
     category: 'image',
     opens: 'crop-image',
     limits: imageLimits,
-    updated: UPDATED,
+    updated: '2026-12-08',
     slug: 'passport-size-photo',
     no: 37,
     preset: { ratio: 'passport' },
@@ -203,6 +370,7 @@ export const LANDING_PAGES: Tool[] = [
     faqs: [
       { q: 'What size is a passport-size photo in India?', a: '35 × 45 mm (3.5 × 4.5 cm). Online forms often ask for a different pixel size and a KB limit, so always check the form.' },
       { q: 'Can I change the background colour to white?', a: 'Not with this tool. Take the photo in front of a plain light wall; that works better than editing the background afterwards.' },
+      { q: 'My form wants my name and the date on the photo. Can I add them?', a: 'Yes, with [Photo with Name and Date](/photo-with-name-and-date): it crops the photo, prints your name and the date it was taken in a white band, and keeps the file inside the KB limits.' },
       { q: 'Does cropping lower the quality?', a: 'No. The part you keep is saved at its full resolution.' },
     ],
     related: ['resize-image', 'compress-image-to-50kb', 'compress-image-to-20kb', 'crop-image'],
