@@ -14,6 +14,7 @@ import {
   ruleMatcher,
   statementTotals,
   toVouchers,
+  withEdits,
   type BankOptions,
 } from '../src/lib/tally/bank';
 import { guessGroup, profileFor, vouchersXml } from '../src/lib/tally/build';
@@ -244,6 +245,68 @@ describe('ledgers and vouchers', () => {
     expect(guessBankLedger('Acct_Statement_XX1234_HDFC.pdf')).toBe('HDFC Bank');
     expect(guessBankLedger('statement.xlsx', 'State Bank of India, Pune Branch')).toBe('State Bank of India');
     expect(guessBankLedger('download.csv')).toBe('Bank Account');
+  });
+});
+
+describe('correcting misread lines', () => {
+  // The second line's 50.00 was read as 500.00, so its balance does not follow from the first.
+  const rows = [HEAD, ['01/04/2026', 'A', '', '50.00', '', '950.00'], ['02/04/2026', 'B', '', '500.00', '', '900.00'], ['03/04/2026', 'C', '', '', '300.00', '1,200.00']];
+  const read = readStatement([{ rows, layout: detectLayout(rows)! }]);
+  const statement = (r: unknown[][]) => readStatement([{ rows: r, layout: detectLayout(r)! }]);
+
+  it('checks every balance again with the corrected amount, and keeps what was read', () => {
+    expect(read.breaks).toEqual([{ txn: 1, expected: 450, found: 900 }]);
+    const { st, changed, unfinished } = withEdits(read, { 1: { out: '50.00' } });
+    expect(st.breaks).toEqual([]);
+    expect(st.txns[1]).toMatchObject({ out: 50, in: 0, balance: 900 });
+    expect(statementTotals(st.txns)).toEqual({ out: 100, in: 300 });
+    expect([...changed]).toEqual([1]);
+    expect(unfinished.size).toBe(0);
+    expect(read.txns[1].out).toBe(500);
+    expect(withEdits(read, {}).st).toBe(read);
+  });
+
+  it('clears both breaks a misread balance causes', () => {
+    const st0 = statement([HEAD, ['01/04/2026', 'A', '', '50.00', '', '950.00'], ['02/04/2026', 'B', '', '100.00', '', '860.00'], ['03/04/2026', 'C', '', '', '300.00', '1,150.00']]);
+    expect(st0.breaks.map((b) => b.txn)).toEqual([1, 2]);
+    const { st } = withEdits(st0, { 1: { balance: '850' } });
+    expect(st.breaks).toEqual([]);
+    expect(st.closing).toBe(1150);
+  });
+
+  it('moves an amount to the other side, which makes the payment a receipt', () => {
+    const st0 = statement([HEAD, ['01/04/2026', 'A', '', '50.00', '', '950.00'], ['02/04/2026', 'NEFT CR-ACM3', '', '300.00', '', '1,250.00']]);
+    expect(st0.breaks).toEqual([{ txn: 1, expected: 650, found: 1250 }]);
+    const { st } = withEdits(st0, { 1: { out: '', in: '300', narration: ' NEFT CR-ACME ' } });
+    expect(st.breaks).toEqual([]);
+    const v = toVouchers(st.txns, { bankLedger: 'HDFC Bank', fallback: 'Suspense A/c', rules: [], chosen: {}, types: { Payment: 'Payment', Receipt: 'Receipt', Contra: 'Contra' } });
+    expect(v.map((x) => x.type)).toEqual(['Payment', 'Receipt']);
+    expect(v[1]).toMatchObject({ narration: 'NEFT CR-ACME', entries: [{ ledger: 'HDFC Bank', dr: 300 }, { ledger: 'Suspense A/c', cr: 300 }] });
+  });
+
+  it('works the opening balance out again from a corrected first line, but keeps a printed one', () => {
+    const first = [['01/04/2026', 'A', '', '50.00', '', '950.00']];
+    expect(withEdits(statement([HEAD, ...first]), { 0: { out: '40' } }).st).toMatchObject({ opening: 990, breaks: [] });
+    const printed = statement([HEAD, ['', 'Opening Balance', '', '', '', '1,000.00'], ...first]);
+    expect(withEdits(printed, { 0: { out: '40' } }).st).toMatchObject({ opening: 1000, breaks: [{ txn: 0, expected: 960, found: 950 }] });
+  });
+
+  it('keeps what was read while a correction is not a figure or a date, and says what to do', () => {
+    const { st, changed, unfinished } = withEdits(read, { 0: { out: '', in: '' }, 1: { out: '5.0.0' }, 2: { date: '' } });
+    expect(st.txns.map((t) => [t.date, t.out, t.in])).toEqual(read.txns.map((t) => [t.date, t.out, t.in]));
+    expect(unfinished.get(0)).toEqual({ fields: ['out', 'in'], message: 'Type the amount under Money out or Money in.' });
+    expect(unfinished.get(1)).toEqual({ fields: ['out'], message: expect.stringContaining('in figures') });
+    expect(unfinished.get(2)).toEqual({ fields: ['date'], message: 'Choose the date.' });
+    expect(changed.size).toBe(0);
+  });
+
+  it('takes a corrected date, ignores a line typed back as it was, and leaves a blank balance unchecked', () => {
+    expect(withEdits(read, { 1: { date: '2026-04-05' } }).st.txns[1].date).toBe('2026-04-05');
+    expect(withEdits(read, { 1: { out: '500', narration: ' B ', date: '2026-04-02', balance: '900.00' } }).changed.size).toBe(0);
+    const { st } = withEdits(read, { 1: { balance: '' } });
+    expect(st.txns[1].balance).toBeNull();
+    expect(st.breaks).toEqual([]);
+    expect(withEdits(read, { 2: { balance: '-1,200' } }).st.txns[2].balance).toBe(-1200);
   });
 });
 

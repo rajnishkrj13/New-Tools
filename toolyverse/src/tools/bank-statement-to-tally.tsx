@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useMemo, useRef, useState } from 'react';
+import { Fragment, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   BANK_FIELDS,
   STARTER_RULES,
@@ -15,13 +15,20 @@ import {
   ruleMatcher,
   statementTotals,
   toVouchers,
+  withEdits,
   type BankField,
+  type BankTxn,
+  type Corrected,
   type Kind,
   type Layout,
+  type LineEdit,
+  type LineField,
+  type Posting,
   type Rule,
+  type Statement,
 } from '@/lib/tally/bank';
 import { vouchersXml } from '@/lib/tally/build';
-import { showDate } from '@/lib/tally/model';
+import { round2, showDate } from '@/lib/tally/model';
 import { validate } from '@/lib/tally/validate';
 import { XLSX_TYPE } from '@/lib/gst/excel';
 import { Bench, FileDrop, Notice, Spinner, baseName, download, type ToolProps } from './kit';
@@ -42,6 +49,132 @@ const COMMON_LEDGERS = ['Suspense A/c', 'Cash', 'Bank Charges', 'Interest Receiv
 const cellText = (v: unknown) => (v instanceof Date ? v.toLocaleDateString('en-GB') : String(v ?? '').replace(/\s+/g, ' ').trim());
 const colName = (i: number) => (i < 26 ? String.fromCharCode(65 + i) : `${String.fromCharCode(64 + Math.floor(i / 26))}${String.fromCharCode(65 + (i % 26))}`);
 const isPdf = (b: Uint8Array) => new TextDecoder('latin1').decode(b.subarray(0, 1024)).includes('%PDF');
+
+type Show = 'all' | 'fallback' | 'breaks' | 'edited' | Kind;
+const NO_LINES = new Set<number>();
+const NO_PROBLEMS: Corrected['unfinished'] = new Map();
+/** An amount as it is shown for correcting: plain figures, blank for none. */
+const figures = (n: number) => (n ? n.toFixed(2) : '');
+const Was = ({ children }: { children: ReactNode }) => <span className="block text-[0.75rem] font-normal text-ink-3">was {children}</span>;
+
+/**
+ * Correcting one line that was misread: its date, narration, amounts and balance, with the balance
+ * check for the line worked out again as you type. Only the vouchers change, never the statement.
+ */
+function LineEditor({
+  i,
+  st,
+  read,
+  edit,
+  hasBalance,
+  problem,
+  onChange,
+  onDone,
+  onUndo,
+}: {
+  i: number;
+  /** The statement with the corrections in. */
+  st: Statement;
+  /** The line as it was read. */
+  read: BankTxn;
+  edit: LineEdit | undefined;
+  hasBalance: boolean;
+  problem: { fields: LineField[]; message: string } | undefined;
+  onChange: (patch: LineEdit) => void;
+  onDone: () => void;
+  onUndo: () => void;
+}) {
+  const t = st.txns[i];
+  const e = edit ?? {};
+  const bad = (f: LineField) => !!problem?.fields.includes(f);
+  const field = (f: LineField) => `field !min-h-9 py-1 text-sm ${bad(f) ? '!border-bad' : ''}`;
+  // A line is money out or money in: an amount typed on one side clears the other.
+  const amount = (side: 'out' | 'in', v: string) => {
+    const s = v.replace(/[^\d.,]/g, '');
+    onChange({ [side]: s, ...(Number(s.replace(/,/g, '')) > 0 ? { [side === 'out' ? 'in' : 'out']: '' } : {}) });
+  };
+  const before = i ? st.txns[i - 1].balance : st.printed.opening;
+  const off = st.breaks.find((b) => b.txn === i);
+  const next = st.breaks.find((b) => b.txn === i + 1);
+  const prevDate = st.txns[i - 1]?.date;
+  const nextDate = st.txns[i + 1]?.date;
+  const outOfOrder = e.date !== undefined && !bad('date') && ((prevDate && t.date < prevDate) || (nextDate && t.date > nextDate));
+  let check = '';
+  if (hasBalance) {
+    if (t.balance === null) check = 'This line has no balance, so it cannot be checked.';
+    else if (before === null) check = i ? 'The line before has no balance, so this one cannot be checked.' : 'The opening balance is worked out from this first line.';
+    else {
+      const worked = round2(before - t.out + t.in);
+      check = `Balance before ${money(before)} − ${money(t.out)} out + ${money(t.in)} in = ${money(worked)}${off ? `, but the balance is ${money(t.balance)}: ${money(round2(Math.abs(t.balance - worked)))} apart.` : ', the same as the balance.'}`;
+    }
+  }
+
+  return (
+    <form
+      className="sticky left-0 max-w-[calc(100vw-4.5rem)] p-3"
+      onSubmit={(ev) => {
+        ev.preventDefault();
+        onDone();
+      }}
+      onKeyDown={(ev) => {
+        if (ev.key === 'Escape') {
+          ev.preventDefault();
+          onDone();
+        }
+      }}
+    >
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[10rem_minmax(12rem,1fr)_8rem_8rem_9rem]">
+        <label className="block">
+          <span className="label mb-1 block">Date</span>
+          <input type="date" className={field('date')} aria-invalid={bad('date')} value={e.date ?? read.date} onChange={(ev) => onChange({ date: ev.target.value })} />
+        </label>
+        <label className="block">
+          <span className="label mb-1 block">Narration</span>
+          <input className={field('narration')} value={e.narration ?? read.narration} onChange={(ev) => onChange({ narration: ev.target.value })} />
+        </label>
+        <label className="block">
+          <span className="label mb-1 block">Money out</span>
+          <input className={field('out')} inputMode="decimal" autoFocus={!!read.out} aria-invalid={bad('out')} value={e.out ?? figures(read.out)} onChange={(ev) => amount('out', ev.target.value)} />
+        </label>
+        <label className="block">
+          <span className="label mb-1 block">Money in</span>
+          <input className={field('in')} inputMode="decimal" autoFocus={!read.out} aria-invalid={bad('in')} value={e.in ?? figures(read.in)} onChange={(ev) => amount('in', ev.target.value)} />
+        </label>
+        {hasBalance && (
+          <label className="block">
+            <span className="label mb-1 block">Balance</span>
+            <input
+              className={field('balance')}
+              aria-invalid={bad('balance')}
+              value={e.balance ?? (read.balance === null ? '' : read.balance.toFixed(2))}
+              onChange={(ev) => onChange({ balance: ev.target.value.replace(/[^\d.,-]/g, '') })}
+            />
+          </label>
+        )}
+      </div>
+      <div className="mt-2 space-y-1 text-[0.86rem]" aria-live="polite">
+        {problem ? <p className="text-bad">{problem.message}</p> : check && <p className={off ? 'text-warn' : 'text-ink-2'}>{check}</p>}
+        {!problem && next && (
+          <p className="text-warn">
+            The next line does not follow on from this balance: expected {money(next.expected)}, the balance is {money(next.found)}.
+          </p>
+        )}
+        {outOfOrder && <p className="text-warn">This date is out of order with the lines around it. Check the day, month and year.</p>}
+      </div>
+      <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
+        <button type="submit" className="btn !min-h-9 text-sm">
+          Done
+        </button>
+        {edit && (
+          <button type="button" className="btn btn-ghost !min-h-9 text-sm" onClick={onUndo}>
+            Back to what was read
+          </button>
+        )}
+        <span className="text-[0.8rem] text-ink-3">The vouchers and the Excel made here use the correction; the bank’s statement is not changed.</span>
+      </div>
+    </form>
+  );
+}
 
 export default function BankStatementToTally(props: ToolProps) {
   const ocrAllowed = props.features.ocr !== false;
@@ -71,9 +204,19 @@ export default function BankStatementToTally(props: ToolProps) {
   const [prefix, setPrefix] = useState('');
   const [start, setStart] = useState('1');
   const [ref, setRef] = useState<Reference | null>(null);
-  const [show, setShow] = useState<'all' | 'fallback' | Kind>('all');
+  const [show, setShow] = useState<Show>('all');
   const [q, setQ] = useState('');
   const [limit, setLimit] = useState(150);
+  // Corrections of misread lines, by line, as typed; and the line being corrected.
+  const [edits, setEdits] = useState<Record<number, LineEdit>>({});
+  const [editing, setEditing] = useState<number | null>(null);
+  const filterBar = useRef<HTMLDivElement>(null);
+  /** Choices made for single lines, which no longer fit once the lines are read again. */
+  const forgetLines = () => {
+    setChosen({});
+    setEdits({});
+    setEditing(null);
+  };
 
   const open = async (f: File, pw?: string) => {
     setError(null);
@@ -120,7 +263,7 @@ export default function BankStatementToTally(props: ToolProps) {
       setPicks(found.length ? found : [{ index: 0, layout: detectLayout(s.parts[0].rows) ?? { headerRow: 0, columns: noColumns() } }]);
       setEditColumns(!found.length);
       setBankLedger(guessBankLedger(f.name, s.heading));
-      setChosen({});
+      forgetLines();
       setShow('all');
       setQ('');
       setLimit(150);
@@ -133,7 +276,12 @@ export default function BankStatementToTally(props: ToolProps) {
 
   const parts = useMemo(() => (src ? picks.filter((p) => src.parts[p.index]).map((p) => ({ rows: src.parts[p.index].rows, layout: p.layout })) : []), [src, picks]);
   const columnsOk = parts.length > 0 && parts.every(({ layout: { columns: c } }) => c.date >= 0 && (c.withdrawal >= 0 || c.deposit >= 0 || c.amount >= 0));
-  const st = useMemo(() => (columnsOk ? readStatement(parts) : null), [parts, columnsOk]);
+  const read = useMemo(() => (columnsOk ? readStatement(parts) : null), [parts, columnsOk]);
+  // What was read, with the corrections typed over it: everything below works from this.
+  const fixed = useMemo(() => (read ? withEdits(read, edits) : null), [read, edits]);
+  const st = fixed?.st ?? null;
+  const changed = fixed?.changed ?? NO_LINES;
+  const unfinished = fixed?.unfinished ?? NO_PROBLEMS;
   const txns = useMemo(() => st?.txns ?? [], [st]);
   const matchers = useMemo(() => rules.map(ruleMatcher), [rules]);
   const postings = useMemo(() => {
@@ -152,12 +300,16 @@ export default function BankStatementToTally(props: ToolProps) {
     () => [...new Set([...(ref?.ledgerNames ?? []), ...rules.map((r) => r.ledger.trim()), fallback.trim(), ...Object.values(chosen).map((v) => v.trim()), ...COMMON_LEDGERS].filter(Boolean))].sort((a, b) => a.localeCompare(b)),
     [ref, rules, fallback, chosen],
   );
+  // A balance that does not follow is read wrongly on its own line or on the line before.
+  const near = useMemo(() => new Set(st?.breaks.flatMap((b) => [b.txn - 1, b.txn]) ?? []), [st]);
   const shown = useMemo(() => {
     const s = q.trim().toLowerCase();
+    const wanted = (i: number, p: Posting) => show === 'all' || (show === 'fallback' ? p.by === 'fallback' : show === 'breaks' ? near.has(i) : show === 'edited' ? i in edits : p.kind === show);
+    // The line being corrected stays in view even when the correction takes it out of the filter.
     return txns
       .map((t, i) => ({ t, i, p: postings[i] }))
-      .filter(({ t, p }) => (show === 'all' || (show === 'fallback' ? p.by === 'fallback' : p.kind === show)) && (!s || `${t.narration} ${t.reference} ${p.ledger} ${showDate(t.date)}`.toLowerCase().includes(s)));
-  }, [txns, postings, show, q]);
+      .filter(({ t, i, p }) => i === editing || (wanted(i, p) && (!s || `${t.narration} ${t.reference} ${p.ledger} ${showDate(t.date)}`.toLowerCase().includes(s))));
+  }, [txns, postings, show, q, near, edits, editing]);
 
   if (!src)
     return (
@@ -203,14 +355,48 @@ export default function BankStatementToTally(props: ToolProps) {
   const width = Math.max(header.length, ...firstRows.slice(layout.headerRow, layout.headerRow + 20).map((r) => r.length));
   const setLayout = (next: Layout) => {
     setPicks(picks.map((p) => ({ ...p, layout: next })));
-    setChosen({});
+    forgetLines();
   };
   const sums = statementTotals(txns);
+  // A corrected date can fall outside the first and last lines.
+  let from = txns[0]?.date ?? '';
+  let to = from;
+  for (const t of txns) {
+    if (t.date < from) from = t.date;
+    if (t.date > to) to = t.date;
+  }
   const hasBalance = layout.columns.balance >= 0;
   const counts = { fallback: postings.filter((p) => p.by === 'fallback').length, Payment: 0, Receipt: 0, Contra: 0 };
   for (const p of postings) counts[p.kind]++;
-  const breakAt = new Set(st?.breaks.map((b) => b.txn));
+  const breaks = st?.breaks ?? [];
+  const breakAt = new Map(breaks.map((b) => [b.txn, b]));
+  const editCount = Object.keys(edits).length;
   const name = baseName(src.name);
+
+  const showLines = (k: Show) => {
+    setShow(k);
+    setLimit(150);
+    filterBar.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+  const setEdit = (i: number, patch: LineEdit) => setEdits((e) => ({ ...e, [i]: { ...e[i], ...patch } }));
+  const dropEdit = (i: number) =>
+    setEdits((e) => {
+      const n = { ...e };
+      delete n[i];
+      return n;
+    });
+  /** Closes the correction; a line typed back to what was read is no correction. */
+  const close = (refocus = false) => {
+    if (editing === null) return;
+    if (!changed.has(editing) && !unfinished.has(editing)) dropEdit(editing);
+    if (refocus) document.getElementById(`bank-line-${editing}`)?.focus();
+    setEditing(null);
+  };
+  const undo = (i: number) => {
+    dropEdit(i);
+    document.getElementById(`bank-line-${i}`)?.focus();
+    setEditing(null);
+  };
 
   const makeRule = (i: number) => {
     const t = txns[i];
@@ -246,8 +432,8 @@ export default function BankStatementToTally(props: ToolProps) {
         <dl className="mt-3 grid grid-cols-2 border-l border-t border-rule sm:grid-cols-3 lg:grid-cols-6">
           {(
             [
-              ['From', showDate(txns[0].date)],
-              ['To', showDate(txns[txns.length - 1].date)],
+              ['From', showDate(from)],
+              ['To', showDate(to)],
               ['Money out', money(sums.out)],
               ['Money in', money(sums.in)],
               ['Opening balance', st.opening === null ? '—' : money(st.opening)],
@@ -261,12 +447,24 @@ export default function BankStatementToTally(props: ToolProps) {
           ))}
         </dl>
       )}
-      {st && txns.length > 0 && hasBalance && !st.breaks.length && <Notice tone="ok">Every balance follows from the line before it, so the amounts were read correctly.</Notice>}
-      {st && st.breaks.length > 0 && (
+      {st && txns.length > 0 && hasBalance && !breaks.length && (
+        <Notice tone="ok">
+          {changed.size
+            ? `With your correction${changed.size === 1 ? '' : 's'} to ${changed.size} line${changed.size === 1 ? '' : 's'}, every balance follows from the line before it.`
+            : 'Every balance follows from the line before it, so the amounts were read correctly.'}
+        </Notice>
+      )}
+      {breaks.length > 0 && (
         <Notice tone="warn">
-          {st.breaks.length} balance{st.breaks.length === 1 ? ' does' : 's do'} not follow from the line before. Compare these lines with the statement: an amount may have been misread, or lines may be missing.{' '}
-          {st.breaks.slice(0, 4).map((b) => `${showDate(txns[b.txn].date)} (${txns[b.txn].narration.slice(0, 30)}…): expected ${money(b.expected)}, statement says ${money(b.found)}`).join('; ')}
-          {st.breaks.length > 4 ? '; …' : '.'}
+          {breaks.length} balance{breaks.length === 1 ? ' does' : 's do'} not follow from the line before. Compare these lines with the statement: an amount or a balance may have been misread, or lines may be missing.{' '}
+          {breaks
+            .slice(0, 4)
+            .map((b) => `${showDate(txns[b.txn].date)} (${txns[b.txn].narration.slice(0, 30)}…): expected ${money(b.expected)}, the balance is ${money(b.found)}`)
+            .join('; ')}
+          {breaks.length > 4 ? '; …' : '.'} Correct a misread figure with Edit on its line; the check runs again as you type.{' '}
+          <button type="button" className="font-medium underline" onClick={() => showLines('breaks')}>
+            Show these lines
+          </button>
         </Notice>
       )}
       {st && txns.length > 0 && !hasBalance && <Notice tone="info">This statement has no balance column, so the amounts cannot be cross-checked. Compare the money in and out above with the statement’s totals.</Notice>}
@@ -294,7 +492,7 @@ export default function BankStatementToTally(props: ToolProps) {
                   onChange={(e) => {
                     const index = Number(e.target.value);
                     setPicks([{ index, layout: detectLayout(src.parts[index].rows) ?? { headerRow: 0, columns: noColumns() } }]);
-                    setChosen({});
+                    forgetLines();
                   }}
                 >
                   {src.parts.map((p, i) => (
@@ -395,13 +593,15 @@ export default function BankStatementToTally(props: ToolProps) {
             </button>
           </div>
 
-          <div className="mt-5 flex flex-wrap items-center gap-2 text-sm">
+          <div ref={filterBar} className="mt-5 flex scroll-mt-20 flex-wrap items-center gap-2 text-sm">
             {(
               [
                 ['all', `All (${txns.length})`],
                 ['fallback', `No rule matched (${counts.fallback})`],
                 ...KINDS.map((k) => [k, `${k} (${counts[k]})`]),
-              ] as [typeof show, string][]
+                ...(breaks.length || show === 'breaks' ? [['breaks', `Balance does not follow (${breaks.length})`]] : []),
+                ...(editCount || show === 'edited' ? [['edited', `Corrected (${editCount})`]] : []),
+              ] as [Show, string][]
             ).map(([k, label]) => (
               <button key={k} type="button" className={`border px-2.5 py-1 ${show === k ? 'border-ink bg-ink text-paper' : 'border-rule'}`} onClick={() => (setShow(k), setLimit(150))}>
                 {label}
@@ -410,57 +610,117 @@ export default function BankStatementToTally(props: ToolProps) {
             <input className="field !min-h-9 max-w-[14rem] py-1 text-sm" placeholder="Search narration or ledger…" aria-label="Search transactions" value={q} onChange={(e) => (setQ(e.target.value), setLimit(150))} />
           </div>
           <div className="mt-2 max-h-[34rem] overflow-auto border border-rule">
-            <table className="w-full min-w-[780px] border-collapse text-[0.86rem]">
+            <table className={`w-full border-collapse text-[0.86rem] ${hasBalance ? 'min-w-[920px]' : 'min-w-[820px]'}`}>
               <thead className="sticky top-0 z-[1] bg-paper-2 text-left">
                 <tr>
                   <th className="px-2 py-1.5">Date</th>
                   <th className="px-2">Narration</th>
                   <th className="px-2 text-right">Out</th>
                   <th className="px-2 text-right">In</th>
+                  {hasBalance && <th className="px-2 text-right">Balance</th>}
                   <th className="px-2">Ledger</th>
                   <th className="px-2">Voucher</th>
+                  <th className="px-2">
+                    <span className="sr-only">Correct the line</span>
+                  </th>
                 </tr>
               </thead>
               <tbody>
-                {shown.slice(0, limit).map(({ t, i, p }) => (
-                  <tr key={i} className={`border-t border-rule align-top ${breakAt.has(i) ? 'bg-[color-mix(in_srgb,var(--warn)_12%,transparent)]' : ''}`}>
-                    <td className="whitespace-nowrap px-2 py-1.5 font-mono">{showDate(t.date)}</td>
-                    <td className="max-w-[22rem] px-2 py-1.5">
-                      <span className="line-clamp-2 break-words" title={t.narration}>
-                        {t.narration || '—'}
-                      </span>
-                      {t.reference && <span className="block text-[0.78rem] text-ink-3">Ref {t.reference}</span>}
-                    </td>
-                    <td className="px-2 py-1.5 text-right font-mono tabular-nums">{t.out ? money(t.out) : ''}</td>
-                    <td className="px-2 py-1.5 text-right font-mono tabular-nums">{t.in ? money(t.in) : ''}</td>
-                    <td className="px-2 py-1">
-                      <div className="flex items-center gap-1.5">
-                        <input
-                          className="field !min-h-8 w-48 py-0.5 text-sm"
-                          list="bank-ledgers"
-                          value={chosen[i] ?? ''}
-                          placeholder={p.ledger}
-                          aria-label={`Ledger for ${showDate(t.date)} ${t.narration}`}
-                          onChange={(e) =>
-                            setChosen((c) => {
-                              const n = { ...c };
-                              if (e.target.value) n[i] = e.target.value;
-                              else delete n[i];
-                              return n;
-                            })
-                          }
-                        />
-                        {chosen[i]?.trim() && keywordOf(t.narration) && (
-                          <button type="button" className="whitespace-nowrap text-[0.78rem] underline" title={`Use ${chosen[i].trim()} for every line with "${keywordOf(t.narration).toUpperCase()}"`} onClick={() => makeRule(i)}>
-                            Make a rule
-                          </button>
+                {shown.slice(0, limit).map(({ t, i, p }) => {
+                  const r = read!.txns[i];
+                  const off = breakAt.get(i);
+                  return (
+                    <Fragment key={i}>
+                      <tr className={`border-t border-rule align-top ${off ? 'bg-[color-mix(in_srgb,var(--warn)_12%,transparent)]' : ''}`}>
+                        <td className="whitespace-nowrap px-2 py-1.5 font-mono">
+                          {showDate(t.date)}
+                          {t.date !== r.date && <Was>{showDate(r.date)}</Was>}
+                        </td>
+                        <td className="max-w-[22rem] px-2 py-1.5">
+                          <span className="line-clamp-2 break-words" title={t.narration === r.narration ? t.narration : `Read as: ${r.narration}`}>
+                            {t.narration || '—'}
+                          </span>
+                          {t.reference && <span className="block text-[0.78rem] text-ink-3">Ref {t.reference}</span>}
+                        </td>
+                        <td className="px-2 py-1.5 text-right font-mono tabular-nums">
+                          {t.out ? money(t.out) : ''}
+                          {t.out !== r.out && r.out > 0 && <Was>{money(r.out)}</Was>}
+                        </td>
+                        <td className="px-2 py-1.5 text-right font-mono tabular-nums">
+                          {t.in ? money(t.in) : ''}
+                          {t.in !== r.in && r.in > 0 && <Was>{money(r.in)}</Was>}
+                        </td>
+                        {hasBalance && (
+                          <td className="px-2 py-1.5 text-right font-mono tabular-nums">
+                            {t.balance === null ? '' : money(t.balance)}
+                            {t.balance !== r.balance && <Was>{r.balance === null ? 'blank' : money(r.balance)}</Was>}
+                            {off && <span className="block text-[0.75rem] font-normal text-ink-2">expected {money(off.expected)}</span>}
+                          </td>
                         )}
-                      </div>
-                      <span className="text-[0.75rem] text-ink-3">{p.by === 'rule' ? `rule ${p.rule! + 1}` : p.by === 'fallback' ? 'no rule matched' : 'chosen for this line'}</span>
-                    </td>
-                    <td className="px-2 py-1.5">{types[p.kind].trim() || p.kind}</td>
-                  </tr>
-                ))}
+                        <td className="px-2 py-1">
+                          <div className="flex items-center gap-1.5">
+                            <input
+                              className="field !min-h-8 w-48 py-0.5 text-sm"
+                              list="bank-ledgers"
+                              value={chosen[i] ?? ''}
+                              placeholder={p.ledger}
+                              aria-label={`Ledger for ${showDate(t.date)} ${t.narration}`}
+                              onChange={(e) =>
+                                setChosen((c) => {
+                                  const n = { ...c };
+                                  if (e.target.value) n[i] = e.target.value;
+                                  else delete n[i];
+                                  return n;
+                                })
+                              }
+                            />
+                            {chosen[i]?.trim() && keywordOf(t.narration) && (
+                              <button type="button" className="whitespace-nowrap text-[0.78rem] underline" title={`Use ${chosen[i].trim()} for every line with "${keywordOf(t.narration).toUpperCase()}"`} onClick={() => makeRule(i)}>
+                                Make a rule
+                              </button>
+                            )}
+                          </div>
+                          <span className="text-[0.75rem] text-ink-3">{p.by === 'rule' ? `rule ${p.rule! + 1}` : p.by === 'fallback' ? 'no rule matched' : 'chosen for this line'}</span>
+                        </td>
+                        <td className="px-2 py-1.5">{types[p.kind].trim() || p.kind}</td>
+                        <td className="whitespace-nowrap px-2 py-1.5 text-right">
+                          <button
+                            id={`bank-line-${i}`}
+                            type="button"
+                            className={`text-[0.8rem] underline ${editing === i ? 'font-semibold' : ''}`}
+                            aria-expanded={editing === i}
+                            aria-label={`${editing === i ? 'Close' : 'Edit'} the line of ${showDate(t.date)}, ${t.narration}`}
+                            onClick={() => {
+                              if (editing === i) return close();
+                              close();
+                              setEditing(i);
+                            }}
+                          >
+                            {editing === i ? 'Close' : 'Edit'}
+                          </button>
+                          {unfinished.has(i) ? <span className="block text-[0.75rem] text-bad">unfinished</span> : changed.has(i) && <span className="block text-[0.75rem] text-ink-3">corrected</span>}
+                        </td>
+                      </tr>
+                      {editing === i && (
+                        <tr className="bg-paper-2">
+                          <td colSpan={hasBalance ? 8 : 7} className="p-0">
+                            <LineEditor
+                              i={i}
+                              st={st!}
+                              read={r}
+                              edit={edits[i]}
+                              hasBalance={hasBalance}
+                              problem={unfinished.get(i)}
+                              onChange={(patch) => setEdit(i, patch)}
+                              onDone={() => close(true)}
+                              onUndo={() => undo(i)}
+                            />
+                          </td>
+                        </tr>
+                      )}
+                    </Fragment>
+                  );
+                })}
               </tbody>
             </table>
           </div>
@@ -469,7 +729,9 @@ export default function BankStatementToTally(props: ToolProps) {
               Show more ({shown.length - limit} left)
             </button>
           )}
-          <p className="mt-2 text-[0.8rem] text-ink-3">Type a ledger to change one line; “Make a rule” uses it for every line with the same word. Money to or from Cash or another bank ledger becomes a Contra voucher.</p>
+          <p className="mt-2 text-[0.8rem] text-ink-3">
+            Type a ledger to change one line; “Make a rule” uses it for every line with the same word. Money to or from Cash or another bank ledger becomes a Contra voucher. Edit corrects a date, narration, amount or balance that was misread: the vouchers use the correction, and the bank’s statement is not changed.
+          </p>
 
           <SectionTitle n={3}>Tally XML</SectionTitle>
           <details className="mt-3 border border-rule px-3 py-2 text-[0.92rem]">
@@ -506,14 +768,27 @@ export default function BankStatementToTally(props: ToolProps) {
           <div className="mt-4">
             <ProfileOptions p={prof} />
           </div>
+          {unfinished.size > 0 && (
+            <Notice tone="warn">
+              {unfinished.size === 1 ? 'A corrected line has' : `${unfinished.size} corrected lines have`} a figure that cannot be used yet (
+              {[...unfinished.keys()]
+                .slice(0, 4)
+                .map((i) => showDate(txns[i].date))
+                .join(', ')}
+              {unfinished.size > 4 ? ', …' : ''}). Finish or undo the correction before downloading.{' '}
+              <button type="button" className="font-medium underline" onClick={() => showLines('edited')}>
+                Show the corrected lines
+              </button>
+            </Notice>
+          )}
           <div className="mt-4 flex flex-wrap gap-2">
-            <button type="button" className="btn" disabled={!valid.length} onClick={() => download(new TextEncoder().encode(vouchersXml(valid, prof.profile)), `${name}-tally.xml`, XML_TYPE)}>
+            <button type="button" className="btn" disabled={!valid.length || unfinished.size > 0} onClick={() => download(new TextEncoder().encode(vouchersXml(valid, prof.profile)), `${name}-tally.xml`, XML_TYPE)}>
               Download Tally XML ({valid.length} voucher{valid.length === 1 ? '' : 's'})
             </button>
             <button
               type="button"
               className="btn btn-ghost"
-              disabled={!vouchers.length}
+              disabled={!vouchers.length || unfinished.size > 0}
               onClick={async () => {
                 const { vouchersWorkbook } = await import('@/lib/tally/sheet');
                 download(await vouchersWorkbook(vouchers, { issues, bad: check.bad }), `${name}-vouchers.xlsx`, XLSX_TYPE);

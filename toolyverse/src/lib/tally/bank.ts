@@ -147,6 +147,8 @@ export interface Statement {
   problems: { source: number; row: number; message: string }[];
   /** The statement listed the newest transaction first; it is turned round. */
   reversed: boolean;
+  /** Opening and closing balances printed on the statement; without them they are worked out from the first and last lines. */
+  printed: { opening: number | null; closing: number | null };
 }
 
 const OPENING = /opening\s*bal|balance\s*(b\/?f|brought)|brought\s*forward|^b\/?f\b/i;
@@ -238,7 +240,7 @@ function readRows(rows: unknown[][], layout: Layout, source: number, st: Stateme
 
 /** Reads the statement from one or more tables laid out the same way (pages read separately). */
 export function readStatement(parts: { rows: unknown[][]; layout: Layout }[]): Statement {
-  const st: Statement = { txns: [], opening: null, closing: null, breaks: [], problems: [], reversed: false };
+  const st: Statement = { txns: [], opening: null, closing: null, breaks: [], problems: [], reversed: false, printed: { opening: null, closing: null } };
   parts.forEach((p, i) => readRows(p.rows, p.layout, i, st));
   const t = st.txns;
   // Newest first: turn round, so balances run forward and vouchers go in date order.
@@ -246,8 +248,14 @@ export function readStatement(parts: { rows: unknown[][]; layout: Layout }[]): S
     t.reverse();
     st.reversed = true;
   }
-  // Each balance should be the one before, less the withdrawal, plus the deposit.
-  let prev = st.opening;
+  st.printed = { opening: st.opening, closing: st.closing };
+  return { ...st, ...checkBalances(t, st.printed) };
+}
+
+/** Each balance should be the one before, less the withdrawal, plus the deposit. */
+function checkBalances(t: BankTxn[], printed: Statement['printed']): Pick<Statement, 'opening' | 'closing' | 'breaks'> {
+  const breaks: Statement['breaks'] = [];
+  let prev = printed.opening;
   t.forEach((x, i) => {
     if (x.balance === null) {
       prev = null;
@@ -255,15 +263,91 @@ export function readStatement(parts: { rows: unknown[][]; layout: Layout }[]): S
     }
     if (prev !== null) {
       const expected = round2(prev - x.out + x.in);
-      if (Math.abs(expected - x.balance) > 0.009) st.breaks.push({ txn: i, expected, found: x.balance });
+      if (Math.abs(expected - x.balance) > 0.009) breaks.push({ txn: i, expected, found: x.balance });
     }
     prev = x.balance;
   });
-  const first = t.find((x) => x.balance !== null);
-  if (st.opening === null && first && first === t[0]) st.opening = round2(first.balance! + first.out - first.in);
-  const lastBal = [...t].reverse().find((x) => x.balance !== null);
-  if (st.closing === null && lastBal && lastBal === t[t.length - 1]) st.closing = lastBal.balance;
-  return st;
+  const first = t[0];
+  return {
+    opening: printed.opening ?? (first && first.balance !== null ? round2(first.balance + first.out - first.in) : null),
+    closing: printed.closing ?? t[t.length - 1]?.balance ?? null,
+    breaks,
+  };
+}
+
+// ---- Corrections ----------------------------------------------------------------------------------
+
+/**
+ * A correction typed over a misread line, each field as typed; fields left out keep what was read.
+ * It changes the vouchers made from the statement, never the statement itself.
+ */
+export interface LineEdit {
+  date?: string;
+  narration?: string;
+  out?: string;
+  in?: string;
+  balance?: string;
+}
+export type LineField = keyof LineEdit;
+
+/** A typed amount: null when blank, NaN when it is not plain figures with at most two decimals. */
+function typedAmount(s: string, signed = false): number | null {
+  const v = s.replace(/[\s,₹]/g, '');
+  if (!v) return null;
+  return (signed ? /^-?(\d+(\.\d{0,2})?|\.\d{1,2})$/ : /^(\d+(\.\d{0,2})?|\.\d{1,2})$/).test(v) ? round2(Number(v)) : NaN;
+}
+
+export interface Corrected {
+  /** The statement with the corrections in: every balance checked again, and the opening and closing worked out again unless printed. */
+  st: Statement;
+  /** Lines whose date, narration, amount or balance now differ from what was read. */
+  changed: Set<number>;
+  /** Corrections that cannot be used yet, by line: the fields at fault, which keep what was read meanwhile, and what to do. */
+  unfinished: Map<number, { fields: LineField[]; message: string }>;
+}
+
+export function withEdits(read: Statement, edits: Record<number, LineEdit>): Corrected {
+  const changed = new Set<number>();
+  const unfinished: Corrected['unfinished'] = new Map();
+  if (!Object.keys(edits).length) return { st: read, changed, unfinished };
+  const txns = read.txns.map((t, i) => {
+    const e = edits[i];
+    if (!e) return t;
+    const x = { ...t };
+    const fields: LineField[] = [];
+    let message = '';
+    const fail = (f: LineField[], m: string) => {
+      fields.push(...f);
+      message ||= m;
+    };
+    if (e.date !== undefined) {
+      const d = readDate(e.date);
+      if (d) x.date = d;
+      else fail(['date'], 'Choose the date.');
+    }
+    if (e.narration !== undefined) x.narration = e.narration.replace(/\s+/g, ' ').trim();
+    if (e.out !== undefined || e.in !== undefined) {
+      const out = e.out === undefined ? t.out : typedAmount(e.out);
+      const inn = e.in === undefined ? t.in : typedAmount(e.in);
+      const notFigures = [...(Number.isNaN(out) ? ['out' as const] : []), ...(Number.isNaN(inn) ? ['in' as const] : [])];
+      if (notFigures.length) fail(notFigures, 'Type the amount in figures, like 1250.50.');
+      else if (!out && !inn) fail(['out', 'in'], 'Type the amount under Money out or Money in.');
+      else if (out && inn) fail(['out', 'in'], 'A line is money out or money in, not both.');
+      else {
+        x.out = out ?? 0;
+        x.in = inn ?? 0;
+      }
+    }
+    if (e.balance !== undefined) {
+      const b = typedAmount(e.balance, true);
+      if (Number.isNaN(b)) fail(['balance'], 'Type the balance in figures, with a minus sign if the account is overdrawn.');
+      else x.balance = b;
+    }
+    if (fields.length) unfinished.set(i, { fields, message });
+    if (x.date !== t.date || x.narration !== t.narration || x.out !== t.out || x.in !== t.in || x.balance !== t.balance) changed.add(i);
+    return x;
+  });
+  return { st: { ...read, txns, ...checkBalances(txns, read.printed) }, changed, unfinished };
 }
 
 export const statementTotals = (t: BankTxn[]) => ({
