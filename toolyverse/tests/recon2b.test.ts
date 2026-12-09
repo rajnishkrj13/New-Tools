@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { coreNo, dayOf, dayText, dues, followUps, itcDeadline, monthly, pairKey, readRegister, reconcile, registerDocs, suppliers, totals, twoBDocs, twoBImports, twoBJson, type Doc } from '../src/lib/gst/recon2b';
 
 const G1 = '27AAACA1234A1Z5';
@@ -265,12 +265,22 @@ describe('GSTR-2B JSON', () => {
   // Everything but where the row came from, in one order.
   const same = (docs: Doc[]) => docs.map((d) => ({ ...d, row: 0, file: undefined, alt: d.alt || undefined })).sort((a, b) => `${a.section}${a.gstin}${a.no}`.localeCompare(`${b.section}${b.gstin}${b.no}`));
 
+  // The two spreadsheet libraries are large. Loading them is setup, not the test: on a cold
+  // start (right after a pull, with the virus scanner reading new files) it took over 30 s.
+  const load = async () => ({
+    fs: await import('fs'),
+    path: await import('path'),
+    XLSX: await import('xlsx'),
+    ExcelJS: (await import('exceljs')).default,
+    makeGstr2b: (await import('../src/lib/gst/gstr2b')).makeGstr2b,
+  });
+  let libs: Awaited<ReturnType<typeof load>>;
+  beforeAll(async () => {
+    libs = await load();
+  }, 120000);
+
   it('gives the same documents as the Excel file of the same month', async () => {
-    const fs = await import('fs');
-    const path = await import('path');
-    const XLSX = await import('xlsx');
-    const ExcelJS = (await import('exceljs')).default;
-    const { makeGstr2b } = await import('../src/lib/gst/gstr2b');
+    const { fs, path, XLSX, ExcelJS, makeGstr2b } = libs;
     const dir = path.join(__dirname, 'fixtures');
     const p = makeGstr2b(XLSX, ExcelJS).parsePortal(XLSX.read(fs.readFileSync(path.join(dir, 'gstr2b-apr-2026.xlsx'))), 'x');
     const excel = twoBDocs(p.sheets, { ours: p.gstin });
