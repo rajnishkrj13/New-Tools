@@ -7,6 +7,7 @@ export const metadata: Metadata = { title: 'Admin', robots: { index: false, foll
 
 const NAV: [string, string, Area][] = [
   ['/admin', 'Overview', 'overview'],
+  ['/admin/usage', 'Tool usage', 'overview'],
   ['/admin/tools', 'Tools & features', 'tools'],
   ['/admin/users', 'Users', 'users'],
   ['/admin/site', 'Site settings', 'site'],

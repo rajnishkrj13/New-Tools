@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { watchDownloads } from '@/lib/usage/beacon';
 import { type ToolProps } from './kit';
 
 /**
@@ -11,6 +12,9 @@ export default function PdfEditor(props: ToolProps) {
   const frame = useRef<HTMLIFrameElement>(null);
   const [state, setState] = useState<'checking' | 'ready' | 'missing'>('checking');
   const [full, setFull] = useState(false);
+  // A PDF saved from the editor counts as a use of it, as a file saved from any other tool does.
+  const stopWatching = useRef<(() => void) | null>(null);
+  useEffect(() => () => stopWatching.current?.(), []);
 
   useEffect(() => {
     fetch('/pdf-editor/app/index.html', { method: 'HEAD' })
@@ -56,6 +60,11 @@ export default function PdfEditor(props: ToolProps) {
           src={`/pdf-editor/app/index.html?embed=1${props.focus ? `&focus=${props.focus}` : ''}`}
           className={full ? 'w-full flex-1' : 'h-[82vh] min-h-[620px] w-full'}
           allow="clipboard-read; clipboard-write; fullscreen"
+          onLoad={() => {
+            stopWatching.current?.();
+            const doc = frame.current?.contentDocument;
+            stopWatching.current = doc ? watchDownloads(doc) : null;
+          }}
         />
       ) : (
         <div className="flex h-[60vh] items-center justify-center bg-card text-ink-3">Loading the editor…</div>

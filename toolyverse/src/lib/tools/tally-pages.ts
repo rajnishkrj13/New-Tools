@@ -442,7 +442,7 @@ export const TALLY_TOOLS: Tool[] = [
     slug: 'bank-statement-to-tally',
     category: 'tally',
     no: 107,
-    updated: '2026-12-08',
+    updated: '2026-12-10',
     name: 'Bank Statement to Tally',
     short: 'Turn a bank statement PDF or Excel into Tally vouchers',
     title: 'Bank Statement to Tally – PDF or Excel to Tally XML',
@@ -451,7 +451,7 @@ export const TALLY_TOOLS: Tool[] = [
     intro:
       'Bring a month of bank entries into Tally without typing them. Choose the statement your bank gave you, as a PDF, Excel or CSV file: the tool finds the transactions, checks every amount against the running balance, picks a ledger for each line with rules you set, and writes the XML Tally imports as payment, receipt and contra vouchers.',
     steps: [
-      'Choose the bank statement: a PDF (with its password, if it has one), or the Excel or CSV download from net banking.',
+      'Choose the bank statement: a PDF (with its password, if it has one), or the Excel or CSV download from net banking. For a quarter or a year, choose every month’s statement at once.',
       'Check the summary: the period, money in and out, and that every balance follows from the line before. Correct any misread line with Edit.',
       'Type the bank ledger’s name, set rules such as SWIGGY → Staff Welfare, and change any single line.',
       'Download the Tally XML and import it: Gateway of Tally → Import → Transactions.',
@@ -487,10 +487,19 @@ export const TALLY_TOOLS: Tool[] = [
         ],
       },
       {
+        h2: 'Several months at once',
+        body: [
+          'Choose several statements of the same account together, or add one with “Add a statement”: they are put in date order and read as one, and the result is one XML for the whole period. Each statement keeps its own columns, so an Excel download and a PDF can be mixed.',
+          'The balance check runs across the joins too: the first balance of each statement has to follow from the last balance of the one before. When it does not, the tool says so, as a month in between may be missing, or a statement of another account may have been chosen.',
+          'Statements that overlap have the days they share twice. A line with the same date, amount and balance in both is the same transaction and is kept once. Password-protected PDFs from one bank usually share a password: type it once and it is tried on the others.',
+        ],
+      },
+      {
         h2: 'Checking before you import',
         body: [
           'Each balance on a statement should be the one before it, less the withdrawal, plus the deposit. The tool checks this on every line, so a misread amount or a missing line shows up before anything reaches Tally.',
           'When a figure was misread, choose Edit on its line and type the date, narration, amount or balance as the statement shows it. The balances are checked again as you type, and the line shows what was read before. The correction goes into the vouchers and the Excel only; the bank’s statement is never changed.',
+          'When a line was missed altogether, as can happen with a scan, choose Edit on the line next to it and add the missing line before or after it. Where the balances on either side leave a gap, the new line starts with the amount and balance that close it, for you to check against the statement and complete with its date and narration. A closing balance printed on the statement that the last line does not reach is pointed out too.',
           'Add an XML export of your Tally ledgers (List of Accounts) to pick names from it and catch any Tally would not recognise, or the Day Book to catch vouchers already entered. For ledgers that do not exist yet, download a ledgers XML and import it first.',
         ],
       },
@@ -501,14 +510,18 @@ export const TALLY_TOOLS: Tool[] = [
       { q: 'Where do entries no rule matches go?', a: 'To Suspense A/c, unless you choose another ledger. After importing, open the Suspense ledger in Tally and move each entry to its proper ledger, or add a rule and convert the statement again.' },
       {
         q: 'What if a balance does not match?',
-        a: 'The tool shows which lines, with the balance it expected. With a scanned statement, an amount was probably misread: compare the line with the paper and correct the figure with Edit, and the check runs again as you type. The correction goes into the vouchers only, not into the bank’s statement. A PDF or Excel statement from net banking reads without OCR, so it rarely needs one.',
+        a: 'The tool shows which lines, with the balance it expected. With a scanned statement, an amount was probably misread: compare the line with the paper and correct the figure with Edit, and the check runs again as you type. If the line is not in the list at all, add it from Edit on the line next to it. Corrections go into the vouchers only, not into the bank’s statement. A PDF or Excel statement from net banking reads without OCR, so it rarely needs one.',
+      },
+      {
+        q: 'Can I convert three months, or a whole year, in one go?',
+        a: 'Yes. Choose all the statements of the account together, in any order: they are joined in date order, checked across the months, and turned into one XML. Lines in two overlapping statements are kept once.',
       },
       { q: 'Can I use my own voucher types, such as Bank Payment?', a: 'Yes. Under “Voucher types and numbers”, type the names your company uses; you can also number the vouchers with a prefix such as HDFC/.' },
     ],
-    featureList: ['PDF, Excel and CSV statements', 'Password-protected PDFs', 'Columns found from the headings', 'Balance check on every line', 'Corrections for misread lines', 'Rules on the narration, kept for next time', 'Payment, Receipt and Contra vouchers', 'TallyPrime and Tally.ERP 9 XML', 'Ledgers XML for new ledgers'],
+    featureList: ['PDF, Excel and CSV statements', 'Several months joined into one XML', 'Password-protected PDFs', 'Columns found from the headings', 'Balance check on every line', 'Corrections for misread lines and missed ones', 'Rules on the narration, kept for next time', 'Payment, Receipt and Contra vouchers', 'TallyPrime and Tally.ERP 9 XML', 'Ledgers XML for new ledgers'],
     limits: FILES,
     related: ['excel-to-tally-xml-converter', 'pdf-to-excel', 'tally-xml-validator', 'tally-journal-entry-excel'],
-    keywords: ['bank statement to tally', 'bank statement pdf to tally', 'import bank statement in tally prime', 'bank statement excel to tally xml', 'convert bank statement to tally', 'bank entries in tally'],
+    keywords: ['bank statement to tally', 'bank statement pdf to tally', 'import bank statement in tally prime', 'bank statement excel to tally xml', 'convert bank statement to tally', 'bank entries in tally', 'multiple bank statements to tally'],
   },
 ];
 

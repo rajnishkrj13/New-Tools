@@ -1,4 +1,5 @@
 import { sizedSvg } from './render';
+import { toolUsed } from '@/lib/usage/beacon';
 
 /** Turning the SVG into PNG, JPG, PDF, the clipboard or paper. Browser only. */
 
@@ -87,6 +88,7 @@ export async function copyImage(svg: string, px: number): Promise<boolean> {
     if (!('ClipboardItem' in window) || !navigator.clipboard?.write) return false;
     // Passing the promise keeps Safari happy: the clipboard call must start inside the click.
     await navigator.clipboard.write([new ClipboardItem({ 'image/png': pngBlob(svg, px) })]);
+    toolUsed();
     return true;
   } catch {
     return false;
@@ -95,6 +97,7 @@ export async function copyImage(svg: string, px: number): Promise<boolean> {
 
 /** Prints the code alone on the page, centred, about 8 cm wide (or a grid when there are several). */
 export async function printCodes(codes: { svg: string; label?: string }[]): Promise<void> {
+  toolUsed();
   const urls = await Promise.all(codes.map(async (c) => URL.createObjectURL(await pngBlob(c.svg, 1024))));
   const frame = document.createElement('iframe');
   frame.setAttribute('aria-hidden', 'true');

@@ -12,5 +12,14 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/hindi-pdf-editor', '/hindi-image-to-text'],
+  matcher: [
+    '/hindi-pdf-editor',
+    '/hindi-image-to-text',
+    '/hindi-compress-pdf',
+    '/hindi-merge-pdf',
+    '/hindi-jpg-to-pdf',
+    '/hindi-compress-image',
+    '/hindi-resize-image',
+    '/hindi-passport-size-photo',
+  ],
 };

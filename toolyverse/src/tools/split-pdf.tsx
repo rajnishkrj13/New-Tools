@@ -33,13 +33,16 @@ export default function SplitPdf(props: ToolProps) {
     if (!groups || !pdf.bytes || !pdf.file) return;
     setDone(null);
     try {
-      const { PDFDocument } = await import('pdf-lib');
+      const [{ PDFDocument }, { pickPages }] = await Promise.all([import('pdf-lib'), import('@/lib/pdf/pages')]);
       const src = await PDFDocument.load(pdf.bytes, { updateMetadata: false });
       const files: { name: string; bytes: Uint8Array }[] = [];
       for (const [i, g] of groups.entries()) {
         setBusy(`Making file ${i + 1} of ${groups.length}…`);
-        const out = await PDFDocument.create();
-        for (const p of await out.copyPages(src, g)) out.addPage(p);
+        // Each part holds its own pages only, not hidden copies of pages its links lead to.
+        const out = await pickPages(
+          src,
+          g.map((index) => ({ index })),
+        );
         files.push({ name: `${baseName(pdf.file.name)}-${groupLabel(g, i)}.pdf`, bytes: await out.save() });
       }
       if (files.length === 1) download(files[0].bytes, files[0].name, 'application/pdf');

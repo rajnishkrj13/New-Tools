@@ -1,8 +1,8 @@
 'use client';
 
 import { useEffect, useState, type ReactNode } from 'react';
-import { drawCanvas, encodeJpeg } from '@/lib/image';
-import { cleanSignature, fitRange, frameAround, inkBounds, kbLimits, type Fitted, type Rect } from '@/lib/photo';
+import { drawCanvas, encode, encodeJpeg } from '@/lib/image';
+import { cleanSignature, fitRange, frameAround, inkBounds, kbLimits, whiteToAlpha, type Fitted, type Rect } from '@/lib/photo';
 import { CropBox, pixelRect, reshapeFrame, startFrame, useCropper, useDebounced, type Picture } from './CropBox';
 import { Bench, FileDrop, Notice, Segmented, Spinner, baseName, download, formatSize, type ToolProps } from './kit';
 import { BlobImage } from './Preview';
@@ -118,6 +118,16 @@ export default function SignatureResizer(props: ToolProps) {
     setMaxKb(k.max);
   };
   const find = () => picture && cropper.setRect(findInk(picture, ratio) ?? startFrame(dims.w, dims.h, ratio));
+  // The same signature with no background at all, for placing on a document.
+  const savePng = async () => {
+    if (!picture || !out || !file) return;
+    const canvas = render(picture, pixelRect(rect, dims), out, clean);
+    const ctx = canvas.getContext('2d')!;
+    const data = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    whiteToAlpha(data.data);
+    ctx.putImageData(data, 0, 0);
+    download(await encode(canvas, 'image/png'), `${baseName(file.name)}-${kind?.file ?? 'signature'}-${out.w}x${out.h}-transparent.png`);
+  };
   const whole = () => {
     const all = { x: 0, y: 0, w: dims.w, h: dims.h };
     cropper.setRect(ratio ? reshapeFrame(all, dims, ratio) : all);
@@ -159,10 +169,14 @@ export default function SignatureResizer(props: ToolProps) {
             <button type="button" className="btn" disabled={!made || busy} onClick={() => made && download(made.blob, `${baseName(file.name)}-${kind?.file ?? 'signature'}-${made.w}x${made.h}.jpg`)}>
               Download JPG
             </button>
+            <button type="button" className="btn btn-ghost" disabled={!made || busy} onClick={() => void savePng()}>
+              Transparent PNG
+            </button>
             <button type="button" className="btn btn-ghost" onClick={() => (setFile(null), setMade(null), cropper.clear())}>
               Another picture
             </button>
           </div>
+          <p className="text-[0.82rem] text-ink-3">Forms want the JPG. The transparent PNG has no background at all, for placing your signature on a letter or a PDF; it is not cut to the KB limit.</p>
         </div>
         <div>
           <div className="flex flex-wrap items-center gap-2">

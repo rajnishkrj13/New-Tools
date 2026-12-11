@@ -5,6 +5,7 @@ import { TYPING_PAGES, TYPING_TOOL } from './typing-pages';
 import { TALLY_PAGES, TALLY_TOOLS } from './tally-pages';
 import { DOC_TOOLS } from './document-pages';
 import { PHOTO_TOOLS } from './photo-pages';
+import { HINDI_PAGES } from './hindi-pages';
 
 /**
  * Every tool on Toolyverse: its address, what search engines see, the help text on its page
@@ -119,6 +120,7 @@ export const CATEGORIES: Category[] = [
           'Sign it: [Sign PDF](/sign-pdf) places a drawn or uploaded signature, initials and the date.',
           'Too big to email or upload: [Compress PDF](/compress-pdf) shrinks the photos inside it, to a limit if you have one: [100 KB](/compress-pdf-to-100kb), [200 KB](/compress-pdf-to-200kb), [500 KB](/compress-pdf-to-500kb) or [1 MB](/compress-pdf-to-1mb).',
           'Several files into one: [Merge PDF](/merge-pdf); one file into several: [Split PDF](/split-pdf).',
+          'Pages in the wrong order, or pages to remove: [Organize PDF](/organize-pdf) reorders, deletes and extracts pages; [Delete Pages from PDF](/delete-pages-from-pdf) goes straight to removing them.',
           'Pages sideways: [Rotate PDF](/rotate-pdf).',
           'Photos or screenshots into a PDF: [JPG to PDF](/jpg-to-pdf) or [PNG to PDF](/png-to-pdf); the other way: [PDF to JPG](/pdf-to-jpg) or [PDF to PNG](/pdf-to-png).',
           'Keep it private: [Protect PDF](/protect-pdf) adds a password, [Unlock PDF](/unlock-pdf) removes one you know, [Redact PDF](/redact-pdf) removes text for good.',
@@ -184,6 +186,7 @@ export const CATEGORIES: Category[] = [
         list: [
           'Tax on a price: [GST Calculator](/gst-calculator) adds or removes GST at 5%, 18%, 40% or any rate and splits it into CGST and SGST or IGST.',
           'Is this GSTIN real-looking: [GSTIN Checker](/gstin-validator) checks the format, state code, PAN and check digit, for many numbers at once.',
+          'Filed late: [GST Late Fee Calculator](/gst-late-fee-calculator) works out the late fee and the 18% interest for a late GSTR-3B or GSTR-1.',
           'Bill a customer: [GST Invoice Maker](/gst-invoice-generator) builds a tax invoice with HSN/SAC, the right tax split and the amount in words.',
           'A year of returns into Excel: [GSTR-1 to Excel](/gstr1-to-excel) and [GSTR-3B to Excel](/gstr3b-to-excel) read the filed return PDFs from the portal.',
           'Do the returns agree: [GSTR-1 vs GSTR-3B](/gstr1-vs-gstr3b) compares them month by month and table by table.',
@@ -482,6 +485,7 @@ export const TOOLS: Tool[] = [
     slug: 'merge-pdf',
     category: 'pdf',
     no: 2,
+    alternates: { 'hi-IN': '/hindi-merge-pdf' },
     name: 'Merge PDF',
     short: 'Join several PDFs into one, in the order you want',
     title: 'Merge PDF Online – Combine PDF Files Free',
@@ -567,6 +571,7 @@ export const TOOLS: Tool[] = [
           'Leave “the pages not listed” unticked, so only the pages you typed are saved.',
           'Download: you get one PDF with just those pages. Several ranges come together in one ZIP.',
         ],
+        body: ['To pick pages by looking at them instead of typing numbers, use [Extract Pages from PDF](/extract-pages-from-pdf): click the pages you want and download them as one PDF.'],
       },
       {
         h2: 'When splitting helps',
@@ -576,17 +581,18 @@ export const TOOLS: Tool[] = [
           'Sharing: send each customer only their own invoice from one long print-out.',
           'Books and notes: one PDF per chapter for students or colleagues.',
         ],
-        body: ['You see the list of files you will get before you download, with the pages in each. Nothing is changed inside the pages: text, scans and form fields stay exactly as they were.'],
+        body: ['You see the list of files you will get before you download, with the pages in each. Nothing is redrawn: text and scans stay exactly as they were, and each part holds only its own pages, with no hidden copies of the others.'],
       },
     ],
     limits: { publicMb: 25, memberMb: 100 },
-    related: ['merge-pdf', 'pdf-editor', 'compress-pdf'],
-    keywords: ['split pdf', 'extract pages from pdf', 'separate pdf pages', 'pdf splitter'],
+    related: ['merge-pdf', 'extract-pages-from-pdf', 'organize-pdf', 'compress-pdf'],
+    keywords: ['split pdf', 'split pdf into multiple files', 'separate pdf pages', 'pdf splitter'],
   },
   {
     slug: 'compress-pdf',
     category: 'pdf',
     no: 4,
+    alternates: { 'hi-IN': '/hindi-compress-pdf' },
     updated: '2026-12-08',
     name: 'Compress PDF',
     short: 'Make a PDF smaller for email and upload limits',
@@ -665,17 +671,69 @@ export const TOOLS: Tool[] = [
           'Pages already saved sideways: the turn is added to the page’s current rotation, so they come back upright.',
         ],
         body: [
-          'The pages are not redrawn: the PDF records the new orientation, so text stays selectable and nothing loses quality. To delete or reorder pages as well, open the file in the [PDF Editor](/pdf-editor), or take pages out with [Split PDF](/split-pdf).',
+          'The pages are not redrawn: the PDF records the new orientation, so text stays selectable and nothing loses quality. To delete or reorder pages as well, use [Organize PDF](/organize-pdf), or take pages out with [Split PDF](/split-pdf).',
         ],
       },
     ],
-    related: ['pdf-editor', 'split-pdf', 'merge-pdf'],
+    related: ['organize-pdf', 'split-pdf', 'merge-pdf'],
     keywords: ['rotate pdf', 'turn pdf pages', 'rotate pdf pages and save'],
+  },
+  {
+    slug: 'organize-pdf',
+    category: 'pdf',
+    no: 111,
+    updated: '2026-12-09',
+    name: 'Organize PDF',
+    short: 'Reorder, delete, rotate and extract PDF pages',
+    title: 'Organize PDF Pages Online – Reorder, Delete, Extract',
+    description: 'Rearrange PDF pages by dragging them, delete the pages you do not need, turn sideways ones and save chosen pages as a new PDF. Free, no upload.',
+    h1: 'Organize the pages of a PDF',
+    intro:
+      'See every page of the PDF at once and put it in order: drag pages into place, delete the ones you do not need, turn the sideways ones and pick out the pages to save as a new file. Nothing changes until you download, and the PDF never leaves your device.',
+    steps: ['Open the PDF: every page is shown as a small picture.', 'Drag pages into order, click pages to select them, then delete or rotate them.', 'Download the new PDF, or only the selected pages.'],
+    faqs: [
+      { q: 'How do I delete pages from a PDF?', a: 'Click the pages to remove so they are selected, and press Delete selected (or use ✕ under a page). Deleted pages stay greyed out and can be put back until you download. See [Delete Pages from PDF](/delete-pages-from-pdf).' },
+      { q: 'Can I change the order of pages on a phone?', a: 'Yes. Dragging works with a mouse; on a phone, use the ← and → arrows under each page to move it one place at a time. See [Rearrange PDF Pages](/rearrange-pdf-pages).' },
+      { q: 'How do I save only some pages as a new PDF?', a: 'Select those pages and press “Only the selected”, or open [Extract Pages from PDF](/extract-pages-from-pdf), which is set up for exactly that.' },
+      { q: 'Does it lower the quality?', a: 'No. Pages are copied as they are, so text stays sharp and selectable and scans keep their resolution. Deleting pages also makes the file smaller.' },
+      { q: 'Are links, bookmarks and form fields kept?', a: 'Links between the pages you keep still work, and links to deleted pages are removed. Bookmarks are not carried over, and form fields keep what they show but can no longer be filled in, so finish a form with [Fill PDF Form](/fill-pdf-form) before you rearrange it.' },
+    ],
+    sections: [
+      {
+        h2: 'What you can do with the pages',
+        table: {
+          head: ['To', 'Do this'],
+          rows: [
+            ['Change the order', 'Drag a page to its new place, or use ← and → under it'],
+            ['Delete pages', 'Click to select them and press Delete selected, or ✕ under one page'],
+            ['Turn sideways pages', '↻ under a page, or select several and press Rotate selected'],
+            ['Keep only some pages', 'Select them and download only the selected pages'],
+            ['Put a scan the right way round', 'Reverse order, for pages scanned last to first'],
+          ],
+        },
+      },
+      {
+        h2: 'When it helps',
+        list: [
+          'Upload limits: send a portal only the pages it asks for, which also makes the file smaller.',
+          'Scans out of order: a stack fed into the scanner the wrong way, or double-sided pages scanned in two runs.',
+          'Blank or extra pages: delete the empty backs of single-sided originals.',
+          'Bank statements and bills: keep the months or pages someone asks to see.',
+        ],
+        body: [
+          'To join several PDFs first, use [Merge PDF](/merge-pdf); to cut one into many files, [Split PDF](/split-pdf). Everything happens in your browser: the PDF is not uploaded and the result has no watermark.',
+        ],
+      },
+    ],
+    limits: { publicMb: 25, memberMb: 100 },
+    related: ['delete-pages-from-pdf', 'rearrange-pdf-pages', 'extract-pages-from-pdf', 'merge-pdf', 'split-pdf'],
+    keywords: ['organize pdf', 'organize pdf pages', 'reorder pdf pages', 'delete pages from pdf', 'remove pages from pdf', 'rearrange pdf pages', 'extract pages from pdf'],
   },
   {
     slug: 'jpg-to-pdf',
     category: 'pdf',
     no: 6,
+    alternates: { 'hi-IN': '/hindi-jpg-to-pdf' },
     name: 'JPG to PDF',
     short: 'Turn photos and scans into one PDF',
     title: 'JPG to PDF Converter – Images to PDF Free',
@@ -850,6 +908,7 @@ export const TOOLS: Tool[] = [
     slug: 'compress-image',
     category: 'image',
     no: 9,
+    alternates: { 'hi-IN': '/hindi-compress-image' },
     name: 'Compress Image',
     short: 'Make a JPG or PNG smaller, down to a target KB',
     title: 'Compress Image Online – Reduce JPG Size to 50 KB, 100 KB',
@@ -904,9 +963,57 @@ export const TOOLS: Tool[] = [
     keywords: ['compress image', 'reduce image size', 'image to 50kb', 'compress jpg'],
   },
   {
+    slug: 'remove-background',
+    category: 'image',
+    no: 125,
+    updated: '2026-12-10',
+    name: 'Background Remover',
+    short: 'Take the background out of a photo of a person',
+    title: 'Remove Background from Photo – Free, No Upload',
+    description: 'Remove the background from a portrait or passport photo in your browser: get a transparent PNG, or the photo on white or a colour. Free, nothing uploaded.',
+    h1: 'Remove the background from a photo',
+    intro:
+      'Choose a photo of a person. The background remover finds the person, takes everything else out and gives you a transparent PNG, or the same photo on a white or coloured background, ready for a passport photo, a profile picture or a form.',
+    steps: [
+      'Choose a photo of a person (JPG, PNG or WebP).',
+      'Wait a few seconds while the person is found. The first time, the background remover itself loads (about 21 MB).',
+      'Keep the background transparent, or choose white or a colour, and download.',
+    ],
+    faqs: [
+      { q: 'Is my photo uploaded?', a: 'No. The model runs in your browser, so the photo never leaves your device. The first time, your browser downloads the background remover itself, about 21 MB, and keeps it for next time.' },
+      { q: 'What photos does it work on?', a: 'Photos of people: portraits, passport and ID photos, profile pictures and group photos. It is made for people, so products, animals and objects may not come out cleanly.' },
+      { q: 'How do I make a passport photo with a white background?', a: 'Choose White and download the JPG, then crop it to size with the [Passport Size Photo](/passport-size-photo) maker.' },
+      { q: 'Why is the edge of the hair not perfect?', a: 'Fine hair against a busy background is the hardest part for any background remover. A plain wall behind the person, even light and a sharp photo give the cleanest edge.' },
+      { q: 'Which model does it use?', a: 'MODNet, a portrait matting model by Zhanghan Ke and others (AAAI 2022), released under the Apache License 2.0, in an 8-bit version small enough for the browser.' },
+    ],
+    sections: [
+      {
+        h2: 'Getting a clean cut-out',
+        list: [
+          'Use a photo where the whole head and shoulders are in the picture and in focus.',
+          'A plain background behind the person, even if it is not white, separates best.',
+          'Larger photos keep more detail: the person is found at about 512 pixels, and the cut is then made at the photo’s full size.',
+          'For a document photo, choose White, then crop and size it with the [Passport Size Photo](/passport-size-photo) maker or the [Image Compressor](/compress-image).',
+        ],
+      },
+      {
+        h2: 'About the model',
+        body: [
+          'The background remover runs MODNet (“Trimap-Free Portrait Matting in Real Time”, Ke, Sun, Li, Yan and Lau, AAAI 2022) with ONNX Runtime Web. MODNet’s code and models are released under the Apache License 2.0; the runtime under the MIT License.',
+        ],
+        downloads: [{ href: '/models/modnet-LICENSE.txt', label: 'MODNet licence (Apache License 2.0)', note: 'text file' }],
+      },
+    ],
+    featureList: ['Transparent PNG of the person', 'White or any colour background as JPG', 'Full-size output', 'Runs in your browser: no upload'],
+    limits: { publicMb: 15, memberMb: 50 },
+    related: ['passport-size-photo', 'crop-image', 'compress-image'],
+    keywords: ['remove background', 'background remover', 'remove background from image', 'transparent background', 'white background photo'],
+  },
+  {
     slug: 'resize-image',
     category: 'image',
     no: 10,
+    alternates: { 'hi-IN': '/hindi-resize-image' },
     name: 'Resize Image',
     short: 'Change the width and height in pixels, cm or percent',
     title: 'Resize Image Online – Change Pixels, CM or Percent',
@@ -1180,6 +1287,149 @@ export const TOOLS: Tool[] = [
     ],
     related: ['gst-invoice-generator', 'gstin-validator', 'number-to-words'],
     keywords: ['gst calculator', 'gst inclusive calculator', 'reverse gst calculator', 'cgst sgst calculator'],
+  },
+  {
+    slug: 'gst-late-fee-calculator',
+    category: 'gst',
+    no: 115,
+    updated: '2026-12-10',
+    name: 'GST Late Fee Calculator',
+    short: 'Late fee and interest for a late GSTR-3B or GSTR-1',
+    title: 'GST Late Fee Calculator – GSTR-3B & GSTR-1 with Interest',
+    description: 'Work out the late fee and 18% interest for a GSTR-3B or GSTR-1 filed late: ₹50 a day, capped by turnover, ₹20 for nil returns. Free, with the formula.',
+    h1: 'GST late fee and interest calculator',
+    intro:
+      'Choose the return and the period, the date you filed and your turnover. You get the late fee under CGST and SGST, the interest at 18% on the tax paid late in cash, and the total, with the working shown, under the rules in force now (Notifications 19/2021 and 20/2021 - Central Tax, and rule 88B).',
+    steps: [
+      'Choose GSTR-3B or GSTR-1, monthly or quarterly, and the month or quarter.',
+      'Check the due date, type the date you filed, and pick your turnover or tick nil return.',
+      'For GSTR-3B, type the tax paid in cash for each head to add the interest.',
+    ],
+    faqs: [
+      {
+        q: 'What is the late fee for GSTR-3B?',
+        a: '₹50 for each day after the due date (₹25 under CGST and ₹25 under SGST or UTGST), or ₹20 a day for a nil return. It stops at ₹2,000 for turnover up to ₹1.5 crore, ₹5,000 up to ₹5 crore and ₹10,000 above that; a nil return pays at most ₹500.',
+      },
+      { q: 'Is the late fee for GSTR-1 the same?', a: 'Yes: the same ₹50 a day (₹20 for a nil return) and the same caps. GSTR-1 carries no tax, so there is no interest on it, and the portal collects its late fee through your next GSTR-3B.' },
+      {
+        q: 'How is interest on late GST worked out?',
+        a: 'Tax paid in cash × 18% × days late ÷ 365, for each tax head. ₹50,000 of CGST paid 20 days late costs 50,000 × 18% × 20 ÷ 365 = ₹493. Tax set off with input tax credit carries no interest, and since 10 July 2024 neither does cash that was already in your cash ledger on the due date and stayed there until you filed.',
+      },
+      { q: 'Can the late fee be paid with input tax credit?', a: 'No. Late fee and interest are paid from the electronic cash ledger; input tax credit can only be used to pay tax.' },
+      {
+        q: 'Is there a late fee waiver now?',
+        a: 'In October 2026 the GST Council recommended dropping the GSTR-3B late fee for businesses with turnover up to ₹5 crore that file within the month the return was due. It takes effect only once the government notifies it; until then the fees above apply. The waivers of 2020 and 2021 covered old periods only.',
+      },
+      { q: 'What if a return is more than three years late?', a: 'It can no longer be filed: the law has barred returns more than three years past their due date since the Finance Act 2023, and the GST portal has enforced it since late 2025. File pending returns before they reach that point.' },
+    ],
+    sections: [
+      {
+        h2: 'Late fee by turnover',
+        table: {
+          head: ['Return, by turnover in the previous year', 'Per day', 'At most'],
+          rows: [
+            ['Nil return (GSTR-3B or GSTR-1)', '₹20 (₹10 CGST + ₹10 SGST)', '₹500'],
+            ['Turnover up to ₹1.5 crore', '₹50 (₹25 CGST + ₹25 SGST)', '₹2,000'],
+            ['₹1.5 crore to ₹5 crore', '₹50', '₹5,000'],
+            ['Above ₹5 crore', '₹50', '₹10,000'],
+          ],
+        },
+        body: [
+          'These are the reduced fees of Notifications 19/2021 (GSTR-3B) and 20/2021 (GSTR-1) - Central Tax, in force since June 2021; the Act itself allows up to ₹200 a day. The days are counted from the day after the due date to the day the return is filed, and the fee is charged half under CGST and half under SGST or UTGST.',
+        ],
+      },
+      {
+        h2: 'Due dates',
+        table: {
+          head: ['Return', 'Monthly', 'Quarterly (QRMP)'],
+          rows: [
+            ['GSTR-1', '11th of the next month', '13th of the month after the quarter'],
+            ['GSTR-3B', '20th of the next month', '22nd or 24th of the month after the quarter, by state'],
+          ],
+        },
+        body: [
+          'A quarterly GSTR-3B is due on the 22nd in Chhattisgarh, Madhya Pradesh, Gujarat, Maharashtra, Karnataka, Goa, Kerala, Tamil Nadu, Telangana and Andhra Pradesh, and in Dadra and Nagar Haveli and Daman and Diu, Puducherry, the Andaman and Nicobar Islands and Lakshadweep; everywhere else it is due on the 24th. When the government extends a due date, change the date in the calculator.',
+        ],
+      },
+      {
+        h2: 'Interest on tax paid late',
+        body: [
+          'Interest under section 50 runs at 18% a year, day by day, from the day after the due date until the tax is paid. On a late GSTR-3B it is charged only on the part of the tax paid in cash, not on tax set off with input tax credit (rule 88B). Since 10 July 2024, cash that was already in the electronic cash ledger on the due date and stayed there until the return was filed is left out as well.',
+          'Example: GSTR-3B for October 2026 was due on 20 November and filed on 10 December, 20 days late, with ₹60,000 of CGST and ₹60,000 of SGST paid in cash. Interest on each is 60,000 × 18% × 20 ÷ 365 = ₹591.78, so ₹592 each and ₹1,184 in all. With the late fee of ₹1,000 for 20 days, ₹2,184 is payable.',
+          'Under QRMP, tax for the first two months of a quarter is due with PMT-06 by the 25th of the following month; if it was not paid by then, interest on it runs from the day after. The calculator counts from the quarterly return’s due date, so work out those months separately.',
+        ],
+      },
+      {
+        h2: 'Paying it',
+        list: [
+          'In cash: late fee and interest are paid from the electronic cash ledger; input tax credit cannot be used for them.',
+          'GSTR-3B: the portal works out the late fee itself, and interest for a late return is pre-filled in Table 5.1. Compare its figures with these before you pay.',
+          'GSTR-1: there is no interest, and the late fee is added to your next GSTR-3B.',
+          'Old returns: a return more than three years past its due date can no longer be filed, so clear the oldest pending returns first.',
+        ],
+      },
+    ],
+    featureList: ['Late fee for GSTR-3B and GSTR-1 with turnover caps', 'Nil return late fee', 'Interest at 18% for each tax head', 'Cash ledger balance left out of interest (rule 88B)', 'Due dates for monthly and QRMP filers by state', 'Three-year time limit warning'],
+    related: ['gst-interest-calculator', 'gst-calculator', 'gstr3b-to-excel', 'gstr1-vs-gstr3b'],
+    keywords: ['gst late fee calculator', 'gstr 3b late fee', 'gstr 1 late fee', 'late fee for gst return', 'gst penalty calculator', 'gstr 3b interest calculator'],
+  },
+  {
+    slug: 'hsn-code-finder',
+    category: 'gst',
+    no: 124,
+    updated: '2026-12-10',
+    name: 'HSN & SAC Code Finder',
+    short: 'Search the official HSN and SAC list by name or code',
+    title: 'HSN Code Finder – Search HSN & SAC Codes for GST',
+    description: 'Find the HSN code for goods or the SAC code for services: search the GST portal’s official list of 22,500 codes by name or number. Free, nothing to install.',
+    h1: 'Find an HSN or SAC code',
+    intro:
+      'Type what you sell, in plain words, or the code you have. The finder searches the GST portal’s own list of HSN codes for goods and SAC codes for services, and shows each code with its official description and the chapter and heading it sits under.',
+    steps: [
+      'Type the goods or the service (laptop, cement, legal services), or a code or the start of one (8471, 9954).',
+      'Choose Goods or Services to search only one of the lists.',
+      'Read the description and the heading above it, then copy the code.',
+    ],
+    faqs: [
+      {
+        q: 'How many digits of the HSN code must an invoice show?',
+        a: 'Since 1 April 2021, a business with turnover up to ₹5 crore in the previous year shows at least 4 digits on B2B invoices, and a business above ₹5 crore at least 6 digits on every invoice (Notification 78/2020 - Central Tax). Exports and imports use all 8 digits.',
+      },
+      { q: 'What is the difference between HSN and SAC?', a: 'HSN codes classify goods and come from the international Harmonized System. SAC codes classify services, all start with 99 and are used only in India. Both go in the same HSN/SAC column of an invoice or a GST return.' },
+      { q: 'Does the finder show the GST rate?', a: 'No. The official list has codes and descriptions only. Rates are set by the CBIC’s rate notifications and change from time to time, so check the current rate for your code on cbic-gst.gov.in.' },
+      { q: 'Why does 402 show 0402?', a: 'Codes of chapters 1 to 9 start with a 0 (0402 is milk and cream), and spreadsheets drop leading zeros. When a code typed without its zero is not in the list, the finder shows the code with it.' },
+      {
+        q: 'Where does the list come from?',
+        a: 'From HSN_SAC.xlsx, the list the GST portal publishes for filing returns. The finder leaves out about 80 of its lines that are not codes: grouping lines that lost their leading zero, mistyped repeats and a test line.',
+      },
+    ],
+    sections: [
+      {
+        h2: 'How an HSN code is built',
+        table: {
+          head: ['Digits', 'Level', 'Example'],
+          rows: [
+            ['2', 'Chapter', '84: machinery and mechanical appliances'],
+            ['4', 'Heading', '8471: computers'],
+            ['6', 'Sub-heading', '847130: laptops (portable computers up to 10 kg)'],
+            ['8', 'Tariff item', '84713010: personal computers'],
+          ],
+        },
+        body: [
+          'Each level narrows the one before it, so the first 4 digits of a 6- or 8-digit code are its heading. When you are not sure which code fits, find the heading first and read the sub-headings under it: the finder shows everything under a code when you search for it or click it.',
+        ],
+      },
+      {
+        h2: 'SAC codes for services',
+        body: [
+          'Services codes start with 99. The next two digits give the group (9954 construction, 9982 legal and accounting services, 9983 other professional services) and the last two the service itself, such as 998222 for accounting and bookkeeping.',
+          'Once you have the code, the [GST Calculator](/gst-calculator) works out the tax on a price, and the [GST Invoice Maker](/gst-invoice-generator) puts the code on a proper tax invoice.',
+        ],
+      },
+    ],
+    featureList: ['Search the official HSN and SAC list by words or by code', 'Finds codes typed without their leading zero', 'Chapter and heading shown for every code', 'Copy a code with one click'],
+    related: ['gst-invoice-generator', 'gst-calculator', 'gstin-validator'],
+    keywords: ['hsn code finder', 'hsn code search', 'sac code list', 'find hsn code', 'hsn code list'],
   },
   {
     slug: 'gstin-validator',
@@ -1636,8 +1886,9 @@ export const TOOLS: Tool[] = [
 ];
 
 // Landing pages for each PDF editor search intent (sign, fill forms, OCR, redact...), and for
-// the exact searches people make for the other tools (compress to 20 KB, PNG to JPG...).
-TOOLS.push(...EDITOR_PAGES, ...LANDING_PAGES, QR_TOOL, ...QR_PAGES, QR_SCANNER, TYPING_TOOL, ...TYPING_PAGES, ...TALLY_TOOLS, ...TALLY_PAGES, ...DOC_TOOLS, ...PHOTO_TOOLS);
+// the exact searches people make for the other tools (compress to 20 KB, PNG to JPG...), and the
+// most used PDF and photo pages in Hindi.
+TOOLS.push(...EDITOR_PAGES, ...LANDING_PAGES, QR_TOOL, ...QR_PAGES, QR_SCANNER, TYPING_TOOL, ...TYPING_PAGES, ...TALLY_TOOLS, ...TALLY_PAGES, ...DOC_TOOLS, ...PHOTO_TOOLS, ...HINDI_PAGES);
 
 export const toolBySlug = new Map(TOOLS.map((t) => [t.slug, t]));
 export const categoryById = new Map(CATEGORIES.map((c) => [c.id, c]));

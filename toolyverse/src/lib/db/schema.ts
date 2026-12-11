@@ -1,4 +1,4 @@
-import { boolean, index, integer, jsonb, pgTable, primaryKey, text, timestamp } from 'drizzle-orm/pg-core';
+import { boolean, date, index, integer, jsonb, pgTable, primaryKey, text, timestamp } from 'drizzle-orm/pg-core';
 
 /** Everyone who has an account. Visitors without one are "public" users. */
 export const users = pgTable('users', {
@@ -56,6 +56,21 @@ export const siteSettings = pgTable('site_settings', {
   key: text('key').primaryKey(),
   value: jsonb('value').notNull(),
 });
+
+/**
+ * How often each tool page was opened, and how often it was used (a file saved or a result copied),
+ * per day (Indian time). Only these totals are kept: nothing about who, no cookie, no address.
+ */
+export const toolUsage = pgTable(
+  'tool_usage',
+  {
+    day: date('day', { mode: 'string' }).notNull(),
+    slug: text('slug').notNull(),
+    views: integer('views').notNull().default(0),
+    uses: integer('uses').notNull().default(0),
+  },
+  (t) => [primaryKey({ columns: [t.day, t.slug] })],
+);
 
 export type User = typeof users.$inferSelect;
 export type ToolSettingsRow = typeof toolSettings.$inferSelect;

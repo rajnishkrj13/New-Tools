@@ -232,7 +232,7 @@ async function ToolPage({ tool }: { tool: Tool }) {
             </div>
           </div>
         ) : (
-          <ToolHost slug={runs} focus={tool.focus} preset={tool.preset} features={state.features} maxMb={access.maxMb} memberMaxMb={access.memberMaxMb} signedIn={!!viewer} />
+          <ToolHost slug={runs} page={tool.slug} focus={tool.focus} preset={tool.preset} features={state.features} maxMb={access.maxMb} memberMaxMb={access.memberMaxMb} signedIn={!!viewer} />
         )}
       </section>
 

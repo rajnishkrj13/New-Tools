@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { CATEGORIES, categoryPath, toolPath, toolsIn } from '@/lib/tools/registry';
+import { InstallApp } from './InstallApp';
 import { LogoMark } from './Logo';
 
 /** Every tool is linked from every page: good for visitors browsing and for search engines. */
@@ -19,6 +20,7 @@ export function SiteFooter({ hidden }: { hidden: Set<string> }) {
             <li><Link className="inline-block py-0.5 text-ink-2 hover:text-ink" href="/terms">Terms</Link></li>
             <li><Link className="inline-block py-0.5 text-ink-2 hover:text-ink" href="/contact">Contact</Link></li>
           </ul>
+          <InstallApp />
         </div>
         {CATEGORIES.map((c) => (
           <div key={c.id}>

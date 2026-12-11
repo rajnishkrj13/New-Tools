@@ -144,11 +144,14 @@ export interface Statement {
   closing: number | null;
   /** Transactions whose balance does not follow from the one before: a misread amount, or a gap. */
   breaks: { txn: number; expected: number; found: number }[];
-  problems: { source: number; row: number; message: string }[];
+  /** Rows that could not be used; `key` says which statement, when several are joined. */
+  problems: { source: number; row: number; message: string; key?: number }[];
   /** The statement listed the newest transaction first; it is turned round. */
   reversed: boolean;
   /** Opening and closing balances printed on the statement; without them they are worked out from the first and last lines. */
   printed: { opening: number | null; closing: number | null };
+  /** The closing balance printed on the statement is not the last line's balance: lines at the end may be missing. */
+  closingGap: { last: number; closing: number } | null;
 }
 
 const OPENING = /opening\s*bal|balance\s*(b\/?f|brought)|brought\s*forward|^b\/?f\b/i;
@@ -240,7 +243,7 @@ function readRows(rows: unknown[][], layout: Layout, source: number, st: Stateme
 
 /** Reads the statement from one or more tables laid out the same way (pages read separately). */
 export function readStatement(parts: { rows: unknown[][]; layout: Layout }[]): Statement {
-  const st: Statement = { txns: [], opening: null, closing: null, breaks: [], problems: [], reversed: false, printed: { opening: null, closing: null } };
+  const st: Statement = { txns: [], opening: null, closing: null, breaks: [], problems: [], reversed: false, printed: { opening: null, closing: null }, closingGap: null };
   parts.forEach((p, i) => readRows(p.rows, p.layout, i, st));
   const t = st.txns;
   // Newest first: turn round, so balances run forward and vouchers go in date order.
@@ -253,7 +256,7 @@ export function readStatement(parts: { rows: unknown[][]; layout: Layout }[]): S
 }
 
 /** Each balance should be the one before, less the withdrawal, plus the deposit. */
-function checkBalances(t: BankTxn[], printed: Statement['printed']): Pick<Statement, 'opening' | 'closing' | 'breaks'> {
+function checkBalances(t: BankTxn[], printed: Statement['printed']): Pick<Statement, 'opening' | 'closing' | 'breaks' | 'closingGap'> {
   const breaks: Statement['breaks'] = [];
   let prev = printed.opening;
   t.forEach((x, i) => {
@@ -268,10 +271,12 @@ function checkBalances(t: BankTxn[], printed: Statement['printed']): Pick<Statem
     prev = x.balance;
   });
   const first = t[0];
+  const last = t[t.length - 1]?.balance ?? null;
   return {
     opening: printed.opening ?? (first && first.balance !== null ? round2(first.balance + first.out - first.in) : null),
-    closing: printed.closing ?? t[t.length - 1]?.balance ?? null,
+    closing: printed.closing ?? last,
     breaks,
+    closingGap: printed.closing !== null && last !== null && Math.abs(printed.closing - last) > 0.009 ? { last, closing: printed.closing } : null,
   };
 }
 
@@ -300,19 +305,70 @@ function typedAmount(s: string, signed = false): number | null {
 export interface Corrected {
   /** The statement with the corrections in: every balance checked again, and the opening and closing worked out again unless printed. */
   st: Statement;
-  /** Lines whose date, narration, amount or balance now differ from what was read. */
+  /** Which line each line of `st.txns` is: its place in what was read, or a negative number for a line added by hand. */
+  ids: number[];
+  /** Lines, by place in `st.txns`, whose date, narration, amount or balance now differ from what was read. */
   changed: Set<number>;
-  /** Corrections that cannot be used yet, by line: the fields at fault, which keep what was read meanwhile, and what to do. */
+  /** Lines added by hand, by place. */
+  added: Set<number>;
+  /** Corrections that cannot be used yet, by place: the fields at fault, which keep what was read meanwhile, and what to do. */
   unfinished: Map<number, { fields: LineField[]; message: string }>;
 }
 
-export function withEdits(read: Statement, edits: Record<number, LineEdit>): Corrected {
+/** What a line added by hand starts from: nothing was read for it. */
+const NEW_LINE: BankTxn = { source: -1, row: 0, date: '', narration: '', reference: '', out: 0, in: 0, balance: null };
+
+/** A line added by hand: its number, below zero, and the line it comes after (null: before the first line). */
+export interface AddedLine {
+  id: number;
+  after: number | null;
+}
+
+/**
+ * Every line in its place: the lines read, each followed by the lines added after it, in the order of
+ * `added` (put the newest first, so that it goes straight after its line). A line added after a line
+ * that is no longer there is left out.
+ */
+export function arrange(readIds: number[], added: AddedLine[]): number[] {
+  const after = new Map<number | null, number[]>();
+  for (const a of added) {
+    const list = after.get(a.after);
+    if (list) list.push(a.id);
+    else after.set(a.after, [a.id]);
+  }
+  const out: number[] = [];
+  const placed = new Set<number>();
+  const put = (id: number) => {
+    if (placed.has(id)) return;
+    placed.add(id);
+    out.push(id);
+    for (const next of after.get(id) ?? []) put(next);
+  };
+  for (const id of after.get(null) ?? []) put(id);
+  for (const id of readIds) put(id);
+  return out;
+}
+
+/**
+ * The statement with corrections typed over misread lines, and lines the reading missed added in.
+ * Lines go by number: `readIds` numbers the lines read (by default their places, 0, 1, 2…), and
+ * lines added by hand have numbers below zero. `edits` are by the same numbers; an added line is
+ * typed in whole.
+ */
+export function withEdits(read: Statement, edits: Record<number, LineEdit>, added: AddedLine[] = [], readIds?: number[]): Corrected {
+  const own = readIds ?? read.txns.map((_, i) => i);
+  const placeRead = readIds ? new Map(readIds.map((id, i) => [id, i])) : null;
+  const ids = added.length ? arrange(own, added) : own;
   const changed = new Set<number>();
+  const addedAt = new Set<number>();
   const unfinished: Corrected['unfinished'] = new Map();
-  if (!Object.keys(edits).length) return { st: read, changed, unfinished };
-  const txns = read.txns.map((t, i) => {
-    const e = edits[i];
-    if (!e) return t;
+  if (!added.length && !Object.keys(edits).length) return { st: read, ids, changed, added: addedAt, unfinished };
+  const txns = ids.map((id, i) => {
+    const isNew = id < 0;
+    const t = isNew ? NEW_LINE : read.txns[placeRead ? placeRead.get(id)! : id];
+    if (isNew) addedAt.add(i);
+    const e = edits[id];
+    if (!e && !isNew) return t;
     const x = { ...t };
     const fields: LineField[] = [];
     let message = '';
@@ -320,6 +376,10 @@ export function withEdits(read: Statement, edits: Record<number, LineEdit>): Cor
       fields.push(...f);
       message ||= m;
     };
+    if (!e) {
+      unfinished.set(i, { fields: ['date', 'out', 'in'], message: 'Type the line as it is on the statement.' });
+      return x;
+    }
     if (e.date !== undefined) {
       const d = readDate(e.date);
       if (d) x.date = d;
@@ -343,11 +403,111 @@ export function withEdits(read: Statement, edits: Record<number, LineEdit>): Cor
       if (Number.isNaN(b)) fail(['balance'], 'Type the balance in figures, with a minus sign if the account is overdrawn.');
       else x.balance = b;
     }
+    // A line added by hand needs at least its date and its amount.
+    if (isNew && !x.date && !fields.includes('date')) fail(['date'], 'Choose the date.');
+    if (isNew && !x.out && !x.in && !fields.includes('out') && !fields.includes('in')) fail(['out', 'in'], 'Type the amount under Money out or Money in.');
     if (fields.length) unfinished.set(i, { fields, message });
-    if (x.date !== t.date || x.narration !== t.narration || x.out !== t.out || x.in !== t.in || x.balance !== t.balance) changed.add(i);
+    if (!isNew && (x.date !== t.date || x.narration !== t.narration || x.out !== t.out || x.in !== t.in || x.balance !== t.balance)) changed.add(i);
     return x;
   });
-  return { st: { ...read, txns, ...checkBalances(txns, read.printed) }, changed, unfinished };
+  return { st: { ...read, txns, ...checkBalances(txns, read.printed) }, ids, changed, added: addedAt, unfinished };
+}
+
+// ---- Several statements ---------------------------------------------------------------------------
+
+/** Line numbers by statement: the lines of the statement with key k are numbered from k × LINE_SPAN. */
+export const LINE_SPAN = 1_000_000;
+
+export interface Joined {
+  /** The statements as one, in date order, every balance checked across the joins. */
+  st: Statement;
+  /** The number of each line of `st.txns`: its statement's key × LINE_SPAN + its place in that statement. */
+  ids: number[];
+  /** The statements in date order: their first and last dates, how many of their lines are in, and the first of them. */
+  parts: { key: number; from: string; to: string; lines: number; firstId: number | null }[];
+  /** Lines left out because an earlier statement has the same line (the same date, amounts and balance): how many, and the line kept for each. */
+  repeated: number;
+  repeatOf: [gone: number, kept: number][];
+  /** A statement that starts before the one before it ends, with lines on those days that are not in that one. */
+  overlaps: { key: number; before: number; from: string; to: string; lines: number }[];
+}
+
+/**
+ * Statements of one account read as one: in date order, with each statement's first balance checked
+ * against the last balance of the one before. Statements that overlap have the days they share
+ * twice; a line of the later one with the same date, amounts and balance as a line of an earlier one
+ * is the same transaction and is left out. Without a balance, two lines cannot be told apart from
+ * two equal payments on one day, so they are kept and the overlap is reported.
+ */
+export function joinStatements(list: { key: number; st: Statement }[]): Joined {
+  const firstDate = (s: Statement) => s.txns[0]?.date || '9999';
+  const lastDate = (s: Statement) => s.txns[s.txns.length - 1]?.date || '9999';
+  const sorted = [...list].sort((a, b) => firstDate(a.st).localeCompare(firstDate(b.st)) || lastDate(a.st).localeCompare(lastDate(b.st)));
+  const txns: BankTxn[] = [];
+  const ids: number[] = [];
+  const problems: Statement['problems'] = [];
+  const parts: Joined['parts'] = [];
+  const overlaps: Joined['overlaps'] = [];
+  // Lines of the statements joined so far, by date, amounts and balance: those not yet matched by a later line.
+  const kept = new Map<string, number[]>();
+  const repeatOf: Joined['repeatOf'] = [];
+  let end = '';
+  let endKey = -1;
+  for (const { key, st } of sorted) {
+    const mine: [string, number][] = [];
+    let lines = 0;
+    let firstId: number | null = null;
+    let early = 0;
+    st.txns.forEach((t, i) => {
+      const id = key * LINE_SPAN + i;
+      const print = t.balance === null ? null : `${t.date}|${t.out}|${t.in}|${t.balance}`;
+      const same = end && t.date <= end && print ? kept.get(print) : undefined;
+      if (same?.length) {
+        repeatOf.push([id, same.shift()!]);
+        return;
+      }
+      if (end && t.date < end) early++;
+      if (print) mine.push([print, id]);
+      txns.push(t);
+      ids.push(id);
+      firstId ??= id;
+      lines++;
+    });
+    if (early) overlaps.push({ key, before: endKey, from: st.txns[0].date, to: end, lines: early });
+    for (const [print, id] of mine) {
+      const list = kept.get(print);
+      if (list) list.push(id);
+      else kept.set(print, [id]);
+    }
+    problems.push(...st.problems.map((p) => ({ ...p, key })));
+    parts.push({ key, from: st.txns[0]?.date ?? '', to: st.txns[st.txns.length - 1]?.date ?? '', lines, firstId });
+    const last = st.txns[st.txns.length - 1]?.date;
+    if (last && last > end) {
+      end = last;
+      endKey = key;
+    }
+  }
+  const printed = { opening: sorted[0]?.st.printed.opening ?? null, closing: sorted[sorted.length - 1]?.st.printed.closing ?? null };
+  const st: Statement = { txns, opening: null, closing: null, breaks: [], problems, reversed: sorted.some((x) => x.st.reversed), printed, closingGap: null };
+  return { st: { ...st, ...checkBalances(txns, printed) }, ids, parts, repeated: repeatOf.length, repeatOf, overlaps };
+}
+
+/**
+ * A start for a line the reading missed, to go in before place `at` of the statement (at the end when
+ * `at` is the number of lines): the date of the line before it and, where the balances on either side
+ * leave a gap, the amount and balance that close it. They are to be checked against the statement.
+ */
+export function missingLine(st: Statement, at: number): LineEdit {
+  const t = st.txns;
+  const date = (t[at - 1] ?? t[at])?.date ?? '';
+  const before = at > 0 ? t[at - 1].balance : st.printed.opening;
+  const next = t[at];
+  // The balance the missing line left: the next line's balance before its own amount, or the closing balance.
+  const after = next ? (next.balance === null ? null : round2(next.balance + next.out - next.in)) : st.printed.closing;
+  if (before === null || after === null) return { date };
+  const gap = round2(after - before);
+  if (Math.abs(gap) < 0.005) return { date };
+  return { date, out: gap < 0 ? (-gap).toFixed(2) : '', in: gap > 0 ? gap.toFixed(2) : '', balance: after.toFixed(2) };
 }
 
 export const statementTotals = (t: BankTxn[]) => ({

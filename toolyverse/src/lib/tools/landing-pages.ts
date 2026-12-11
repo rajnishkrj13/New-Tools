@@ -12,6 +12,7 @@ const imageLimits = { publicMb: 15, memberMb: 50 };
 const compress = { category: 'image', opens: 'compress-image', limits: imageLimits, updated: UPDATED } as const;
 const compressPdf = { category: 'pdf', opens: 'compress-pdf', limits: { publicMb: 25, memberMb: 150 }, updated: '2026-12-08' } as const;
 const convert = { category: 'image', opens: 'convert-image', limits: imageLimits, updated: UPDATED } as const;
+const pdfPages = { category: 'pdf', opens: 'organize-pdf', limits: { publicMb: 25, memberMb: 100 }, updated: '2026-12-09' } as const;
 
 export const LANDING_PAGES: Tool[] = [
   // ---- Compress to a size ------------------------------------------------------------------------
@@ -333,6 +334,132 @@ export const LANDING_PAGES: Tool[] = [
     keywords: ['compress pdf to 1mb', 'reduce pdf size to 1mb', 'pdf under 1 mb', 'pdf compressor 1mb', 'compress pdf less than 1mb'],
   },
 
+  // ---- Pages of a PDF -----------------------------------------------------------------------------
+  {
+    ...pdfPages,
+    slug: 'delete-pages-from-pdf',
+    no: 112,
+    preset: { mode: 'delete' },
+    name: 'Delete Pages from PDF',
+    short: 'Remove unwanted pages and keep the rest',
+    title: 'Delete Pages from PDF Online – Remove Pages Free',
+    description: 'Remove blank, extra or private pages from a PDF: click the pages to delete and download the rest as a new PDF. Free, no watermark, nothing uploaded.',
+    h1: 'Delete pages from a PDF',
+    intro:
+      'Every page of the PDF is shown as a small picture. Click the ones you do not want, press Delete selected, and download the rest as a new PDF. A deleted page can be put back until you download, and your original file is never changed.',
+    steps: ['Choose the PDF.', 'Click the pages to remove and press Delete selected, or press ✕ under a single page.', 'Download the PDF with the pages that are left.'],
+    sections: [
+      {
+        h2: 'Pages people usually remove',
+        list: [
+          'Blank backs: one-sided originals put through a two-sided scanner leave an empty page after every real one.',
+          'Covering letters and instructions: a portal wants the certificate, not the page that came with it.',
+          'Private pages: pages of a statement or report that are not for this reader. A deleted page is left out of the new PDF completely, not just hidden.',
+          'Duplicates: a page scanned twice.',
+        ],
+        body: ['To hide only part of a page, such as an account number, use [Redact PDF](/redact-pdf) instead.'],
+      },
+      {
+        h2: 'Deleting pages without losing quality',
+        body: [
+          'The pages you keep are copied into the new PDF exactly as they were: text stays selectable, scans keep their resolution and nothing is compressed again. Leaving pages out usually makes the file smaller as well; if it is still too big for an upload, run it through [Compress PDF](/compress-pdf).',
+        ],
+      },
+    ],
+    faqs: [
+      { q: 'Can I get a deleted page back?', a: 'Yes, until you download: press ↩ under the greyed-out page, or Undo all changes. Your original PDF is never changed, so you can always start again from it.' },
+      { q: 'How do I delete many pages at once?', a: 'Click each page to select it and press Delete selected. When most pages are to go, press Select all, click the pages you want to keep so they are no longer selected, and then delete.' },
+      { q: 'Can I also reorder or turn pages?', a: 'Yes. Drag pages into place or use the arrows under them, and ↻ turns a page. [Organize PDF](/organize-pdf) explains everything the page view can do.' },
+      { q: 'Is it free and private?', a: 'Yes. The PDF is read and saved in your browser and never uploaded. There is no sign-up and no watermark.' },
+    ],
+    related: ['organize-pdf', 'extract-pages-from-pdf', 'split-pdf', 'compress-pdf'],
+    keywords: ['delete pages from pdf', 'remove pages from pdf', 'delete pdf pages online', 'remove blank pages from pdf', 'pdf page remover'],
+  },
+  {
+    ...pdfPages,
+    slug: 'rearrange-pdf-pages',
+    no: 113,
+    preset: { mode: 'reorder' },
+    name: 'Rearrange PDF Pages',
+    short: 'Drag pages into the right order',
+    title: 'Rearrange PDF Pages Online – Change Page Order Free',
+    description: 'Change the order of pages in a PDF: drag them into place, or move them with arrows on a phone, and save the new PDF. Free, private, no watermark.',
+    h1: 'Rearrange the pages of a PDF',
+    intro:
+      'Scanned pages often come out in the wrong order. Every page is shown as a small picture: drag a page to where it belongs, or move it with the arrows under it, and download the PDF in its new order.',
+    steps: ['Choose the PDF.', 'Drag each page to its place, or move it with ← and →.', 'Download the PDF in the new order.'],
+    sections: [
+      {
+        h2: 'Fixing common scan mix-ups',
+        table: {
+          head: ['What happened', 'What to do'],
+          rows: [
+            ['The whole stack came out last page first', 'Press Reverse order'],
+            ['One page is in the wrong place', 'Drag it to where it belongs, or move it with the arrows'],
+            ['Pages are sideways or upside down', 'Turn them with ↻ under the page'],
+            ['An extra page got in', 'Delete it with ✕; it can be put back until you download'],
+          ],
+        },
+      },
+      {
+        h2: 'Moving pages with a mouse, a phone or the keyboard',
+        list: [
+          'Mouse: drag a page and drop it on the place it should go; the pages after it move along.',
+          'Phone or tablet: use ← and → under a page to move it one place at a time.',
+          'Keyboard: Tab to the arrows under a page and press Enter.',
+        ],
+        body: [
+          'A page that has moved shows its new place and its old page number, for example “3 · was 5”, so you can check the order before you download. The pages are copied in the new order without being redrawn, so text and scans stay exactly as they were.',
+        ],
+      },
+    ],
+    faqs: [
+      { q: 'Does reordering change the pages themselves?', a: 'No. Each page is copied as it is, so text stays selectable and scans keep their quality; only the order changes.' },
+      { q: 'Can I undo a move?', a: 'Move the page back, or press Undo all changes to return to the original order. Nothing is saved until you download.' },
+      { q: 'Can I put pages from two PDFs in one order?', a: 'Join the files first with [Merge PDF](/merge-pdf), then open the merged PDF here and arrange its pages.' },
+    ],
+    related: ['organize-pdf', 'merge-pdf', 'rotate-pdf', 'delete-pages-from-pdf'],
+    keywords: ['rearrange pdf pages', 'reorder pdf pages', 'change order of pages in pdf', 'move pages in pdf', 'sort pdf pages'],
+  },
+  {
+    ...pdfPages,
+    slug: 'extract-pages-from-pdf',
+    no: 114,
+    preset: { mode: 'extract' },
+    name: 'Extract Pages from PDF',
+    short: 'Save the pages you pick as a new PDF',
+    title: 'Extract Pages from PDF Online – Save Selected Pages',
+    description: 'Pick the pages you need by clicking on them and save just those as a new PDF, in the order you choose. Free, no upload, no watermark.',
+    h1: 'Extract pages from a PDF',
+    intro:
+      'Need only the page with the certificate, or the last two months of a statement? Click the pages you want and download them as a new PDF. The original stays as it was, and nothing is uploaded.',
+    steps: ['Choose the PDF.', 'Click the pages you want; drag them first if you want a different order.', 'Download the selected pages as one PDF.'],
+    sections: [
+      {
+        h2: 'Clicking pages or typing page numbers',
+        body: [
+          'Here you pick pages by looking at them, which is easiest when you do not know the page numbers, or when you want the pages in a different order. If you know the numbers and want several separate files, for example pages 1-3 and 4-8 as two PDFs, [Split PDF](/split-pdf) takes page ranges and gives you each part as its own file.',
+        ],
+      },
+      {
+        h2: 'What people take out of a PDF',
+        list: [
+          'For a portal: only the page with the mark sheet, ID or certificate it asks for.',
+          'From a bank statement: the months or pages a bank, landlord or visa office wants to see.',
+          'From a long invoice print-out: one customer’s pages.',
+          'From a book or notes: one chapter to share.',
+        ],
+      },
+    ],
+    faqs: [
+      { q: 'In what order are the pages saved?', a: 'In the order shown on screen: the order of the original, unless you drag pages into a different one first.' },
+      { q: 'Do the pages lose quality?', a: 'No. They are copied as they are, without being redrawn, so text stays sharp and selectable.' },
+      { q: 'Can I extract pages from a password-protected PDF?', a: 'Remove the password first with [Unlock PDF](/unlock-pdf) (you need to know it), then open the unlocked file here.' },
+    ],
+    related: ['organize-pdf', 'split-pdf', 'delete-pages-from-pdf', 'merge-pdf'],
+    keywords: ['extract pages from pdf', 'save pages from pdf', 'pdf page extractor', 'extract pdf pages online', 'select pages from pdf'],
+  },
+
   // ---- Photos for forms ---------------------------------------------------------------------------
   {
     category: 'image',
@@ -341,6 +468,7 @@ export const LANDING_PAGES: Tool[] = [
     updated: '2026-12-08',
     slug: 'passport-size-photo',
     no: 37,
+    alternates: { 'hi-IN': '/hindi-passport-size-photo' },
     preset: { ratio: 'passport' },
     name: 'Passport Size Photo',
     short: 'Crop any photo to passport shape (35 × 45 mm)',
@@ -646,5 +774,51 @@ export const LANDING_PAGES: Tool[] = [
     related: ['image-to-text', 'hindi-pdf-editor', 'edit-scanned-pdf', 'screenshot-to-text'],
     keywords: ['hindi image to text', 'hindi ocr', 'photo se hindi text', 'हिंदी इमेज से टेक्स्ट', 'image to text hindi', 'hindi photo to text'],
     alternates: { 'en-IN': '/image-to-text' },
+  },
+
+  // ---- GST ---------------------------------------------------------------------------------------
+  {
+    category: 'gst',
+    opens: 'gst-late-fee-calculator',
+    updated: '2026-12-10',
+    slug: 'gst-interest-calculator',
+    no: 116,
+    name: 'GST Interest Calculator',
+    short: 'Interest at 18% on GST paid late in cash',
+    title: 'GST Interest Calculator – 18% on Late Payment, Rule 88B',
+    description: 'Calculate interest on late GST payment at 18% a year, head by head, on the tax paid in cash, leaving out what was already in your cash ledger. Free.',
+    h1: 'GST interest calculator',
+    intro:
+      'Interest on GST paid late is 18% a year, counted day by day from the day after the due date. Type the tax you paid in cash with the late GSTR-3B for each head and the date you filed: you get the interest for each head, rounded as the law requires, together with the late fee.',
+    steps: ['Choose the month or quarter of the late GSTR-3B.', 'Type the date you filed and the tax paid in cash for each head.', 'Read the interest for IGST, CGST, SGST and cess, with the working.'],
+    sections: [
+      {
+        h2: 'The formula',
+        table: {
+          head: ['Step', 'Example'],
+          rows: [
+            ['Days late: from the due date to the day the tax is paid', '20 November to 10 December = 20 days'],
+            ['Interest = tax paid in cash × 18% × days ÷ 365', '₹1,00,000 × 18% × 20 ÷ 365 = ₹986.30'],
+            ['Round each head to the nearest rupee', '₹986'],
+          ],
+        },
+        body: ['Interest is worked out separately for IGST, CGST, SGST or UTGST and cess, because each is paid from its own part of the electronic cash ledger.'],
+      },
+      {
+        h2: 'What interest is not charged on',
+        list: [
+          'Input tax credit: tax set off with credit in the return carries no interest; only the cash part does (rule 88B).',
+          'Cash already in the ledger: since 10 July 2024, cash that was in your electronic cash ledger on the due date and stayed there until you filed is left out (Notification 12/2024 - Central Tax).',
+          'GSTR-1: it carries no tax, so a late GSTR-1 costs a late fee but no interest.',
+        ],
+      },
+    ],
+    faqs: [
+      { q: 'Is GST interest charged on the whole tax or only the cash part?', a: 'Only on the part paid in cash. Tax set off with input tax credit in a late GSTR-3B carries no interest (rule 88B).' },
+      { q: 'From which date does interest start?', a: 'From the day after the due date until the day the tax is paid; with GSTR-3B, that is the day you file. Filing on the due date itself costs no interest.' },
+      { q: 'Is there a late fee as well?', a: 'Yes, separately: ₹50 a day for a late GSTR-3B, capped by turnover, or ₹20 a day for a nil return. The [GST Late Fee Calculator](/gst-late-fee-calculator) explains the caps; this page shows the fee too.' },
+    ],
+    related: ['gst-late-fee-calculator', 'gst-calculator', 'gstr3b-to-excel'],
+    keywords: ['gst interest calculator', 'interest on late payment of gst', 'gst interest calculation formula', 'section 50 interest calculator', 'interest on gst late filing'],
   },
 ];

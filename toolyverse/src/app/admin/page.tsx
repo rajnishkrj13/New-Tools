@@ -3,6 +3,7 @@ import { count, gt, inArray } from 'drizzle-orm';
 import { db, schema } from '@/lib/db';
 import { TOOLS } from '@/lib/tools/registry';
 import { allToolStates } from '@/lib/tools/settings';
+import { daysBefore, usageByPage, usageDay } from '@/lib/usage/store';
 
 async function loadStats() {
   const d = await db();
@@ -14,11 +15,12 @@ async function loadStats() {
     d.select({ n: count() }).from(schema.users).where(gt(schema.users.createdAt, weekAgo)),
     d.select({ n: count() }).from(schema.sessions).where(gt(schema.sessions.expiresAt, now)),
     allToolStates(),
+    usageByPage(d, daysBefore(usageDay(), 6)),
   ]);
 }
 
 export default async function AdminHome() {
-  const [[users], [admins], [newUsers], [active], states] = await loadStats();
+  const [[users], [admins], [newUsers], [active], states, usage] = await loadStats();
   const all = [...states.values()];
   const stats: [string, number | string][] = [
     ['Users', users.n],
@@ -27,6 +29,8 @@ export default async function AdminHome() {
     ['Signed-in sessions', active.n],
     ['Tools on', `${all.filter((s) => s.enabled).length} / ${TOOLS.length}`],
     ['Members-only tools', all.filter((s) => s.enabled && s.access === 'members').length],
+    ['Tool page visits, 7 days', usage.reduce((n, u) => n + u.views, 0)],
+    ['Visits that used the tool', usage.reduce((n, u) => n + u.uses, 0)],
   ];
   return (
     <div>
@@ -44,7 +48,11 @@ export default async function AdminHome() {
         <Link href="/admin/tools" className="underline underline-offset-2">
           Tools &amp; features
         </Link>
-        . Changes apply to the live site straight away.
+        . Changes apply to the live site straight away. Which tools people open and use is under{' '}
+        <Link href="/admin/usage" className="underline underline-offset-2">
+          Tool usage
+        </Link>
+        .
       </p>
     </div>
   );

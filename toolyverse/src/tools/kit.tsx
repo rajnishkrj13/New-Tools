@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { toolUsed } from '@/lib/usage/beacon';
 import { useRef, useState, type ReactNode } from 'react';
 
 /** What every tool receives from its page: the admin's switches and this viewer's limits. */
@@ -154,6 +155,7 @@ export function useCopy() {
   const copy = async (text: string, key = 'x') => {
     try {
       await navigator.clipboard.writeText(text);
+      toolUsed();
       setCopied(key);
       setTimeout(() => setCopied(null), 1500);
     } catch {

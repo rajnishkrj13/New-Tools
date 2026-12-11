@@ -8,7 +8,7 @@ import * as schema from './schema';
  * ./.data/pglite.tar.gz. Migrations from ./drizzle are applied once on first use.
  */
 
-type Db = Awaited<ReturnType<typeof connect>>;
+export type Db = Awaited<ReturnType<typeof connect>>;
 
 async function connect() {
   const url = process.env.DATABASE_URL;

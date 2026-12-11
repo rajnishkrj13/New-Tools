@@ -25,6 +25,17 @@ export default function Privacy() {
       <p>
         One cookie keeps you signed in. It is only set when you log in and contains a random token, not your details. We do not use advertising or tracking cookies.
       </p>
+      <h2>Counting tool use</h2>
+      <p>
+        To know which tools are useful, we count how often each tool page is opened and how often its tool is used (a file saved or a result copied), as plain totals per
+        page and day. The count uses no cookie and nothing that identifies you or your device, and never includes your files or anything you type. Search engines and
+        other robots are not counted.
+      </p>
+      <h2>Working offline</h2>
+      <p>
+        So that tools also work without internet, your browser keeps a copy of the pages and program files you use, on your device. It never keeps your files, or a page
+        showing your account: when you are signed in, the copy is the page as a signed-out visitor sees it. Clearing this site&apos;s data in your browser removes it.
+      </p>
       <h2>Server logs</h2>
       <p>Like every website, our server records basic request information (such as the address of a page and the time) to keep the service working and secure.</p>
       <h2>Contact</h2>

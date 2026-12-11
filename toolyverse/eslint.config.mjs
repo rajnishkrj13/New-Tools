@@ -16,6 +16,10 @@ const eslintConfig = defineConfig([
     "public/pdf-editor/**",
     "public/pdfjs/**",
     "public/ocr/**",
+    // The ONNX runtime and the background remover's model, copied the same way.
+    "public/ort/**",
+    "public/models/**",
+    "public/licenses/**",
     ".data/**",
   ]),
 ]);

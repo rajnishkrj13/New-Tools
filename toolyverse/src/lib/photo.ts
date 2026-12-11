@@ -415,3 +415,27 @@ export function captionLayout(lines: string[], w: number, h: number, scale: numb
     }),
   };
 }
+
+/**
+ * Turns white paper transparent, in place. Each pixel becomes the colour and opacity that,
+ * laid over white, look exactly as it did, so ink keeps its colour and soft edges stay
+ * smooth on any background. Near-white haze (within 4% of white) becomes fully transparent,
+ * so paper that is not quite white does not leave a film.
+ */
+export function whiteToAlpha(px: Uint8ClampedArray): void {
+  const floor = 10;
+  for (let i = 0; i < px.length; i += 4) {
+    const r = px[i];
+    const g = px[i + 1];
+    const b = px[i + 2];
+    const a = 255 - Math.min(r, g, b);
+    if (a <= floor) {
+      px[i] = px[i + 1] = px[i + 2] = px[i + 3] = 0;
+      continue;
+    }
+    px[i] = 255 - ((255 - r) * 255) / a;
+    px[i + 1] = 255 - ((255 - g) * 255) / a;
+    px[i + 2] = 255 - ((255 - b) * 255) / a;
+    px[i + 3] = (a * px[i + 3]) / 255;
+  }
+}

@@ -13,6 +13,7 @@ import {
   pixelRect,
   reshapeFrame,
   startFrame,
+  whiteToAlpha,
 } from '../src/lib/photo';
 
 /** Form photos and signatures: KB limits, padding, signature clean-up, crop frames and captions. */
@@ -178,6 +179,34 @@ describe('signatures', () => {
     expect(edge.y).toBeGreaterThanOrEqual(0);
     expect(edge.w).toBeLessThanOrEqual(200);
     expect(edge.w).toBeCloseTo(edge.h, 5);
+  });
+});
+
+describe('transparent signatures', () => {
+  it('turns paper transparent and keeps how the ink looks on white', () => {
+    const colours = [
+      [255, 255, 255],
+      [250, 249, 251],
+      [0, 0, 0],
+      [30, 60, 200],
+      [120, 120, 120],
+      [200, 40, 40],
+      [180, 190, 240],
+    ];
+    const px = new Uint8ClampedArray(colours.flatMap((c) => [...c, 255]));
+    whiteToAlpha(px);
+    // Paper and near-white haze: fully transparent.
+    expect([px[3], px[7]]).toEqual([0, 0]);
+    // Solid black stays solid black.
+    expect([...px.subarray(8, 12)]).toEqual([0, 0, 0, 255]);
+    // Everything else, laid back over white, is the colour it was.
+    for (let k = 3; k < colours.length; k++) {
+      const a = px[k * 4 + 3] / 255;
+      const over = [0, 1, 2].map((c) => a * px[k * 4 + c] + (1 - a) * 255);
+      over.forEach((v, c) => expect(Math.abs(v - colours[k][c]), `colour ${k} channel ${c}`).toBeLessThanOrEqual(1.5));
+    }
+    // The lighter the ink, the more see-through.
+    expect(px[3 * 4 + 3]).toBeGreaterThan(px[6 * 4 + 3]);
   });
 });
 

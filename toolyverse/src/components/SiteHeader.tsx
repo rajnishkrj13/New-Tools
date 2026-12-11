@@ -53,7 +53,8 @@ export function SiteHeader({ viewer, announcement }: { viewer: Viewer; announcem
           )}
         </div>
       </div>
-      <nav aria-label="Tool categories" className="flex gap-1 overflow-x-auto border-t border-rule px-3 py-1.5 md:hidden">
+      {/* Until the row in the header above appears (lg); with md here, tablets had neither. */}
+      <nav aria-label="Tool categories" className="flex gap-1 overflow-x-auto border-t border-rule px-3 py-1.5 lg:hidden">
         {CATEGORIES.map((c) => (
           <Link key={c.id} href={categoryPath(c)} className="shrink-0 rounded-xs px-2.5 py-1 text-sm font-medium text-ink-2 hover:bg-paper-2">
             {c.name}

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { IBM_Plex_Mono, IBM_Plex_Sans, IBM_Plex_Sans_Condensed } from 'next/font/google';
 import { headers } from 'next/headers';
 import { SiteFooter } from '@/components/SiteFooter';
+import { ServiceWorker } from '@/components/ServiceWorker';
 import { SiteHeader } from '@/components/SiteHeader';
 import { getViewer } from '@/lib/auth/session';
 import { SITE } from '@/lib/config';
@@ -46,7 +47,8 @@ export default async function RootLayout({ children }: LayoutProps<'/'>) {
     // Browser extensions (dark-mode ones, for example) add styles to <html> before React loads;
     // ignore attribute differences on this one element only.
     <html lang={lang} className={`${plexSans.variable} ${plexCondensed.variable} ${plexMono.variable}`} suppressHydrationWarning>
-      <body className="flex min-h-screen flex-col">
+      {/* data-tv-member: the service worker (public/sw.js) does not keep a copy of a page that shows who is signed in. */}
+      <body className="flex min-h-screen flex-col" {...(viewer ? { 'data-tv-member': '' } : {})}>
         <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-50 focus:bg-ink focus:px-3 focus:py-2 focus:text-paper">
           Skip to content
         </a>
@@ -55,6 +57,7 @@ export default async function RootLayout({ children }: LayoutProps<'/'>) {
           {children}
         </main>
         <SiteFooter hidden={hidden} />
+        <ServiceWorker />
       </body>
     </html>
   );

@@ -1,14 +1,21 @@
 import type { MetadataRoute } from 'next';
 import { SITE } from '@/lib/config';
 
-/** Lets phones "install" Toolyverse to the home screen; the PDF editor is the main entry. */
+/**
+ * Lets phones and computers install Toolyverse as an app; the service worker (public/sw.js) keeps
+ * opened pages working offline. The PDF editor is the main entry.
+ */
 export default function manifest(): MetadataRoute.Manifest {
   return {
+    id: '/',
     name: `${SITE.name} – PDF editor and everyday tools`,
     short_name: SITE.name,
     description: SITE.tagline,
+    lang: 'en-IN',
     start_url: '/',
+    scope: '/',
     display: 'standalone',
+    categories: ['productivity', 'utilities', 'business'],
     background_color: '#f4f1ea',
     theme_color: '#1b1915',
     icons: [

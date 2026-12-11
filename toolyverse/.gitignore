@@ -47,3 +47,7 @@ next-env.d.ts
 /public/ocr
 
 !.env.example
+/public/data/hsn-sac.json
+/public/ort
+/public/models
+/public/licenses

@@ -2,12 +2,16 @@ import { describe, expect, it } from 'vitest';
 import fs from 'fs';
 import path from 'path';
 import {
+  LINE_SPAN,
   STARTER_RULES,
+  arrange,
   detectLayout,
   findStatement,
   guessBankLedger,
   isCashOrBank,
+  joinStatements,
   keywordOf,
+  missingLine,
   readDate,
   readMoney,
   readStatement,
@@ -307,6 +311,152 @@ describe('correcting misread lines', () => {
     expect(st.txns[1].balance).toBeNull();
     expect(st.breaks).toEqual([]);
     expect(withEdits(read, { 2: { balance: '-1,200' } }).st.txns[2].balance).toBe(-1200);
+  });
+
+  const TYPES = { Payment: 'Payment', Receipt: 'Receipt', Contra: 'Contra' };
+
+  it('adds a line the reading missed, filled in from the gap in the balances', () => {
+    // The statement has a payment of 200.00 between B and C that was not read.
+    const st0 = statement([HEAD, ['01/04/2026', 'A', '', '50.00', '', '950.00'], ['02/04/2026', 'B', '', '50.00', '', '900.00'], ['04/04/2026', 'C', '', '', '300.00', '1,000.00']]);
+    expect(st0.breaks).toEqual([{ txn: 2, expected: 1200, found: 1000 }]);
+    const start = missingLine(st0, 2);
+    expect(start).toEqual({ date: '2026-04-02', out: '200.00', in: '', balance: '700.00' });
+    const { st, ids, added, changed, unfinished } = withEdits(st0, { [-1]: { ...start, date: '2026-04-03', narration: ' UPI-ZOMATO ' } }, [{ id: -1, after: 1 }]);
+    expect(st.breaks).toEqual([]);
+    expect(ids).toEqual([0, 1, -1, 2]);
+    expect([...added]).toEqual([2]);
+    expect(changed.size).toBe(0);
+    expect(unfinished.size).toBe(0);
+    expect(st.txns[2]).toMatchObject({ date: '2026-04-03', narration: 'UPI-ZOMATO', out: 200, in: 0, balance: 700, row: 0 });
+    expect(statementTotals(st.txns)).toEqual({ out: 300, in: 300 });
+    expect(st0.txns).toHaveLength(3);
+    const v = toVouchers(st.txns, { bankLedger: 'HDFC Bank', fallback: 'Suspense A/c', rules: [], chosen: { 2: 'Staff Welfare' }, types: TYPES });
+    expect(v.map((x) => x.date)).toEqual(['2026-04-01', '2026-04-02', '2026-04-03', '2026-04-04']);
+    expect(v[2]).toMatchObject({ type: 'Payment', narration: 'UPI-ZOMATO', entries: [{ ledger: 'Staff Welfare', dr: 200 }, { ledger: 'HDFC Bank', cr: 200 }] });
+  });
+
+  it('asks for the date and the amount of an added line, and corrects read lines around it', () => {
+    expect(withEdits(read, { [-1]: { date: '2026-04-01' } }, [{ id: -1, after: null }]).unfinished.get(0)).toEqual({ fields: ['out', 'in'], message: 'Type the amount under Money out or Money in.' });
+    expect(withEdits(read, { [-1]: { date: '', out: '10' } }, [{ id: -1, after: 2 }]).unfinished.get(3)?.fields).toEqual(['date']);
+    expect(withEdits(read, {}, [{ id: -2, after: 0 }]).unfinished.get(1)?.fields).toEqual(['date', 'out', 'in']);
+    // A correction stays with its line when a line is added before it.
+    const { st, changed } = withEdits(read, { 1: { out: '50' }, [-1]: { date: '2026-04-01', in: '5' } }, [{ id: -1, after: null }]);
+    expect(st.txns.map((t) => t.out)).toEqual([0, 50, 50, 0]);
+    expect([...changed]).toEqual([2]);
+    // Nothing before the first line, and no opening balance printed: no gap to fill.
+    expect(missingLine(read, 0)).toEqual({ date: '2026-04-01' });
+    // Where the balances already follow, only the date is filled in.
+    expect(missingLine(withEdits(read, { 1: { out: '50' } }).st, 2)).toEqual({ date: '2026-04-02' });
+  });
+
+  it('notices a closing balance the last line does not reach, and fills the missing line from it', () => {
+    const st0 = statement([HEAD, ['01/04/2026', 'A', '', '50.00', '', '950.00'], ['', 'Closing Balance', '', '', '', '1,450.00']]);
+    expect(st0.closingGap).toEqual({ last: 950, closing: 1450 });
+    expect(missingLine(st0, 1)).toEqual({ date: '2026-04-01', out: '', in: '500.00', balance: '1450.00' });
+    const { st } = withEdits(st0, { [-1]: { ...missingLine(st0, 1), narration: 'NEFT CR' } }, [{ id: -1, after: 0 }]);
+    expect(st).toMatchObject({ closingGap: null, breaks: [], closing: 1450 });
+    expect(read.closingGap).toBeNull();
+  });
+
+  it('puts each added line straight after the line it was added after', () => {
+    expect(arrange([0, 1, 2], [])).toEqual([0, 1, 2]);
+    // Added after line 0, newest first: -2 was added after -1, so it comes first.
+    expect(arrange([0, 1, 2], [{ id: -2, after: 0 }, { id: -1, after: 0 }])).toEqual([0, -2, -1, 1, 2]);
+    // A line added after an added line, and one before the first line.
+    expect(arrange([0, 1], [{ id: -3, after: -1 }, { id: -2, after: null }, { id: -1, after: 1 }])).toEqual([-2, 0, 1, -1, -3]);
+    // After a line that is gone: left out, with any added after it.
+    expect(arrange([0, 1], [{ id: -2, after: -1 }, { id: -1, after: 7 }])).toEqual([0, 1]);
+  });
+});
+
+describe('several statements', () => {
+  const statement = (r: unknown[][]) => readStatement([{ rows: [HEAD, ...r], layout: detectLayout([HEAD, ...r])! }]);
+  const april = statement([
+    ['', 'Opening Balance', '', '', '', '1,000.00'],
+    ['01/04/2026', 'A', '', '50.00', '', '950.00'],
+    ['30/04/2026', 'B', '', '', '100.00', '1,050.00'],
+  ]);
+  const may = statement([
+    ['', 'Opening Balance', '', '', '', '1,050.00'],
+    ['02/05/2026', 'C', '', '200.00', '', '850.00'],
+    ['31/05/2026', 'D', '', '', '25.00', '875.00'],
+    ['', 'Closing Balance', '', '', '', '875.00'],
+  ]);
+
+  it('joins statements in date order, whatever order they come in, and checks the balances across them', () => {
+    const j = joinStatements([{ key: 1, st: may }, { key: 0, st: april }]);
+    expect(j.st.txns.map((t) => t.narration)).toEqual(['A', 'B', 'C', 'D']);
+    expect(j.ids).toEqual([0, 1, LINE_SPAN, LINE_SPAN + 1]);
+    expect(j.parts).toEqual([
+      { key: 0, from: '2026-04-01', to: '2026-04-30', lines: 2, firstId: 0 },
+      { key: 1, from: '2026-05-02', to: '2026-05-31', lines: 2, firstId: LINE_SPAN },
+    ]);
+    expect(j.st).toMatchObject({ opening: 1000, closing: 875, breaks: [], closingGap: null, printed: { opening: 1000, closing: 875 } });
+    expect([j.repeated, j.overlaps]).toEqual([0, []]);
+  });
+
+  it('points at the join when a statement in between is missing', () => {
+    const july = statement([['01/07/2026', 'E', '', '75.00', '', '500.00']]);
+    const j = joinStatements([{ key: 0, st: april }, { key: 2, st: july }]);
+    expect(j.st.breaks).toEqual([{ txn: 2, expected: 975, found: 500 }]);
+    expect(j.parts[1].firstId).toBe(2 * LINE_SPAN);
+  });
+
+  it('keeps once the lines two overlapping statements share', () => {
+    // 15 April to 15 May: B is in both.
+    const middle = statement([
+      ['30/04/2026', 'B', '', '', '100.00', '1,050.00'],
+      ['02/05/2026', 'C', '', '200.00', '', '850.00'],
+    ]);
+    const j = joinStatements([{ key: 0, st: april }, { key: 1, st: middle }, { key: 2, st: may }]);
+    expect(j.st.txns.map((t) => t.narration)).toEqual(['A', 'B', 'C', 'D']);
+    expect(j.ids).toEqual([0, 1, LINE_SPAN + 1, 2 * LINE_SPAN + 1]);
+    expect(j.repeated).toBe(2);
+    // Which line was kept for each line left out: B of April for B of the middle one, C of the middle one for C of May.
+    expect([...j.repeatOf]).toEqual([
+      [LINE_SPAN, 1],
+      [2 * LINE_SPAN, LINE_SPAN + 1],
+    ]);
+    expect(j.st.breaks).toEqual([]);
+    // The same statement chosen twice adds nothing.
+    const twice = joinStatements([{ key: 0, st: april }, { key: 1, st: april }]);
+    expect([twice.st.txns.length, twice.repeated, twice.parts[1].lines]).toEqual([2, 2, 0]);
+  });
+
+  it('keeps two equal payments on one day, and reports days shared without balances to tell lines apart', () => {
+    const same = statement([
+      ['01/04/2026', 'TEA', '', '10.00', '', '990.00'],
+      ['01/04/2026', 'TEA', '', '10.00', '', '980.00'],
+    ]);
+    expect(joinStatements([{ key: 0, st: same }]).st.txns).toHaveLength(2);
+    const plain = (r: unknown[][]) => {
+      const head = ['Date', 'Narration', 'Withdrawal', 'Deposit'];
+      return readStatement([{ rows: [head, ...r], layout: detectLayout([head, ...r])! }]);
+    };
+    const j = joinStatements([
+      { key: 0, st: plain([['01/04/2026', 'X', '10.00', ''], ['20/04/2026', 'Y', '5.00', '']]) },
+      { key: 1, st: plain([['15/04/2026', 'Z', '7.00', ''], ['20/04/2026', 'Y', '5.00', '']]) },
+    ]);
+    expect(j.st.txns).toHaveLength(4);
+    expect(j.overlaps).toEqual([{ key: 1, before: 0, from: '2026-04-15', to: '2026-04-20', lines: 1 }]);
+  });
+
+  it('numbers lines by statement, so corrections stay with their lines when statements come and go', () => {
+    const j = joinStatements([{ key: 3, st: april }, { key: 5, st: may }]);
+    const { st, ids, changed } = withEdits(j.st, { [5 * LINE_SPAN]: { out: '20' }, [-1]: { date: '2026-05-01', out: '1' } }, [{ id: -1, after: 3 * LINE_SPAN + 1 }], j.ids);
+    expect(ids).toEqual([3 * LINE_SPAN, 3 * LINE_SPAN + 1, -1, 5 * LINE_SPAN, 5 * LINE_SPAN + 1]);
+    expect(st.txns.map((t) => t.out)).toEqual([50, 0, 1, 20, 0]);
+    expect([...changed]).toEqual([3]);
+    // Without April, the line added after its last line goes with it; the correction to May stays.
+    const k = joinStatements([{ key: 5, st: may }]);
+    const later = withEdits(k.st, { [5 * LINE_SPAN]: { out: '20' }, [-1]: { date: '2026-05-01', out: '1' } }, [{ id: -1, after: 3 * LINE_SPAN + 1 }], k.ids);
+    expect(later.st.txns.map((t) => t.out)).toEqual([20, 0]);
+    expect(k.st.problems).toEqual([]);
+  });
+
+  it('says which statement a problem is in', () => {
+    const odd = statement([['', 'X', '', '50.00', '', '950.00'], ['01/04/2026', 'A', '', '50.00', '', '950.00']]);
+    expect(joinStatements([{ key: 4, st: odd }]).st.problems).toEqual([expect.objectContaining({ key: 4, row: 2 })]);
   });
 });
 
