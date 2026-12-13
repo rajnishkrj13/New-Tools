@@ -9,8 +9,12 @@ const hex = (r: number, g: number, b: number) => `#${[r, g, b].map((v) => v.toSt
  * `rect` is in view space. Falls back to black on white when the page is not rendered.
  */
 export function samplePageColors(pageId: string, rect: Rect, pageWidth: number): { background: string; text: string } {
+  return sampleCanvasColors(pageCanvases.get(pageId), rect, pageWidth);
+}
+
+/** As samplePageColors, from a given picture of the page. */
+export function sampleCanvasColors(canvas: HTMLCanvasElement | undefined | null, rect: Rect, pageWidth: number): { background: string; text: string } {
   const fallback = { background: '#ffffff', text: '#000000' };
-  const canvas = pageCanvases.get(pageId);
   if (!canvas || !canvas.width) return fallback;
   try {
     const k = canvas.width / pageWidth;

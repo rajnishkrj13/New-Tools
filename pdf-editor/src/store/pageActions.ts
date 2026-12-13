@@ -60,7 +60,7 @@ function rotateObject(o: EditorObject, m: Matrix, delta: number): EditorObject {
     for (let i = 0; i + 1 < o.points.length; i += 2) points.push(...applyMatrix(m, o.points[i], o.points[i + 1]));
     return { ...o, points } as EditorObject;
   }
-  if (o.type === 'textedit') return o;
+  if (o.type === 'textedit' || o.type === 'celledit') return o;
   if (o.type === 'highlight') return rotateMark(o, m);
   if (!('rotation' in o)) {
     // Whiteout / redaction boxes stay upright rectangles.
@@ -77,7 +77,7 @@ export function rotatePage(index: number, delta: number) {
   const s = getState();
   const old = s.pages[index];
   if (!old) return;
-  const edits = s.objects.filter((o) => o.pageIndex === index && o.type === 'textedit').length;
+  const edits = s.objects.filter((o) => o.pageIndex === index && (o.type === 'textedit' || o.type === 'celledit')).length;
   if (
     edits &&
     !window.confirm(
@@ -90,7 +90,7 @@ export function rotatePage(index: number, delta: number) {
   // Same point on the paper, old screen position -> new screen position.
   const m = mul(next.viewTransform, invert(old.viewTransform));
   const objects = s.objects
-    .filter((o) => !(o.pageIndex === index && o.type === 'textedit'))
+    .filter((o) => !(o.pageIndex === index && (o.type === 'textedit' || o.type === 'celledit')))
     .map((o) => (o.pageIndex === index ? rotateObject(o, m, next.rotation - old.rotation) : o));
   apply(s.pages.map((p, i) => (i === index ? next : p)), objects, index);
 }

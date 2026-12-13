@@ -10,6 +10,7 @@ import { ObjectLayer } from './ObjectLayer';
 import { FormLayer } from './FormLayer';
 import { SearchHighlights } from './SearchPanel';
 import { TextEditLayer } from './TextEditor';
+import { LedgerLayer } from './LedgerLayer';
 
 /**
  * One page: the PDF.js canvas at the bottom, the interactive object layer above it and,
@@ -135,6 +136,7 @@ export const PdfPage = memo(function PdfPage({ page }: { page: PageInfo }) {
       {visible && <FormLayer page={page} />}
       <SearchHighlights page={page} />
       {visible && tool === 'edittext' && <TextEditLayer page={page} />}
+      {visible && tool === 'ledger' && <LedgerLayer page={page} />}
       {editing && <InlineTextEditor key={editing.id} obj={editing} isNew={!!isNew} />}
       {cellTable && editingCell && (
         <TableCellEditor key={`${editingCell.id}:${editingCell.row}:${editingCell.col}`} table={cellTable} row={editingCell.row} col={editingCell.col} />

@@ -14,7 +14,7 @@ import { getState, useEditorStore } from '../store/documentStore';
 import { openSearch } from '../store/searchActions';
 import { FileMenu } from './FileMenu';
 import { SignMenu } from './SignMenu';
-import { Link2, MessageSquare, Printer, Search, SquarePen, Stamp } from 'lucide-react';
+import { Calculator, Link2, MessageSquare, Printer, Search, SquarePen, Stamp } from 'lucide-react';
 import { printDocument } from '../hooks/usePrint';
 import { feature } from '../utils/embed';
 import { insertTable } from '../store/imageActions';
@@ -268,6 +268,13 @@ function ToolOptions() {
         <span className={hint}>Drag on the page to draw</span>
       </>
     );
+  } else if (tool === 'ledger') {
+    content = (
+      <span className={hint}>
+        Click a date, debit or credit amount and type the new value · Enter goes down, Tab goes across · balances and totals change by themselves, in the
+        PDF&apos;s own font
+      </span>
+    );
   } else if (tool === 'place') {
     content = <PlaceHint />;
   } else if (tool === 'link') {
@@ -339,6 +346,15 @@ export function Toolbar() {
           <Divider />
           <ToolButton icon={<MousePointer2 size={18} />} label="Select" active={tool === 'select'} onClick={pick('select')} />
           {feature('editText') && <ToolButton icon={<TextCursorInput size={18} />} label="Edit Text" active={tool === 'edittext'} onClick={pick('edittext')} />}
+          {feature('editText') && (
+            <ToolButton
+              icon={<Calculator size={18} />}
+              label="Ledger"
+              title="Change amounts of a ledger, cash book or statement: balances and totals update by themselves"
+              active={tool === 'ledger'}
+              onClick={pick('ledger')}
+            />
+          )}
           <ToolButton icon={<Type size={18} />} label="Add Text" active={tool === 'addtext'} onClick={pick('addtext')} />
           <ToolButton icon={<Highlighter size={18} />} label="Highlight" active={tool === 'highlight'} onClick={pick('highlight')} />
           <ToolButton icon={<ImagePlus size={18} />} label="Add Image" onClick={() => imageInput.current?.click()} />

@@ -2,6 +2,7 @@ import type { PageInfo } from '../types/pdf';
 import type { RawTextItem } from '../types/text';
 import { getPdfPage, release, renderPage } from './PdfRenderer';
 import { detectLineStyle, styleFontName, type PagePixels, type ScanWord } from './ScanFontStyle';
+import type { ReadArea } from './Ledger';
 
 /**
  * Text recognition (OCR) for scanned pages, with Tesseract compiled to WebAssembly.
@@ -16,7 +17,7 @@ export const OCR_LANGUAGES: { id: OcrLanguage; label: string }[] = [
   { id: 'eng+hin', label: 'English and Hindi' },
 ];
 
-type Worker = { recognize: (image: unknown, options?: unknown, output?: unknown) => Promise<{ data: any }>; terminate: () => Promise<unknown> };
+export type Worker = { recognize: (image: unknown, options?: unknown, output?: unknown) => Promise<{ data: any }>; terminate: () => Promise<unknown> };
 let active: { lang: OcrLanguage; worker: Promise<Worker> } | null = null;
 let onProgress: ((fraction: number) => void) | null = null;
 
@@ -104,14 +105,21 @@ export async function recognizePage(info: PageInfo, lang: OcrLanguage, progress?
           const font = style ? styleFontName(style) : { realFontName: undefined, generic: 'sans-serif' };
           const lb = line.bbox;
           const base = line.baseline ?? { x0: lb.x0, y0: lb.y1, x1: lb.x1, y1: lb.y1 };
+          // On a tilted page the line box also holds the rise of the line from end to end.
+          const slope = base.x1 === base.x0 ? 0 : (base.y1 - base.y0) / (base.x1 - base.x0);
+          const rise = Math.abs(slope) * (lb.x1 - lb.x0);
+          // The top and bottom of the line's ink at x (they run parallel to the baseline).
+          const topAt = (x: number) => lb.y0 + slope * (x - (slope >= 0 ? lb.x0 : lb.x1));
+          const bottomAt = (x: number) => lb.y1 + slope * (x - (slope >= 0 ? lb.x1 : lb.x0));
           // The line box is tight around the ink: from the tallest letter to the lowest descender,
           // which is close to one font size for ordinary mixed-case text.
-          const fontSize = Math.max(4, (lb.y1 - lb.y0) / k / 0.95);
+          const fontSize = Math.max(4, (lb.y1 - lb.y0 - rise) / k / 0.95);
           for (const word of line.words ?? []) {
             const text = String(word.text ?? '').trim();
             if (!text || (word.confidence ?? 100) < 25) continue;
             const b = word.bbox;
-            const t = base.x1 === base.x0 ? 0 : ((b.x0 + b.x1) / 2 - base.x0) / (base.x1 - base.x0);
+            const mid = (b.x0 + b.x1) / 2;
+            const t = base.x1 === base.x0 ? 0 : (mid - base.x0) / (base.x1 - base.x0);
             const baseline = base.y0 + (base.y1 - base.y0) * t;
             items.push({
               str: text,
@@ -123,8 +131,8 @@ export async function recognizePage(info: PageInfo, lang: OcrLanguage, progress?
               realFontName: font.realFontName,
               generic: font.generic,
               // The real extent of the line's ink plus a margin, so a cover hides every stroke.
-              ascent: Math.max(0.8, (baseline - lb.y0) / k / fontSize + 0.1),
-              descent: -Math.max(0.25, (lb.y1 - baseline) / k / fontSize + 0.1),
+              ascent: Math.max(0.8, (baseline - topAt(mid)) / k / fontSize + 0.1),
+              descent: -Math.max(0.25, (bottomAt(mid) - baseline) / k / fontSize + 0.1),
               angle: 0,
             });
           }
@@ -136,4 +144,94 @@ export async function recognizePage(info: PageInfo, lang: OcrLanguage, progress?
     onProgress = null;
     release(canvas);
   }
+}
+
+/** What was read in one table cell, in view space; null when nothing could be read. */
+export interface CellReading {
+  text: string;
+  x: number;
+  width: number;
+  baseline: number;
+}
+
+/**
+ * Reads the given table cells of a page again, one at a time, as single lines of digits.
+ * A cell alone is read far better than the whole page, where numbers beside a ₹ sign or a
+ * table rule are often skipped (see amountCellsToReread).
+ */
+export async function rereadCells(info: PageInfo, lang: OcrLanguage, areas: ReadArea[], progress?: (fraction: number) => void): Promise<(CellReading | null)[]> {
+  if (!areas.length) return [];
+  const page = await getPdfPage(info);
+  const canvas = await renderPage(page, info, 300 / 72, 1).promise;
+  if (!canvas) return areas.map(() => null);
+  try {
+    const worker = await workerFor(lang);
+    const crop = (r: CropRect) => {
+      const c = document.createElement('canvas');
+      c.width = r.width;
+      c.height = r.height;
+      c.getContext('2d')!.drawImage(canvas, r.left, r.top, r.width, r.height, 0, 0, r.width, r.height);
+      return c;
+    };
+    return await readCells(worker, crop, canvas.width / info.width, [canvas.width, canvas.height], areas, progress);
+  } finally {
+    release(canvas);
+  }
+}
+
+export interface CropRect {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+}
+
+/** The work of rereadCells on any picture: `crop` cuts a cell out of the page picture. */
+export async function readCells(
+  worker: Worker,
+  crop: (r: CropRect) => unknown,
+  k: number,
+  [W, H]: [number, number],
+  areas: ReadArea[],
+  progress?: (fraction: number) => void,
+): Promise<(CellReading | null)[]> {
+  const out: (CellReading | null)[] = [];
+  for (let i = 0; i < areas.length; i++) {
+    const a = areas[i];
+    const left = Math.max(0, Math.round(a.x * k));
+    const top = Math.max(0, Math.round(a.y * k));
+    const rect = { left, top, width: Math.min(W - left, Math.round(a.width * k)), height: Math.min(H - top, Math.round(a.height * k)) };
+    let reading: CellReading | null = null;
+    if (rect.width > 4 && rect.height > 4) {
+      try {
+        const { data } = await worker.recognize(
+          crop(rect),
+          // Single line, digits and their marks only; restored after this call.
+          { tessedit_pageseg_mode: '7', tessedit_char_whitelist: '0123456789,.-' },
+          { blocks: true },
+        );
+        const words = (data.blocks ?? []).flatMap((b: any) => (b.paragraphs ?? []).flatMap((p: any) => (p.lines ?? []).flatMap((l: any) => (l.words ?? []).map((w: any) => ({ w, l })))));
+        // Confidence is no guide with a character list (right readings often score 0); the
+        // ledger's arithmetic decides which readings are kept.
+        const kept = words.filter(({ w }: any) => String(w.text ?? '').trim());
+        if (kept.length) {
+          const x0 = Math.min(...kept.map(({ w }: any) => w.bbox.x0));
+          const x1 = Math.max(...kept.map(({ w }: any) => w.bbox.x1));
+          const line = kept[kept.length - 1].l;
+          const base = line.baseline && line.baseline.y0 > 0 ? (line.baseline.y0 + line.baseline.y1) / 2 : Math.max(...kept.map(({ w }: any) => w.bbox.y1));
+          reading = {
+            text: kept.map(({ w }: any) => String(w.text).trim()).join(' '),
+            x: (left + x0) / k,
+            width: (x1 - x0) / k,
+            baseline: (top + base) / k,
+          };
+        }
+      } catch {
+        reading = null;
+      }
+    }
+    out.push(reading);
+    progress?.((i + 1) / areas.length);
+  }
+  return out;
 }

@@ -61,6 +61,9 @@ export function validateObjects(objects: EditorObject[], pages: PageInfo[], asse
       case 'textedit':
         if (!o.orig.length) problems.push(`A text edit on ${where} lost its original layout.`);
         break;
+      case 'celledit':
+        if (!finite(o.left, o.right, o.baseline, o.fontSize) || o.fontSize <= 0) problems.push(`A changed table cell on ${where} has an invalid position.`);
+        break;
       default:
         if (!finite(o.x, o.y, o.width, o.height)) problems.push(`A ${o.type} on ${where} has an invalid size.`);
     }

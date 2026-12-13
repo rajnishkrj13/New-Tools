@@ -18,6 +18,7 @@ import { cellAt, layoutTable } from '../engines/TableLayout';
 import { getState, useEditorStore } from '../store/documentStore';
 import { liftPageImage, moveObjectToPage } from '../store/imageActions';
 import { cssFont } from '../utils/fontUtils';
+import { CellEditNode } from './CellEditNode';
 import { newId } from '../utils/imageUtils';
 
 /** Draws text runs exactly as the exporter does: alphabetic baseline, fitted to the run width. */
@@ -513,7 +514,7 @@ export function ObjectLayer({ page }: { page: PageInfo }) {
       onTransformEnd: (e: Konva.KonvaEventObject<Event>) => {
         const node = e.target;
         if ('points' in o) return bake(o, node);
-        if (o.type === 'textedit' || o.type === 'highlight') return;
+        if (o.type === 'textedit' || o.type === 'celledit' || o.type === 'highlight') return;
         const sx = node.scaleX();
         const sy = node.scaleY();
         node.scaleX(1);
@@ -532,6 +533,8 @@ export function ObjectLayer({ page }: { page: PageInfo }) {
     switch (o.type) {
       case 'textedit':
         return <TextEditNode key={o.id} o={o} fontVersion={fontVersion} />;
+      case 'celledit':
+        return <CellEditNode key={o.id} o={o} page={page} fontVersion={fontVersion} />;
       case 'imagecut': {
         // Slightly larger than the picture, so its soft edge does not show around the cover.
         const pad = Math.max(0.75, 1.5 / zoom);

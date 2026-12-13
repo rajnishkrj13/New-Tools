@@ -34,7 +34,7 @@ export function objectBounds(o: EditorObject): Rect {
     const y = Math.min(...o.rects.map((r) => r.y));
     return { x, y, width: Math.max(...o.rects.map((r) => r.x + r.width)) - x, height: Math.max(...o.rects.map((r) => r.y + r.height)) - y };
   }
-  if (o.type === 'textedit') return { x: 0, y: 0, width: 0, height: 0 };
+  if (o.type === 'textedit' || o.type === 'celledit') return { x: 0, y: 0, width: 0, height: 0 };
   const height = o.type === 'text' ? layoutTextObject(o).height : o.type === 'table' ? layoutTable(o).height : o.height;
   return { x: o.x, y: o.y, width: o.width, height };
 }

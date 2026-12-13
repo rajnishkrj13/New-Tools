@@ -76,7 +76,7 @@ export function moveObjectToPage(id: string, pageIndex: number, dx = 0, dy = 0) 
   const s = getState();
   const o = s.objects.find((x) => x.id === id);
   const page = s.pages[pageIndex];
-  if (!o || !page || o.type === 'textedit' || o.type === 'imagecut' || o.type === 'highlight') return;
+  if (!o || !page || o.type === 'textedit' || o.type === 'celledit' || o.type === 'imagecut' || o.type === 'highlight') return;
   let patch: Partial<EditorObject>;
   if ('points' in o) {
     patch = { pageIndex, points: o.points.map((v, i) => v + (i % 2 ? dy : dx)) } as Partial<EditorObject>;

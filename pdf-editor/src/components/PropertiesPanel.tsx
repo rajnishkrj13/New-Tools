@@ -621,6 +621,8 @@ export function PropertiesPanel() {
   const extra = useEditorStore((s) => s.extraSelected.length);
   const many = extra > 0 ? selectedObjects().length : 0;
   const hasContent = (selected && !isPageEdit(selected)) || textSel;
+  // The Ledger tool has a panel of its own.
+  if (tool === 'ledger') return null;
 
   return (
     <aside

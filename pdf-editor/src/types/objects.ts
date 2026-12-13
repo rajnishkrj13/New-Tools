@@ -254,7 +254,42 @@ export interface TextEditObject extends BaseObject {
   fontMatch: 'standard' | 'custom' | 'substituted';
 }
 
+/**
+ * A changed cell of a table the PDF already has (a ledger amount, a date). On export the
+ * old glyphs are taken out and the new text is written into the same text operator, in
+ * the PDF's own font; only when that font lacks a character is another font used.
+ */
+export interface CellEditObject extends BaseObject {
+  type: 'celledit';
+  /** Stable name of the cell (page id, column, line). */
+  cell: string;
+  /** What the user typed, for cells they changed; worked-out cells (balances, totals) have none. */
+  input?: string;
+  text: string;
+  /** The cell's text in the PDF and the box of its glyphs; null for a cell that was empty. */
+  orig: { text: string; x: number; right: number; top: number; bottom: number } | null;
+  /** For a cell that was empty: the box of text on the same line whose font is borrowed. */
+  anchor: { x: number; right: number; top: number; bottom: number } | null;
+  baseline: number;
+  /** Box the new text is aligned in (view x). */
+  left: number;
+  right: number;
+  align: TextAlign;
+  fontSize: number;
+  /** PDF.js id of the font (drawn on screen with the font PDF.js loaded), and its look. */
+  fontName: string;
+  realFontName?: string;
+  generic: string;
+  bold: boolean;
+  italic: boolean;
+  color: string;
+  maskColor: string;
+  /** The cell is on a scan: its old digits are part of the picture, so they are covered and the new ones drawn. */
+  scan?: boolean;
+}
+
 export type EditorObject =
+  | CellEditObject
   | TextObject
   | ImageObject
   | BoxShapeObject
@@ -273,7 +308,8 @@ export type EditorObject =
 export type ObjectType = EditorObject['type'];
 
 /** Changes to the page's own content: drawn under everything else and never selected. */
-export const isPageEdit = (o: EditorObject): o is TextEditObject | ImageCutObject => o.type === 'textedit' || o.type === 'imagecut';
+export const isPageEdit = (o: EditorObject): o is TextEditObject | ImageCutObject | CellEditObject =>
+  o.type === 'textedit' || o.type === 'imagecut' || o.type === 'celledit';
 
 /** Value typed into a form field that already exists in the PDF, by field name. */
 export type FormValues = Record<string, string | boolean>;

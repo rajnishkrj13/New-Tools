@@ -23,6 +23,8 @@ import {
   setFillingColor,
   setFontAndSize,
   setGraphicsState,
+  setLineWidth,
+  setStrokingColor,
   setTextMatrix,
   showText,
   PDFRawStream,
@@ -46,15 +48,16 @@ import {
 import type { RawTextItem } from '../types/text';
 import fontkit from '@pdf-lib/fontkit';
 import { isPageEdit } from '../types/objects';
-import type { EditorObject, FormValues, ImageAsset, ImageCutObject, MaskObject, TextEditObject, TextStyle } from '../types/objects';
+import type { CellEditObject, EditorObject, FormValues, ImageAsset, ImageCutObject, MaskObject, TextEditObject, TextStyle } from '../types/objects';
 import { markShapes } from './TextHighlighter';
 import { removeImageOps } from './PdfImages';
 import { layoutTable } from './TableLayout';
 import type { Matrix, PageInfo, Rect } from '../types/pdf';
 import { FLIP_Y, applyMatrix, computeViewTransform, invert, makePageInfo, mul, rotateDeg, translate } from './CoordinateMapper';
-import { FALLBACK_FONT_ID, getFont, hasBundledFont, loadBundledFont } from './FontManager';
+import { FALLBACK_FONT_ID, getFont, hasBundledFont, loadBundledFont, resolvePdfFont } from './FontManager';
 import { layoutTextEdit, layoutTextObject, runStyle, type TextRun } from './TextEditLayout';
-import { removeGlyphsFromContent, type TextOpInfo } from './TextRemover';
+import { editGlyphs, type GlyphInsert, type TextOpInfo } from './TextRemover';
+import { encoderForPageFont, familyFontFor } from './PdfFontCodec';
 import { getShaper, isRightToLeft, needsShaping, type Shaper } from './TextShaper';
 import { annotationRefs, anyCleaning, applyProperties, dropFieldsOfRemovedPages, dropStructureTree, pruneUnreachable, redirectReferences, sanitizeOriginal, type CleanOptions, type DocProps } from './PdfPrivacy';
 import { measureText } from '../utils/fontUtils';
@@ -305,6 +308,10 @@ export async function exportPdf(input: ExportInput): Promise<ExportResult> {
   let removedImages = 0;
   const coveredImagePages = new Set<number>();
   let shapedRuns = 0;
+  /** Changed table cells the PDF's own font could not write. */
+  let cellsInOtherFont = 0;
+  let cellsOnScans = 0;
+  let cellsInFamily = 0;
   let written = 0;
   let formTouched = false;
   const addAnnotation = (pg: PDFPage, dict: PDFDict): PDFRef => {
@@ -349,9 +356,15 @@ export async function exportPdf(input: ExportInput): Promise<ExportResult> {
     // gone from the file (not just hidden). Must happen before anything is drawn on the page.
     const removedMasks = new Set<Rect>();
     const removedCuts = new Set<string>();
+    /** Changed table cells written into the page's own text, and cells whose old glyphs are gone. */
+    const cellsWritten = new Set<string>();
+    const cellsCleared = new Set<string>();
+    /** Font resource of the text each changed cell belongs to. */
+    const cellFonts = new Map<string, string>();
     const edits = list.filter((o): o is TextEditObject => o.type === 'textedit');
     const cuts = list.filter((o): o is ImageCutObject => o.type === 'imagecut');
-    if ((edits.length || cuts.length) && !redactions.length) {
+    const cells = list.filter((o): o is CellEditObject => o.type === 'celledit');
+    if ((edits.length || cuts.length || cells.length) && !redactions.length) {
       let content: Uint8Array | null = null;
       let changed = false;
       try {
@@ -380,16 +393,30 @@ export async function exportPdf(input: ExportInput): Promise<ExportResult> {
           /* the pictures are covered instead */
         }
       }
-      if (content && edits.length && input.analyzeText) {
+      if (content && (edits.length || cells.length) && input.analyzeText) {
         try {
           const masks = edits.flatMap((e) => layoutTextEdit(e).masks);
-          const info = masks.length ? await input.analyzeText(pageIndex) : null;
+          const inserts: GlyphInsert[] = cells.map((c) => ({
+            anchor: cellGlyphBox(c),
+            replace: !!c.orig,
+            // On a scan the page's text is a hidden layer: its old glyphs go, the new text is drawn visibly.
+            text: c.scan ? '' : c.text,
+            left: c.left,
+            right: c.right,
+            align: c.align,
+          }));
+          const info = masks.length || inserts.length ? await input.analyzeText(pageIndex) : null;
           if (info) {
-            const res = removeGlyphsFromContent(content, info, masks);
-            if (!('error' in res) && res.removedGlyphs > 0) {
+            const res = editGlyphs(content, info, masks, inserts, (font) => encoderForPageFont(doc, page, font));
+            if (!('error' in res) && (res.removedGlyphs > 0 || res.inserted.some(Boolean))) {
               content = res.bytes;
               changed = true;
               masks.forEach((m, k) => res.removedPerRect[k] > 0 && removedMasks.add(m));
+              cells.forEach((c, k) => {
+                if (res.removedPerInsert[k] > 0) cellsCleared.add(c.id);
+                if (res.inserted[k]) cellsWritten.add(c.id);
+                if (res.fonts[k]) cellFonts.set(c.id, res.fonts[k]!);
+              });
               removedGlyphs += res.removedGlyphs;
             }
           }
@@ -547,6 +574,58 @@ export async function exportPdf(input: ExportInput): Promise<ExportResult> {
         continue;
       }
       switch (o.type) {
+        case 'celledit': {
+          // Written into the page's own text in its own font: nothing left to draw.
+          if (!o.scan && cellsWritten.has(o.id) && (cellsCleared.has(o.id) || !o.orig)) break;
+          if (o.orig && (o.scan || !cellsCleared.has(o.id))) {
+            // On a scan the old digits are part of the picture: covering them is all there is to do.
+            if (!o.scan) coveredPages.add(pageIndex);
+            const m = cellGlyphBox(o);
+            inView(boxFrame(m), () => page.drawRectangle({ x: 0, y: 0, width: m.width, height: m.height, color: hexToRgb(o.maskColor) }));
+          }
+          if ((!o.scan && cellsWritten.has(o.id)) || !o.text.trim()) break;
+          // The font of the cell lacks a character (subsets keep only the glyphs the document
+          // used): another weight of the same typeface on this page is the closest match.
+          const own = o.scan ? undefined : cellFonts.get(o.id);
+          const family = own ? familyFontFor(doc, page, own, o.text) : null;
+          if (family) {
+            const width = (family.widths.reduce((s, w) => s + w, 0) * o.fontSize) / 1000;
+            const x = o.align === 'right' ? o.right - width : o.align === 'center' ? (o.left + o.right) / 2 - width / 2 : o.left;
+            const color = hexToRgb(o.color);
+            const heavier = family.fakeBold
+              ? [setStrokingColor(color), setLineWidth(o.fontSize * 0.048), setTextRenderingMode(TextRenderingMode.FillAndOutline)]
+              : [];
+            inView(mul(translate(x, o.baseline), FLIP_Y), () =>
+              page.pushOperators(
+                beginText(),
+                setFontAndSize(family.resource, o.fontSize),
+                setFillingColor(color),
+                ...heavier,
+                showText(PDFHexString.of(family.codes.flat().map((b) => b.toString(16).padStart(2, '0')).join(''))),
+                endText(),
+              ),
+            );
+            cellsInFamily++;
+            break;
+          }
+          // No font of the PDF can write it: the bundled Unicode font (or the closest standard one) is used.
+          // On a scan, the standard font closest to the printed type (sans-serif, serif or typewriter).
+          const style: TextStyle = {
+            fontFamily: hasBundledFont() && !o.scan ? FALLBACK_FONT_ID : resolvePdfFont(o.realFontName, o.generic).family,
+            fontSize: o.fontSize, bold: o.bold, italic: o.italic, underline: false, color: o.color, align: o.align, opacity: 1,
+          };
+          const fallbackBefore: boolean = usedFallback;
+          const pieces = await piecesFor(o.text, style, pageIndex);
+          // On a scan a sign such as ₹ in the bundled font is expected (the note says so).
+          if (o.scan) usedFallback = fallbackBefore;
+          if (!pieces) break;
+          const width = pieces.reduce((s, p) => s + p.font.widthOfTextAtSize(p.text, o.fontSize), 0);
+          const x = o.align === 'right' ? o.right - width : o.align === 'center' ? (o.left + o.right) / 2 - width / 2 : o.left;
+          drawRun([1, 0, 0, 1, 0, 0], { text: o.text, x, baseline: o.baseline, width, fontSize: o.fontSize }, pieces, style);
+          if (o.scan) cellsOnScans++;
+          else cellsInOtherFont++;
+          break;
+        }
         case 'textedit': {
           const layout = layoutTextEdit(o);
           const pieces = await Promise.all(layout.runs.map((r) => piecesFor(r.text, o.style, pageIndex)));
@@ -791,13 +870,17 @@ export async function exportPdf(input: ExportInput): Promise<ExportResult> {
     // Words that lie under a redaction are not written (that is what is being hidden).
     const words = (input.ocrText?.[pageIndex] ?? []).filter((w) => !touches({ x: w.x, y: w.baseline - w.fontSize, width: w.width, height: w.fontSize * 1.3 }));
     if (words.length) {
-      const masks = edits.flatMap((e) => layoutTextEdit(e).masks);
+      // Words of changed table cells are left out too: the new value is drawn as real text.
+      const masks = [...edits.flatMap((e) => layoutTextEdit(e).masks), ...cells.filter((c) => c.orig).map(cellGlyphBox)];
       const style: TextStyle = { fontFamily: 'Helvetica', fontSize: 10, bold: false, italic: false, underline: false, color: '#000000', align: 'left', opacity: 1 };
       for (const w of words) {
         const cx = w.x + w.width / 2;
         if (masks.some((m) => cx >= m.x && cx <= m.x + m.width && w.baseline >= m.y && w.baseline <= m.y + m.height + 2)) continue;
         const run: TextRun = { text: w.str, x: w.x, baseline: w.baseline, width: w.width, fontSize: w.fontSize };
+        const fallbackBefore: boolean = usedFallback;
         const pieces = await piecesFor(w.str, style, pageIndex).catch(() => null);
+        // Which font draws invisible text does not matter to anyone: no warning for it.
+        usedFallback = fallbackBefore;
         // A word no font can encode is simply not added to the hidden layer.
         if (!pieces) {
           unsupported.pop();
@@ -814,6 +897,21 @@ export async function exportPdf(input: ExportInput): Promise<ExportResult> {
   }
 
   if (usedFallback) warnings.push('Characters missing from the chosen font were drawn with the bundled Noto Sans font.');
+  if (cellsInFamily) {
+    warnings.push(
+      `${cellsInFamily} changed table cell${cellsInFamily > 1 ? 's use' : ' uses'} another weight of the PDF's own typeface, because the font of ${cellsInFamily > 1 ? 'those cells' : 'that cell'} lacks some digits.`,
+    );
+  }
+  if (cellsOnScans) {
+    notes.push(
+      `${cellsOnScans} changed number${cellsOnScans > 1 ? 's' : ''} on scanned pages ${cellsOnScans > 1 ? 'were' : 'was'} covered with the paper colour and written in the font closest to the scan.`,
+    );
+  }
+  if (cellsInOtherFont) {
+    warnings.push(
+      `${cellsInOtherFont} changed table cell${cellsInOtherFont > 1 ? 's' : ''} could not be written in the PDF's own font (it lacks some characters) and ${cellsInOtherFont > 1 ? 'use' : 'uses'} the closest standard font.`,
+    );
+  }
   if (droppedByRedaction) {
     warnings.push(
       droppedByRedaction + ' line' + (droppedByRedaction > 1 ? 's' : '') + ' of text, pictures or other items that you added overlapped a redaction and were left out, so that nothing under the black boxes stays in the file.',
@@ -962,14 +1060,18 @@ async function applyPageStructure(doc: PDFDocument, input: ExportInput, notes: s
         doc.addPage(copied.get(`${p.source}:${p.srcIndex}`)!.shift()!);
       }
     }
-    // Deleted pages: remove the page object and its content so their text is not left in the file.
+    // Deleted pages: remove the page object and its content so their text is not left in the file,
+    // except content that pages still in the file share (some programs draw a common part once).
     const goneAnnotations = new Set<string>();
+    const contentRefs = (node: PDFDict) => {
+      const contents = node.get(PDFName.of('Contents'));
+      return (contents instanceof PDFArray ? contents.asArray() : [contents]).filter((r): r is PDFRef => r instanceof PDFRef);
+    };
+    const inUse = new Set(doc.getPages().flatMap((pg) => contentRefs(pg.node).map((r) => r.tag)));
     originals.forEach((pg, i) => {
       if (kept.has(i)) return;
       annotationRefs(doc, pg.node).forEach((t) => goneAnnotations.add(t));
-      const contents = pg.node.get(PDFName.of('Contents'));
-      const refs = contents instanceof PDFArray ? contents.asArray() : [contents];
-      for (const r of refs) if (r instanceof PDFRef) doc.context.delete(r);
+      for (const r of contentRefs(pg.node)) if (!inUse.has(r.tag)) doc.context.delete(r);
       doc.context.delete(pg.ref);
     });
     dropFieldsOfRemovedPages(doc, goneAnnotations);
@@ -992,6 +1094,8 @@ function readPageContent(doc: PDFDocument, page: PDFPage): Uint8Array | null {
   const streams = contents instanceof PDFArray ? contents.asArray().map((r) => doc.context.lookup(r)) : [contents];
   const parts: Uint8Array[] = [];
   for (const s of streams) {
+    // A part the file no longer has draws nothing, as in every viewer.
+    if (s === undefined) continue;
     if (!(s instanceof PDFRawStream)) return null;
     parts.push(decodePDFRawStream(s).decode());
   }
@@ -1003,6 +1107,19 @@ function readPageContent(doc: PDFDocument, page: PDFPage): Uint8Array | null {
     out[off++] = 10; // streams are separated by white space
   }
   return out;
+}
+
+/**
+ * Area of the glyphs of a changed table cell (its old text, or the text whose font it
+ * borrows). Only glyph centres inside it count, so it is kept within the line.
+ */
+export function cellGlyphBox(o: CellEditObject): Rect {
+  const b = o.orig ?? o.anchor!;
+  const top = Math.max(b.top, o.baseline - o.fontSize * 0.95);
+  const bottom = Math.min(b.bottom, o.baseline + o.fontSize * 0.3);
+  // Scanned ink is blurred over a pixel or two around the recognised box.
+  const pad = o.scan ? 1 : 0.5;
+  return { x: b.x - pad, y: top, width: b.right - b.x + pad * 2, height: Math.max(1, bottom - top) };
 }
 
 /** Arrow head length (= width) used by both the screen renderer and the exporter. */

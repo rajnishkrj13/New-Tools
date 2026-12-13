@@ -18,7 +18,9 @@ export type Tool =
   | 'textfield'
   | 'checkbox'
   /** Puts the item chosen in the Sign menu wherever you click. */
-  | 'place';
+  | 'place'
+  /** Changes amounts of a ledger table; balances and totals follow. */
+  | 'ledger';
 
 /** One place where the searched text was found. */
 export interface SearchHit {

@@ -11,6 +11,7 @@ import { ProfileDialog } from './components/ProfileDialog';
 import { CombineDialog } from './components/CombineDialog';
 import { SplitDialog } from './components/SplitDialog';
 import { PropertiesPanel } from './components/PropertiesPanel';
+import { LedgerPanel } from './components/LedgerPanel';
 import { Sidebar } from './components/Sidebar';
 import { SignatureEditor } from './components/SignatureEditor';
 import { Toolbar } from './components/Toolbar';
@@ -76,6 +77,7 @@ function Editor() {
         <Sidebar key={`s${docKey}`} />
         <PdfViewer key={`v${docKey}`} />
         <SearchPanel />
+        <LedgerPanel />
         <PropertiesPanel />
         {isDragActive && (
           <div className="pointer-events-none absolute inset-0 z-40 flex items-center justify-center bg-brand-500/10 ring-4 ring-inset ring-brand-500">
