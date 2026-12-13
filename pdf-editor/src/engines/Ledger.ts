@@ -1086,11 +1086,13 @@ function repairScanReadings(rows: LedgerRow[]) {
     const chosen = chain.map((r, i) => opts(r.cells.balance)[best!.pick[i]]);
     chain.forEach((r, i) => {
       set(r, 'balance', chosen[i].text);
-      if (!i) return;
+      // The first line has no balance before it: a reading that starts the book from nothing
+      // (an opening line) is the likely one; when none does, the readings stay as recognised.
+      const before = i ? chosen[i - 1].v : 0;
       let pair: [Opt, Opt] | null = null;
       for (const c of opts(r.cells.credit))
         for (const d of opts(r.cells.debit))
-          if (chosen[i].v - chosen[i - 1].v === best!.sign * (c.v - d.v) && (!pair || c.alt + d.alt < pair[0].alt + pair[1].alt)) pair = [c, d];
+          if (chosen[i].v - before === best!.sign * (c.v - d.v) && (!pair || c.alt + d.alt < pair[0].alt + pair[1].alt)) pair = [c, d];
       if (pair) {
         set(r, 'credit', pair[0].text);
         set(r, 'debit', pair[1].text);

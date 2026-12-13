@@ -657,8 +657,12 @@ describe('scanned ledgers', () => {
     misread('₹45.00', '345.00');
     misread('₹6,435.00', '36,435.00');
     misread('₹1,200.00', '71,200.00');
+    // The first line has no balance before it: the reading that opens the book from nothing.
+    items.find((i) => i.str === '₹5,000.00' && i.x < 400)!.str = '35,000.00';
     const l = detectLedger([pageOf(items, true)])!;
     expect(l.mismatches).toEqual([]);
+    expect(l.rows[0].cells.credit!.text).toBe('₹5,000.00');
+    expect(l.opening).toBe(0);
     expect(l.rows[1].cells.debit!.text).toBe('₹45.00');
     expect(l.rows[3].cells.balance!.text).toBe('₹6,435.00');
     expect(l.rows[4].cells.debit!.text).toBe('₹1,200.00');
