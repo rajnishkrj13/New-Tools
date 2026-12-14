@@ -55,7 +55,7 @@ export const UNIT_GROUPS: UnitGroup[] = [
       { id: 'sqyd', label: 'Square yard / gaj', factor: 0.83612736 },
       { id: 'sqm', label: 'Square metre', factor: 1 },
       { id: 'guntha', label: 'Guntha', factor: 101.17141056, note: '1 guntha = 121 square yards' },
-      { id: 'bigha', label: 'Bigha', factor: 1600 * 0.83612736, note: 'Varies by state; 1,600 square yards used here' },
+      { id: 'bigha', label: 'Bigha', factor: 1600 * 0.83612736, note: 'West Bengal and Assam size, 14,400 sq ft; it differs by state' },
       { id: 'acre', label: 'Acre', factor: 4046.8564224 },
       { id: 'ha', label: 'Hectare', factor: 10000 },
       { id: 'sqkm', label: 'Square kilometre', factor: 1e6 },
@@ -107,6 +107,57 @@ export const UNIT_GROUPS: UnitGroup[] = [
     ],
   },
 ];
+
+/** A bigha as one state, or one part of a state, measures it. */
+export interface BighaSize {
+  id: string;
+  state: string;
+  /** Which bigha, or where in the state it is used; left out when the state has one. */
+  area?: string;
+  /** Square feet in one bigha. */
+  sqft: number;
+  /** How the source puts it. */
+  basis: string;
+  /** The government source of the size. */
+  source: string;
+}
+
+const RAJASTHAN = 'Rajasthan Land Revenue (Land Records) Rules, 1957, Appendix I';
+const PUNJAB = 'Government of Punjab, land measures used in the state (Chief Town Planner, 1986)';
+const GUJARAT = 'Revenue Department, Government of Gujarat (history of land revenue)';
+const SOME_DISTRICTS = 'Some districts use more than one chain; the patwari’s records say which.';
+
+/**
+ * Bigha sizes from state government sources. A size can still differ by district or village,
+ * so the converter also takes the visitor's own size in square feet.
+ */
+export const BIGHA_SIZES: BighaSize[] = [
+  { id: 'west-bengal', state: 'West Bengal', sqft: 14400, basis: '20 katha of 720 sq ft', source: 'Directorate of Registration and Stamp Revenue, West Bengal' },
+  { id: 'assam', state: 'Assam', sqft: 14400, basis: '5 katha, or 100 lessa of 144 sq ft', source: 'Government of Assam (Statistical Handbook; Public Works Department)' },
+  { id: 'bihar-patna', state: 'Bihar', area: 'Patna area', sqft: 20 * 1361, basis: '20 katha of about 1,361 sq ft; the katha is different in other parts of Bihar', source: 'Revenue and Land Reforms Department, Bihar (revenue glossary)' },
+  { id: 'delhi', state: 'Delhi', sqft: 43560 / 4.8, basis: '20 biswa, about 1,008 sq yd; 4 bigha 16 biswa make an acre', source: 'Revenue Department, Government of Delhi' },
+  { id: 'haryana', state: 'Haryana', sqft: 43560 / 4.8, basis: 'Where land is recorded in bigha and biswa: 20 biswa; 4 bigha 16 biswa make an acre', source: 'Haryana land records (HALRIS), units of measurement' },
+  { id: 'punjab-1008', state: 'Punjab', area: 'Fazilka, Ropar and former Patiala, Nabha, Malerkotla states', sqft: 43560 / 4.8, basis: '20 biswa, about 1,008 sq yd; 4 bigha 16 biswa make an acre', source: PUNJAB },
+  { id: 'punjab-3025', state: 'Punjab', area: 'Ludhiana and former Jind state', sqft: 3025 * 9, basis: '20 biswa, 3,025 sq yd; 1 bigha 12 biswa make an acre', source: PUNJAB },
+  { id: 'rajasthan-165', state: 'Rajasthan', area: '165 ft chain (Alwar, Jhunjhunu, Jaipur, Tonk, Sikar)', sqft: 165 * 165, basis: `165 ft × 165 ft; 1 bigha 12 biswa make an acre. ${SOME_DISTRICTS}`, source: RAJASTHAN },
+  { id: 'rajasthan-152', state: 'Rajasthan', area: '152½ ft chain (former Udaipur state areas)', sqft: 152.5 * 152.5, basis: `152½ ft × 152½ ft; 1 bigha 17½ biswa make an acre. ${SOME_DISTRICTS}`, source: RAJASTHAN },
+  { id: 'rajasthan-150', state: 'Rajasthan', area: '150 ft chain (former Karauli, Dholpur, Pratapgarh states)', sqft: 150 * 150, basis: `150 ft × 150 ft; about 1.94 bigha make an acre. ${SOME_DISTRICTS}`, source: RAJASTHAN },
+  { id: 'rajasthan-132', state: 'Rajasthan', area: '132 ft chain (Jodhpur, Barmer, Pali, Nagaur, Bharatpur, Bundi)', sqft: 132 * 132, basis: `132 ft × 132 ft; 2½ bigha make an acre. ${SOME_DISTRICTS}`, source: RAJASTHAN },
+  { id: 'rajasthan-127', state: 'Rajasthan', area: '127½ ft chain (parts of Bikaner, Churu, Ganganagar)', sqft: 127.5 * 127.5, basis: `127½ ft × 127½ ft; about 2.68 bigha make an acre. ${SOME_DISTRICTS}`, source: RAJASTHAN },
+  { id: 'rajasthan-110', state: 'Rajasthan', area: '110 ft chain (former Sikar thikana)', sqft: 110 * 110, basis: `110 ft × 110 ft; 3 bigha 12 biswa make an acre. ${SOME_DISTRICTS}`, source: RAJASTHAN },
+  { id: 'gujarat-16', state: 'Gujarat', area: 'Saurashtra vigha of 16 guntha', sqft: 16 * 1089, basis: '16 guntha of 121 sq yd', source: GUJARAT },
+  { id: 'gujarat-24', state: 'Gujarat', area: 'vigha of 24 guntha (former Gaekwad areas of Saurashtra)', sqft: 24 * 1089, basis: '24 guntha of 121 sq yd', source: GUJARAT },
+  { id: 'uttarakhand', state: 'Uttarakhand', sqft: 82.5 * 82.5, basis: '82½ ft × 82½ ft, 20 biswa; 6 bigha 8 biswa make an acre', source: 'Uttarakhand Academy of Administration (revenue records)' },
+];
+
+/** The size the converter starts with: the same 1,600 square yards it always used. */
+export const DEFAULT_BIGHA = 'west-bengal';
+
+/** The area units with one bigha set to `sqft` square feet (no usable size gives no bigha figures). */
+export function withBigha(group: UnitGroup, sqft: number, note: string): UnitGroup {
+  const factor = sqft > 0 && Number.isFinite(sqft) ? sqft * 0.09290304 : NaN;
+  return { ...group, units: group.units.map((u) => (u.id === 'bigha' ? { ...u, factor, note } : u)) };
+}
 
 export function convert(value: number, from: Unit, to: Unit): number {
   const base = from.toBase ? from.toBase(value) : value * (from.factor ?? 1);

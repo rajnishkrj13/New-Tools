@@ -114,7 +114,7 @@ describe('tool and landing page catalogue', () => {
 
   it('names each compress-PDF-to-a-size page after its limit', () => {
     const sized = LANDING_PAGES.filter((p) => p.opens === 'compress-pdf');
-    expect(sized.length).toBe(4);
+    expect(sized.length).toBe(5);
     for (const t of sized) {
       const kb = Number(t.preset!.kb);
       const label = kb >= 1000 && kb % 1000 === 0 ? `${kb / 1000} MB` : `${kb} KB`;

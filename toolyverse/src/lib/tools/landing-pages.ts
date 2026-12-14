@@ -18,8 +18,53 @@ export const LANDING_PAGES: Tool[] = [
   // ---- Compress to a size ------------------------------------------------------------------------
   {
     ...compress,
+    slug: 'compress-image-to-10kb',
+    updated: '2026-12-14',
+    no: 128,
+    preset: { kb: '10' },
+    name: 'Compress Image to 10 KB',
+    short: 'Shrink a signature or small photo to under 10 KB',
+    title: 'Compress Image to 10 KB Online – Signature & Small Photo',
+    description: 'Reduce a signature or small photo to 10 KB or less for online forms. Resize it to the form’s pixels first for a sharp result. Free, nothing uploaded.',
+    h1: 'Compress an image to 10 KB',
+    intro:
+      '10 KB is the smallest limit you meet on online forms, nearly always for the signature. Choose the image and the tool finds the best quality that still fits in 10 KB; for a clean result, set the pixel size the form asks for first.',
+    steps: ['If the form gives a size in pixels, set it first with Resize Image.', 'Choose the image; the target is already 10 KB.', 'Check the preview and the size in bytes, then download.'],
+    sections: [
+      {
+        h2: 'Why resize before you compress to 10 KB',
+        body: [
+          'A phone photo is thousands of pixels wide, and 10 KB holds only a small picture. On its own the compressor lowers the quality first and then the pixel size, but it stops shrinking at about 500 to 640 pixels on the longest side, because forms rarely want less. Squeezed to 10 KB at that size, a photo turns blotchy.',
+          'So set the pixels the form gives first in [Resize Image](/resize-image), such as 140 × 60 for a signature or 200 × 230 for a photo. At that size 10 KB leaves room for a high quality; the tool shows the quality it used under the result, and above about 45% no blocks show.',
+        ],
+      },
+      {
+        h2: 'A clear signature in 10 KB',
+        list: [
+          'Ink and paper: sign with a black or dark blue pen on plain white paper. Faint ink looks grey and needs more bytes.',
+          'Crop close: an empty margin costs bytes. Use [Crop Image](/crop-image) so the signature fills the picture.',
+          'Shadows: a grey, shadowed page wastes bytes on the background. [Signature Resizer](/signature-resizer) turns it white and sets the pixel size and the KB limits in one go; choose “Other” and type 10 as the largest size.',
+        ],
+      },
+      {
+        h2: 'Is 10 KB the most or the least?',
+        body: [
+          'Read the notification carefully. Some forms want the signature under 10 KB; others, such as RBI recruitment notices, ask for 10 to 20 KB, where 10 KB is the minimum and this page is the wrong one: use [Compress Image to 20 KB](/compress-image-to-20kb). If a file comes out below a minimum, [Increase Image Size in KB](/increase-image-size-in-kb) raises it without changing the picture.',
+        ],
+      },
+    ],
+    faqs: [
+      { q: 'Will the file be exactly 10 KB?', a: 'It will be at most 10,000 bytes, so it passes whether the portal counts a KB as 1,000 or 1,024 bytes. The exact size in bytes is shown under the result.' },
+      { q: 'Why does my photo look blocky at 10 KB?', a: 'It was too big in pixels for 10 KB. Resize it to the size the form gives, for example 200 × 230 pixels, and compress again; the quality shown under the result will be much higher.' },
+      { q: 'Is my signature uploaded anywhere?', a: 'No. The image is compressed inside your browser and saved straight to your device.' },
+    ],
+    related: ['compress-image-to-20kb', 'signature-resizer', 'resize-image', 'increase-image-size-in-kb'],
+    keywords: ['compress image to 10kb', 'reduce photo size to 10kb', 'signature 10kb', 'image 10 kb online', 'resize signature to 10kb'],
+  },
+  {
+    ...compress,
     slug: 'compress-image-to-20kb',
-    updated: '2026-12-08',
+    updated: '2026-12-14',
     no: 33,
     preset: { kb: '20' },
     name: 'Compress Image to 20 KB',
@@ -52,13 +97,53 @@ export const LANDING_PAGES: Tool[] = [
       { q: 'My form says 10 to 20 KB. What if it comes out smaller than 10 KB?', a: 'That happens with very simple images such as a signature on white. [Signature Resizer](/signature-resizer) keeps a signature between both limits and sets its pixels too; for any other image, [Increase Image Size in KB](/increase-image-size-in-kb) brings it up to the minimum.' },
       { q: 'Is my signature uploaded anywhere?', a: 'No. The image is compressed inside your browser and saved straight to your device.' },
     ],
-    related: ['compress-image-to-50kb', 'crop-image', 'resize-image', 'passport-size-photo'],
+    related: ['compress-image-to-10kb', 'compress-image-to-30kb', 'compress-image-to-50kb', 'resize-image', 'passport-size-photo'],
     keywords: ['compress image to 20kb', 'reduce photo size to 20kb', 'signature 20kb', 'image 20 kb online', 'resize signature to 20kb'],
   },
   {
     ...compress,
+    slug: 'compress-image-to-30kb',
+    updated: '2026-12-14',
+    no: 129,
+    preset: { kb: '30' },
+    name: 'Compress Image to 30 KB',
+    short: 'Shrink a photo or signature to under 30 KB',
+    title: 'Compress Image to 30 KB Online – Exam Form Photo & Signature',
+    description: 'Reduce a photo or signature to 30 KB or less for exam and job forms that cap uploads at 30 KB. Best quality that fits, with a preview. Free and private.',
+    h1: 'Compress an image to 30 KB',
+    intro:
+      '30 KB is a common cap on exam and recruitment forms: the CTET bulletin of December 2024, for one, asked for a signature of 3 to 30 KB. Choose your photo or signature and the tool finds the best quality that still fits in 30 KB.',
+    steps: ['Choose the photo or the signature.', 'The target is already 30 KB; change it if your form gives another limit.', 'Check the preview and the size in bytes, then download.'],
+    sections: [
+      {
+        h2: 'What fits in 30 KB',
+        body: [
+          'A passport-size photo of 413 × 531 pixels, which is 3.5 × 4.5 cm at 300 dpi, keeps its size here: the tool only lowers the quality, just enough to fit, and shows the quality it used under the result. Above about 45% the photo looks clean. A signature needs much less, so at 30 KB it stays crisp.',
+          'A full-size phone photo is different: to reach 30 KB the tool reduces its pixels as well as the quality. If the form gives pixel dimensions, set them first in [Resize Image](/resize-image).',
+        ],
+      },
+      {
+        h2: 'Photo and signature for the same form',
+        list: [
+          'Two limits: many forms set one limit for the photo and a smaller one for the signature. Compress each to its own limit; type it in the size box.',
+          'A minimum too: some forms also reject files that are too small, such as a signature under 3 KB. [Increase Image Size in KB](/increase-image-size-in-kb) raises a file that comes out below it.',
+          'The right shape: [Passport Size Photo](/passport-size-photo) crops any photo to the 3.5 × 4.5 cm shape before you compress it.',
+        ],
+        body: ['Every exam sets its own numbers, and they can change from one year to the next, so take them from this year’s notification.'],
+      },
+    ],
+    faqs: [
+      { q: 'My form says 10 to 30 KB. What if the file is smaller than 10 KB?', a: 'That happens with a simple image such as a signature on white paper. [Increase Image Size in KB](/increase-image-size-in-kb) brings it up to the minimum, and [Signature Resizer](/signature-resizer) keeps a signature between both limits in one step.' },
+      { q: 'Is 30 KB counted as 30,000 or 30,720 bytes?', a: 'The tool stays at or under 30,000 bytes, so the file passes either way. The exact size in bytes is shown under the result.' },
+      { q: 'Is my photo uploaded?', a: 'No. It is compressed in your browser and saved straight to your device.' },
+    ],
+    related: ['compress-image-to-20kb', 'compress-image-to-50kb', 'passport-size-photo', 'signature-resizer'],
+    keywords: ['compress image to 30kb', 'reduce photo size to 30kb', 'photo 30kb', 'signature 30kb', 'jpg to 30kb'],
+  },
+  {
+    ...compress,
     slug: 'compress-image-to-50kb',
-    updated: '2026-12-08',
+    updated: '2026-12-14',
     no: 34,
     preset: { kb: '50' },
     name: 'Compress Image to 50 KB',
@@ -92,7 +177,7 @@ export const LANDING_PAGES: Tool[] = [
       { q: 'Can I compress several photos to 50 KB at once?', a: 'One at a time, so you can check each preview. It takes a few seconds per photo.' },
       { q: 'Does it work on my phone?', a: 'Yes. Pick the photo from your gallery or camera; the compressed copy is saved to your downloads.' },
     ],
-    related: ['compress-image-to-20kb', 'compress-image-to-100kb', 'resize-image', 'passport-size-photo'],
+    related: ['compress-image-to-30kb', 'compress-image-to-20kb', 'compress-image-to-100kb', 'resize-image', 'passport-size-photo'],
     keywords: ['compress image to 50kb', 'reduce photo size to 50kb', 'photo 50kb', 'jpg to 50kb', 'image size reduce 50kb'],
   },
   {
@@ -174,7 +259,61 @@ export const LANDING_PAGES: Tool[] = [
   // ---- Compress a PDF to a size --------------------------------------------------------------------
   {
     ...compressPdf,
+    slug: 'compress-pdf-to-50kb',
+    updated: '2026-12-14',
+    no: 130,
+    preset: { kb: '50' },
+    name: 'Compress PDF to 50 KB',
+    short: 'Get a one-page scan under 50 KB',
+    title: 'Compress PDF to 50 KB Online – One-Page Scans, No Upload',
+    description: 'Reduce a scanned certificate or ID proof to a PDF under 50 KB for portals with a strict limit. Best quality that fits; the file stays on your device.',
+    h1: 'Compress a PDF to 50 KB',
+    intro:
+      '50 KB is about the smallest limit portals set for a PDF, and it suits one scanned page: a certificate, an ID card or a caste certificate. Open the PDF and the limit is already set; the tool tries settings from gentle to strong and keeps the sharpest version that fits under 50 KB.',
+    steps: ['Choose the PDF, ideally with only the page the portal asks for.', 'The limit is already 50 KB; change it if the portal gives another size.', 'Press Compress, zoom in to check the small print, then download.'],
+    sections: [
+      {
+        h2: 'What fits in 50 KB',
+        table: {
+          head: ['What the PDF holds', 'Under 50 KB?'],
+          rows: [
+            ['One scanned page in greyscale', 'Usually, with normal-size text still readable'],
+            ['One page scanned in colour, or a phone photo of a page', 'Often, at a lower resolution: zoom in before uploading'],
+            ['Two or more scanned pages', 'Rarely: send only the page that is asked for'],
+            ['A PDF typed in Word, with no photos', 'Often already under 50 KB; if not, its size is fonts and text, which this tool does not reduce'],
+          ],
+        },
+      },
+      {
+        h2: 'How the tool gets a page under 50 KB',
+        body: [
+          'It redraws the JPEG pictures inside the PDF, which is how most scanners and scanning apps store a page, with fewer pixels and a lower quality, one step at a time until the file fits. Text, fonts and drawings stay as they are, and so do pictures stored another way.',
+          'When a page has to go below 900 pixels on its longer side to fit, the tool warns you, because small print on an A4 scan starts to blur there. Zoom in on the result before you upload it.',
+        ],
+      },
+      {
+        h2: 'Scan for 50 KB from the start',
+        list: [
+          'Greyscale: unless the portal asks for colour, scan or photograph the page in grey; that alone saves most of the bytes.',
+          'Resolution: 150 dpi is enough for a printed certificate. More only makes the file bigger before it is shrunk again.',
+          'Crop to the paper: the table around a phone photo of a page costs bytes. Crop the photo with [Crop Image](/crop-image) and make it a PDF with [JPG to PDF](/jpg-to-pdf).',
+          'One page only: if the PDF has a covering letter or extra pages, take out the one that is asked for with [Split PDF](/split-pdf).',
+        ],
+      },
+    ],
+    faqs: [
+      { q: 'Why is 50 KB so hard to reach?', a: 'A colour scan of one A4 page is often 500 KB or more, and 50 KB is a tenth of that or less. It works for one page with few colours. If the tool shows the smallest size it reached and that is still over 50 KB, scan the paper again in greyscale at 150 to 200 dpi.' },
+      { q: 'The portal says the PDF must be at least 50 KB. What then?', a: 'Then 50 KB is the minimum, not the maximum: some portals ask for certificates of 50 to 300 KB. This page is not what you need; if your PDF is smaller than 50 KB, scan the page again at a higher resolution or in colour, so the file comes out larger.' },
+      { q: 'Will the PDF be exactly 50 KB?', a: 'It will be under 50 KB, usually a little under. The limit is counted as 50,000 bytes, so the file passes whether the portal counts a KB as 1,000 or 1,024 bytes.' },
+      { q: 'Is my document uploaded to your server?', a: 'No. The PDF is compressed in your browser and saved straight to your device, so certificates and ID proofs never leave it.' },
+    ],
+    related: ['compress-pdf-to-100kb', 'compress-pdf', 'split-pdf', 'jpg-to-pdf'],
+    keywords: ['compress pdf to 50kb', 'reduce pdf size to 50kb', 'pdf size reduce 50kb', 'pdf 50kb', 'convert pdf to 50kb'],
+  },
+  {
+    ...compressPdf,
     slug: 'compress-pdf-to-100kb',
+    updated: '2026-12-14',
     no: 103,
     preset: { kb: '100' },
     name: 'Compress PDF to 100 KB',
@@ -219,7 +358,7 @@ export const LANDING_PAGES: Tool[] = [
       { q: 'Does it work on a PDF of photos taken with my phone?', a: 'Yes, that is where it works best: phone photos have far more pixels than a page needs, so they shrink a lot.' },
       { q: 'Is my document uploaded to your server?', a: 'No. The PDF is compressed in your browser and saved straight to your device, so certificates and ID proofs never leave it.' },
     ],
-    related: ['compress-pdf-to-200kb', 'compress-pdf', 'split-pdf', 'jpg-to-pdf'],
+    related: ['compress-pdf-to-50kb', 'compress-pdf-to-200kb', 'compress-pdf', 'split-pdf'],
     keywords: ['compress pdf to 100kb', 'reduce pdf size to 100kb', 'pdf size reduce 100kb', 'pdf compressor 100kb', 'convert pdf to 100kb'],
   },
   {
@@ -299,6 +438,7 @@ export const LANDING_PAGES: Tool[] = [
   {
     ...compressPdf,
     slug: 'compress-pdf-to-1mb',
+    updated: '2026-12-14',
     no: 106,
     preset: { kb: '1000' },
     name: 'Compress PDF to 1 MB',
@@ -319,7 +459,7 @@ export const LANDING_PAGES: Tool[] = [
       {
         h2: 'When 1 MB is not the right target',
         list: [
-          'A smaller limit on the portal: use it instead, for example [200 KB](/compress-pdf-to-200kb) or [100 KB](/compress-pdf-to-100kb).',
+          'A smaller limit on the portal: use it instead, for example [200 KB](/compress-pdf-to-200kb), [100 KB](/compress-pdf-to-100kb) or [50 KB](/compress-pdf-to-50kb).',
           'Several files to send together: [merge](/merge-pdf) them, then compress once.',
           'Only a part is needed: take those pages out with [Split PDF](/split-pdf) first; fewer pages leave more room for each.',
         ],

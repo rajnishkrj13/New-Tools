@@ -21,5 +21,7 @@ export const config = {
     '/hindi-compress-image',
     '/hindi-resize-image',
     '/hindi-passport-size-photo',
+    '/hindi-signature-resizer',
+    '/hindi-photo-with-name-and-date',
   ],
 };

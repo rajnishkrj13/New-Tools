@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { checkGstin, gst, gstinCheckChar, r2 } from '../src/lib/calc/gst';
 import { groupIndian, numberToWords } from '../src/lib/calc/words';
-import { UNIT_GROUPS, convert, tidy } from '../src/lib/calc/units';
+import { BIGHA_SIZES, DEFAULT_BIGHA, UNIT_GROUPS, convert, tidy, withBigha } from '../src/lib/calc/units';
 import { changeCase, countText, dateDiff, nextBirthday } from '../src/lib/calc/text';
 
 describe('GST', () => {
@@ -66,6 +66,44 @@ describe('units', () => {
     expect(tidy(convert(100, unit('temperature', 'c'), unit('temperature', 'f')))).toBe('212');
     expect(tidy(convert(1, unit('area', 'acre'), unit('area', 'sqyd')))).toBe('4840');
     expect(tidy(convert(1, unit('area', 'bigha'), unit('area', 'sqyd')))).toBe('1600');
+  });
+
+  it('converts each state bigha as its source states it', () => {
+    const area = UNIT_GROUPS.find((x) => x.id === 'area')!;
+    const acreInBigha = (id: string) => {
+      const b = BIGHA_SIZES.find((x) => x.id === id)!;
+      const g = withBigha(area, b.sqft, '');
+      const u = (k: string) => g.units.find((x) => x.id === k)!;
+      return Number(tidy(convert(1, u('acre'), u('bigha'))));
+    };
+    expect(acreInBigha('west-bengal')).toBeCloseTo(3.025, 6); // 1,600 sq yd, the old default
+    expect(acreInBigha('assam')).toBeCloseTo(3.025, 6);
+    expect(acreInBigha('delhi')).toBeCloseTo(4.8, 6); // 4 bigha 16 biswa
+    expect(acreInBigha('haryana')).toBeCloseTo(4.8, 6);
+    expect(acreInBigha('punjab-1008')).toBeCloseTo(4.8, 6);
+    expect(acreInBigha('punjab-3025')).toBeCloseTo(1.6, 6); // 1 bigha 12 biswa
+    expect(acreInBigha('rajasthan-165')).toBeCloseTo(1.6, 6);
+    expect(acreInBigha('rajasthan-152')).toBeCloseTo(1.873, 3); // 1 bigha 17½ biswa
+    expect(acreInBigha('rajasthan-150')).toBeCloseTo(1.936, 6); // 1 bigha 18 18/25 biswa
+    expect(acreInBigha('rajasthan-132')).toBeCloseTo(2.5, 6);
+    expect(acreInBigha('rajasthan-110')).toBeCloseTo(3.6, 6); // 3 bigha 12 biswa
+    expect(acreInBigha('uttarakhand')).toBeCloseTo(6.4, 6); // 6 bigha 8 biswa
+    expect(acreInBigha('gujarat-16')).toBeCloseTo(2.5, 6); // 40 guntha ÷ 16
+    expect(acreInBigha('bihar-patna')).toBeCloseTo(1.6003, 4);
+  });
+
+  it('starts with the 1,600 square yard bigha and takes a size of your own', () => {
+    const area = UNIT_GROUPS.find((x) => x.id === 'area')!;
+    const start = BIGHA_SIZES.find((b) => b.id === DEFAULT_BIGHA)!;
+    expect(start.sqft).toBe(14400);
+    expect(withBigha(area, start.sqft, '').units.find((u) => u.id === 'bigha')!.factor).toBeCloseTo(area.units.find((u) => u.id === 'bigha')!.factor!, 9);
+    const own = withBigha(area, 6806.25, 'Your size');
+    const u = (k: string) => own.units.find((x) => x.id === k)!;
+    expect(tidy(convert(2, u('bigha'), u('sqft')))).toBe('13612.5');
+    const none = withBigha(area, 0, '');
+    expect(tidy(convert(1, none.units.find((x) => x.id === 'acre')!, none.units.find((x) => x.id === 'bigha')!))).toBe('');
+    expect(new Set(BIGHA_SIZES.map((b) => b.id)).size).toBe(BIGHA_SIZES.length);
+    expect(BIGHA_SIZES.every((b) => b.sqft > 0 && b.source && b.basis)).toBe(true);
   });
 });
 

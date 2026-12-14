@@ -143,7 +143,7 @@ Limits: no Google Search Console data yet, so we do not know which searches alre
 
 | Page | Main searches (India) | Changes |
 |---|---|---|
-| unit-converter | unit converter, bigha to acre (state-wise), gaj to sq ft | Title `Unit Converter – Length, Weight, Area, Bigha & Gaj`, H1 `Unit converter: length, weight, area and more`. Fix the bigha FAQ. New sections: bigha in different states (published values, with a warning that sources and districts differ); what it converts. FAQs: bigha in an acre, guntha in an acre, converting your own state's bigha. |
+| unit-converter | unit converter, bigha to acre (state-wise), gaj to sq ft | Title `Unit Converter – Length, Weight, Area, Bigha & Gaj`, H1 `Unit converter: length, weight, area and more`. Fix the bigha FAQ. New sections: bigha in different states (published values, with a warning that sources and districts differ); what it converts. FAQs: bigha in an acre, guntha in an acre, converting your own state's bigha. Later the same day the converter got a bigha size for each state, and its bigha text was rewritten from state government sources (section 6, item 4). |
 | number-to-words | number to words indian rupees, cheque, paise, lakh to million | H1 `Number to words: amounts in lakh and crore`. New section: lakh, crore, million and billion side by side. FAQs: 1,50,000 in words, paise, lakhs in a million, where the commas go. |
 | age-calculator | age calculator, age by date of birth, as on cut-off date | H1 `Age calculator: exact age from date of birth`. New section: how the age is worked out (with an example). FAQs: born on 29 February, is the last day counted. |
 | case-converter | case converter, capital to small letters | H1 `Case converter: upper, lower, title and more`; description names all eight cases. List adds snake_case, kebab-case and tOGGLE case. FAQs: capital letters to small letters, changing case in Word or Excel. |
@@ -161,14 +161,47 @@ Limits: no Google Search Console data yet, so we do not know which searches alre
 | converters | `Free online converters: units, words, age, text` | 3 FAQs: bigha in square feet, amount in words for a cheque, is what I type sent anywhere. |
 | tally-journal-entry-generator | Keep | Keep (ranks #7 on Bing). |
 
-## 6. Needs your OK (not done)
+## 6. New pages and the bigha state choice (done 14 December 2026)
 
-These are new pages. Each would answer a search people make, but new pages must be worth having on their own, so they wait for your decision:
+These four items first waited for your OK. You asked for all four on 14 December 2026, and they were done that day. Every claim on the new pages was checked against the tool's code, and each new page is linked from the pages around it.
 
-1. **Compress image to 10 KB and 30 KB** (`/compress-image-to-10kb`, `/compress-image-to-30kb`): both are "People also search for" suggestions on the 20 KB and 50 KB searches. Same tool with a preset, like the existing 20/50/100/200 KB pages. Each needs its own real advice (what 10 KB is enough for, signatures and thumb impressions), not a copy.
-2. **Compress PDF to 50 KB** (`/compress-pdf-to-50kb`): Adobe India has this page. The registry test expects exactly four compress-PDF size pages, so the test would change too.
-3. **More Hindi pages** for exam-form tools (signature resizer, photo with name and date): worth researching the Hindi searches first.
-4. **A state choice for bigha in the Unit Converter**: the tool uses one bigha (1,600 square yards). A list of states would answer "bigha to acre in my state" directly, but published values disagree, so it needs a careful source for each state.
+1. **Compress Image to 10 KB** (`/compress-image-to-10kb`, No. 128) **and to 30 KB** (`/compress-image-to-30kb`, No. 129). Compress Image opens with the target already set, as on the 20, 50, 100 and 200 KB pages. Each page has its own advice:
+   - 10 KB: set the pixel size the form asks for first. On its own the tool lowers the quality and then the pixel size, but it stops shrinking at about 500–640 pixels on the longest side, and at that size 10 KB looks blotchy. The page also covers a clear signature in 10 KB, and whether 10 KB is the most or the least a form allows (the RBI asks 10–20 KB for a signature).
+   - 30 KB: what fits in 30 KB (a 413 × 531 photo keeps its size), and a photo and a signature for the same form (the CTET bulletin of December 2024 asks 3–30 KB for the signature).
+   - Linked from: Image tools, Compress Image ("Common size limits"), Resize Image, the 20 KB and 50 KB pages, Signature Resizer and Hindi Compress Image.
+2. **Compress PDF to 50 KB** (`/compress-pdf-to-50kb`, No. 130): what fits in 50 KB, how the tool gets a page there (it redraws only JPEG pictures, and warns when the pages get small), and how to scan for 50 KB from the start. The registry test now expects five compress-PDF size pages. Linked from: PDF tools, Compress PDF (an FAQ and "Often used next"), JPG to PDF, the 100 KB and 1 MB pages, and Hindi Compress PDF.
+3. **Two Hindi pages**: `/hindi-signature-resizer` (No. 131) and `/hindi-photo-with-name-and-date` (No. 132). They are twins of the English pages, with hreflang links both ways and x-default (the English page), in the page head and the sitemap. `src/proxy.ts` lists both, as the tests require. Searches checked first: "सिग्नेचर का साइज कैसे कम करें", "signature ka size kaise kam kare", "photo par naam aur date kaise likhe" and "photo ke niche name aur date kaise likhe". The results were mostly English tool pages, so a Hindi page has room. The tools' buttons are in English, so the Hindi steps name them in English. Linked from Hindi Compress Image, Hindi Passport Size Photo, each other and the footer of every page. The English pages point to them with hreflang only, as the older twin pages do.
+4. **A bigha size for each state in the Unit Converter.** Under Area, a new list, "Size of a bigha", has 16 sizes from 9 states, and "Other: type your own size" for a local size in square feet. Under the list the tool shows how the chosen size is made up and where it comes from, and says that sizes can differ by district and that the tehsil or patwari has the exact figure. The choice is kept in the browser only. The page has a table of all 16 sizes, a list of which Rajasthan districts use which chain, and FAQs on where the sizes come from and on typing your own size. The Converters page's bigha FAQ was updated to match.
+
+Pages whose text or links changed, including their "Often used next" lists, have `updated: '2026-12-14'`, so the sitemap gives them a new lastmod. Google counts changed links as a real change.
+
+**Default kept: 1,600 square yards (14,400 sq ft).** This is the West Bengal and Assam bigha, and the tool now says so. There is no single national bigha, so no other size would be a better default, and keeping it means nobody's results change unless they choose a state.
+
+**Sizes and sources** (state government sources, read 14 December 2026):
+
+| State | Size in the converter | Source |
+|---|---|---|
+| West Bengal | 14,400 sq ft: 20 katha of 720 sq ft | Directorate of Registration and Stamp Revenue, [FAQs](<https://wbregistration.gov.in/(S(xozk0bnonex0gyyblb11d1tl))/Help/FAQs.pdf>). The site's security certificate failed, so its text was read from the search engine's copy. |
+| Assam | 14,400 sq ft: 5 katha; 1 katha is 20 lessa of 144 sq ft | Directorate of Economics and Statistics, [Statistical Hand Book Assam 2012](https://des.assam.gov.in/sites/default/files/swf_utility_folder/departments/ecostat_medhassu_in_oid_3/this_comm/Statistical%20Hand%20Book%20Assam%2C%202012.pdf) (about 0.134 hectare), and the Public Works Department's [Brahmaputra bridge resettlement plan](https://pwdroads.assam.gov.in/sites/default/files/swf_utility_folder/departments/pwd_lipl_in_oid_3/menu/document/resettlement_action_plan_rap_of_brahmaputra_bridge_project.pdf) (katha and lessa). |
+| Bihar | about 27,220 sq ft around Patna: 20 kattha of about 1,361 sq ft | Revenue and Land Reforms Department, [Revenue Glossary](https://biharbhumi.bihar.gov.in/Biharbhumi/CitizenInfoDoc/Revenue%20Glossary%20Terms%20Final%20Approved%20131025.pdf), approved 13 October 2025. It says the kattha differs from region to region, and the page says so too. |
+| Delhi | 9,075 sq ft (about 1,008 sq yd); 4 bigha 16 biswa make an acre | Office of the District Magistrate (South), Revenue Department, [Measurements of land](https://dmsouth.delhi.gov.in/services-offered/). |
+| Haryana | 9,075 sq ft; 4 bigha 16 biswa make an acre | HALRIS land records, [units](https://jamabandi.nic.in/Land%20Records/UnitsNew). This is the bigha used where land is still recorded in bigha and biswa; land of later settlements is recorded in kanal and marla. |
+| Punjab | 9,075 sq ft in Fazilka, Ropar and the former Patiala, Nabha and Malerkotla states; 27,225 sq ft (3,025 sq yd) in Ludhiana and the former Jind state | Chief Town Planner, Punjab, memo of 6 March 1986, annexure "Different scales used in the State of Punjab for the measurement of land" ([PDF](<https://puda.punjab.gov.in/sites/default/files/Misc(1050-67_CTP(Pb)_SP-135_)449.pdf>)). The annexure prints the smaller bigha as 10008.3094 sq yd, a misprint: its own biswa of 50.41547 sq yd gives 1,008.31. |
+| Rajasthan | one chain × one chain, for chains of 165, 152½, 150, 132, 127½ and 110 ft | Rajasthan Land Revenue (Land Records) Rules, 1957, Appendix I ([PDF](https://landrevenue.rajasthan.gov.in/content/dam/landrevenue/revenuedepartment/Rules/Land%20records%20rules,1957%20updated%202023.pdf)), which lists the chains used in each district. Many districts use more than one chain; the page lists them. |
+| Gujarat | 17,424 sq ft: the Saurashtra vigha of 16 guntha; 26,136 sq ft: the vigha of 24 guntha in former Gaekwad areas of Saurashtra (1 guntha = 121 sq yd) | Revenue Department, [history of land revenue](https://revenuedepartment.gujarat.gov.in/history). |
+| Uttarakhand | 6,806.25 sq ft: 82½ ft × 82½ ft; 6 bigha 8 biswa make an acre | Uttarakhand Academy of Administration, [Revenue Records and Arrangement of Holdings](https://uaoa.gov.in/sites/default/files/2025-09/Revenue%20Records%20and%20Arrangement%20of%20Holdings.pdf), page 36. |
+
+**Left out**, because no reliable official state-wide size was found:
+
+- Uttar Pradesh: no official table found; land records (khatauni) are in hectares.
+- Madhya Pradesh: none found; land records are in hectares.
+- Himachal Pradesh: the Agriculture Department's [page](https://agriculture.hp.gov.in/en/production-2/) gives figures that do not agree with each other, and the only other figure found was in a High Court order. No revenue department figure was found.
+- Jharkhand: none found, only sale deeds that mix units.
+- Maharashtra: the state's land records site treats the bigha as a local unit whose size varies, so there is no one state size.
+- Tripura: the official notice could not be opened.
+- Gujarat outside Saurashtra: the revenue department gives no size.
+
+The page names the first four. For all of them, "Other" lets people type the local size in square feet.
 
 ## 7. Problems found in the tools (follow-ups, not SEO text)
 
@@ -178,6 +211,7 @@ These are new pages. Each would answer a search people make, but new pages must 
 4. **Age Calculator and 29 February birthdays.** In a year without 29 February, the age went from "24 years, 11 months, 30 days" on 28 February straight to "25 years, 0 months, 1 day" on 1 March, so no day showed exactly 25 years. **Fixed on 14 December 2026 (commit 464204c):** the age now goes up on 1 March (25 years, 0 months, 0 days), the same day the next birthday is shown. The FAQ says so (`dateDiff` in `src/lib/calc/text.ts`).
 5. **Two category descriptions are a little long**: GST tools (161 characters) and Tally tools (162). Google may cut the last word. Not changed, as they were not part of this plan.
 6. **Age Calculator always wrote plurals**: "1 months", "1 days", and "in 1 days" when the next birthday was tomorrow. **Fixed on 14 December 2026 (commit 1ed5310):** it now writes "1 day", "1 month" and "1 year" (`src/tools/age-calculator.tsx`).
+7. **Share pictures draw Hindi text wrongly.** The picture shown when a page is shared on WhatsApp, X or LinkedIn (`src/app/[slug]/opengraph-image.tsx`, made with `ImageResponse` from `next/og`) puts Hindi letters in the order they are stored, without Hindi text shaping: the ि sign comes after its letter instead of before it, and half letters show the ् sign. "सिग्नेचर" comes out as "सग्ि्नेचर" and "किसी" as "कसिी". Found on 14 December 2026; it affects 10 pages whose heading or line under it has these signs: hindi-pdf-editor, hindi-compress-pdf, hindi-merge-pdf, hindi-jpg-to-pdf, hindi-resize-image, hindi-passport-size-photo, hindi-signature-resizer, hindi-photo-with-name-and-date, hindi-typing-test and hindi-typing-practice. The pages themselves show Hindi correctly. Not fixed: it needs a choice between English text in these pictures and a text-shaping library (a new package).
 
 ## 8. After the next deploy
 
@@ -238,10 +272,33 @@ These are fast because the database is on the same computer. On the live server 
 - Age Calculator: the "how the age is worked out" list ends with a worked example, computed with the tool's own code.
 - Tool behaviour found while writing the text is listed in section 7 (items 3 to 6 are new). Items 1, 3 and 4 were then fixed in a separate session. The tests, type check, lint and build above were run again on the code with those fixes, and the changed pages (Age Calculator, Word Counter, Compress Image and others) were checked again on the production build. Item 6 was fixed after that; the tests, type check and lint pass with it too.
 
+**Second round (section 6), 14 December 2026**, on the final code:
+
+| Check | Result |
+|---|---|
+| `npx vitest run` | 28 test files, 315 tests passed (2 new: each bigha size against how many bigha its source says make an acre; the default; a size you type) |
+| `npx tsc --noEmit` | No errors |
+| `npx eslint` | No problems |
+| `npm run build` | Built with no warnings or errors |
+
+- **Rendered pages** (production build on port 3100): the 5 new pages, 17 changed ones and the home page. JSON-LD parses on all of them, every `@id` resolves, and every FAQ is on the page.
+- The two new Hindi pages have `lang="hi-IN"`. They and their English twins carry hreflang en-IN, hi-IN and x-default (the English page), in the page head and the sitemap.
+- The sitemap has 144 pages (139 + 5). The new and changed pages have lastmod 2026-12-14.
+- Share pictures: every new page has one. The Hindi text in them is drawn wrongly, as on the older Hindi pages (section 7, item 7).
+- **The tools, tried on the production build:**
+  - 10 KB page: the target box shows 10. A 1600 × 1200 test picture came out at 9,703 bytes, 524 × 393 pixels, quality 22% (blotchy, as the page warns); a 200 × 230 picture came out at 9,996 bytes, quality 80%.
+  - 30 KB page: a 413 × 531 picture kept its size, at 29,558 bytes and quality 66%.
+  - 50 KB PDF page: the button reads "Compress to under 50 KB". A one-page scan of 1.1 MB came out at 36 KB (picture redrawn at up to 600 pixels, quality 32%), with the warning to check that small print is readable.
+  - Unit Converter: with 1 acre typed, Rajasthan's 165 ft chain gives 1.6 bigha, Delhi 4.8, and a typed size of 6,806.25 sq ft gives 6.4. "Other" shows the box for your own size, and the choice is saved in the browser.
+  - Fixed during the check: the note under the list showed two full stops after the Rajasthan sizes.
+
 ## 10. Sources
 
 - Google India and Bing India results, 11–14 December 2026 (notes kept with the research).
 - FAQ rich results ended on 7 May 2026: [Search Engine Land](https://searchengineland.com/google-to-no-longer-support-faq-rich-results-476957), [Search Engine Roundtable](https://www.seroundtable.com/google-drops-faq-rich-results-41298.html).
 - TallyPrime's own Excel import: [TallyHelp – Import data using any Excel file](https://help.tallysolutions.com/import-data-using-any-excel-file); PDF bank statements: [TallyHelp – PDF bank statement import](https://help.tallysolutions.com/pdf-bank-statement-import).
-- Bigha by state: [Housing.com](https://housing.com/news/bigha-all-about-land-area-measurement-unit), [Square Yards](https://squareyards.com/blog/1-bigha-in-square-feet), [Kotak](https://www.kotak.com/en/stories-in-focus/loans/home-loan/understanding-bigha-in-india-convert-to-square-feet-acres-and-hectares.html), [Aditya Birla Capital](https://www.adityabirlacapital.com/abc-of-money/what-is-bigha). The sources disagree for some states.
+- Bigha by state: the state government sources in the table in section 6. The first round used Housing.com, Square Yards, Kotak and Aditya Birla Capital, which disagree for some states; the page no longer relies on them.
+- Size limits on forms: [RBI recruitment notice](https://website.rbi.org.in/documents/87730/39016390/RPJECE07012019_AN1.pdf) (signature 10–20 KB at 140 × 60 pixels; photo 20–50 KB), [CTET December 2024 bulletin](https://images.tv9telugu.com/wp-content/uploads/2024/09/ctet-dec2024-17-09-2024.pdf) (signature 3–30 KB; photo 10–100 KB), [ICAI image sizes](https://advit.icaiexam.icai.org/index.php?p=imgsize), [Indian e-visa photo rules](https://indianvisaonline.gov.in/visa/VSS_IMAGE.pdf), [Protean PAN document scanning](https://cms.proteantech.in/articles/pan-card-documents-scanning-uploading-method).
+- Compress PDF to 50 KB: [Adobe India's page](https://www.adobe.com/in/acrobat/online/compress-pdf-50kb.html).
+- Name and date on the photo: questions such as [this one on Careers360](https://www.careers360.com/question-do-we-have-to-give-our-name-and-date-under-photograph) show that people ask whether it is needed; the pages tell them to follow this year's notification.
 - Competitor pages read: image.pi7.org, convert.town/signature-resizer, ilovepdf.com, smallpdf.com/pdf-to-word, gstrecopro.in, labnol.org/upi, governmenttyping.com, numbersinwords.in, embedpdf.com.

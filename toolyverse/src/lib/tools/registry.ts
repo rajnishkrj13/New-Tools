@@ -122,7 +122,7 @@ export const CATEGORIES: Category[] = [
         list: [
           'Change what the PDF says: the [PDF Editor](/pdf-editor) edits existing text, adds text and images, and fills forms.',
           'Sign it: [Sign PDF](/sign-pdf) places a drawn or uploaded signature, initials and the date.',
-          'Too big to email or upload: [Compress PDF](/compress-pdf) shrinks the photos inside it, to a limit if you have one: [100 KB](/compress-pdf-to-100kb), [200 KB](/compress-pdf-to-200kb), [500 KB](/compress-pdf-to-500kb) or [1 MB](/compress-pdf-to-1mb).',
+          'Too big to email or upload: [Compress PDF](/compress-pdf) shrinks the photos inside it, to a limit if you have one: [50 KB](/compress-pdf-to-50kb), [100 KB](/compress-pdf-to-100kb), [200 KB](/compress-pdf-to-200kb), [500 KB](/compress-pdf-to-500kb) or [1 MB](/compress-pdf-to-1mb).',
           'Several files into one: [Merge PDF](/merge-pdf); one file into several: [Split PDF](/split-pdf).',
           'Pages in the wrong order, or pages to remove: [Organize PDF](/organize-pdf) reorders, deletes and extracts pages; [Delete Pages from PDF](/delete-pages-from-pdf) goes straight to removing them.',
           'Pages sideways: [Rotate PDF](/rotate-pdf).',
@@ -161,7 +161,7 @@ export const CATEGORIES: Category[] = [
       {
         h2: 'Which image tool do I need?',
         list: [
-          'Too many KB for a form: [Compress Image](/compress-image), or start from the common limits: [20 KB](/compress-image-to-20kb), [50 KB](/compress-image-to-50kb), [100 KB](/compress-image-to-100kb), [200 KB](/compress-image-to-200kb).',
+          'Too many KB for a form: [Compress Image](/compress-image), or start from the common limits: [10 KB](/compress-image-to-10kb), [20 KB](/compress-image-to-20kb), [30 KB](/compress-image-to-30kb), [50 KB](/compress-image-to-50kb), [100 KB](/compress-image-to-100kb), [200 KB](/compress-image-to-200kb).',
           'Exact pixels or centimetres: [Resize Image](/resize-image).',
           'Passport shape or a square profile picture: [Passport Size Photo](/passport-size-photo) or [Crop Image](/crop-image).',
           'A form photo with your name and the date under it: [Photo with Name and Date](/photo-with-name-and-date).',
@@ -408,7 +408,7 @@ export const CATEGORIES: Category[] = [
       },
     ],
     faqs: [
-      { q: 'How many square feet are in a bigha?', a: 'It depends on the state. The [Unit Converter](/unit-converter) uses 1,600 square yards (14,400 square feet), the size usually given for West Bengal and Assam; published values for Uttar Pradesh, Bihar and the pucca bigha of Rajasthan are nearly twice that. Its page lists common values by state.' },
+      { q: 'How many square feet are in a bigha?', a: 'It depends on the state, and sometimes on the district: 14,400 in West Bengal and Assam, 27,225 where Rajasthan measures with the 165-foot chain, 9,075 in Delhi and Haryana, and about 6,806 in Uttarakhand. In the [Unit Converter](/unit-converter) you choose your state’s size, or type the size used in your village.' },
       { q: 'How do I write an amount in words for a cheque?', a: 'Type it into [Number to Words](/number-to-words) with Rupees chosen: 1,50,000 becomes "Rupees One Lakh Fifty Thousand Only", ready to copy.' },
       { q: 'Is what I type sent anywhere?', a: 'No. Every converter works out the answer in your browser as you type, so nothing you enter leaves your device.' },
     ],
@@ -654,7 +654,7 @@ export const TOOLS: Tool[] = [
       { q: 'Does compression blur the text?', a: 'No. Only photos and scanned page images are reduced; real text is untouched.' },
       {
         q: 'Can I compress a PDF to 100 KB or 200 KB?',
-        a: 'Yes, when most of the size is photos or scans: choose To a size and type the limit, or start from [100 KB](/compress-pdf-to-100kb), [200 KB](/compress-pdf-to-200kb), [500 KB](/compress-pdf-to-500kb) or [1 MB](/compress-pdf-to-1mb). Any other limit, such as 50 KB or 300 KB, can be typed in the same box. If even the smallest setting is too big, keep only the pages that are needed with [Split PDF](/split-pdf), or scan again at a lower resolution.',
+        a: 'Yes, when most of the size is photos or scans: choose To a size and type the limit, or start from [50 KB](/compress-pdf-to-50kb), [100 KB](/compress-pdf-to-100kb), [200 KB](/compress-pdf-to-200kb), [500 KB](/compress-pdf-to-500kb) or [1 MB](/compress-pdf-to-1mb). Any other limit, such as 300 KB, can be typed in the same box. If even the smallest setting is too big, keep only the pages that are needed with [Split PDF](/split-pdf), or scan again at a lower resolution.',
       },
       { q: 'Is the compressed PDF still searchable?', a: 'Yes. Text stays real text, so you can still search, select and copy it, and it prints as sharp as before.' },
       { q: 'Can I compress a password-protected PDF?', a: 'Remove the password first with [Unlock PDF](/unlock-pdf), compress it, and add a password again with [Protect PDF](/protect-pdf) if you need one.' },
@@ -693,7 +693,7 @@ export const TOOLS: Tool[] = [
       },
     ],
     limits: { publicMb: 25, memberMb: 150 },
-    related: ['compress-pdf-to-100kb', 'compress-pdf-to-200kb', 'merge-pdf', 'compress-image'],
+    related: ['compress-pdf-to-50kb', 'compress-pdf-to-100kb', 'compress-pdf-to-200kb', 'merge-pdf', 'compress-image'],
     keywords: ['compress pdf', 'reduce pdf size', 'pdf compressor', 'shrink pdf', 'compress pdf to a specific size', 'reduce pdf size in kb'],
   },
   {
@@ -822,7 +822,7 @@ export const TOOLS: Tool[] = [
         h2: 'Getting the PDF under 100, 200 or 500 KB',
         body: ['Portals often cap the PDF at 100, 200 or 500 KB, and a few phone photos easily make several MB. Make the PDF here first, then shrink it:'],
         list: [
-          'Compress the finished PDF: open it in [Compress PDF](/compress-pdf), choose To a size and type the limit, or start from [100 KB](/compress-pdf-to-100kb), [200 KB](/compress-pdf-to-200kb) or [500 KB](/compress-pdf-to-500kb). It keeps the best quality that fits.',
+          'Compress the finished PDF: open it in [Compress PDF](/compress-pdf), choose To a size and type the limit, or start from [50 KB](/compress-pdf-to-50kb), [100 KB](/compress-pdf-to-100kb), [200 KB](/compress-pdf-to-200kb) or [500 KB](/compress-pdf-to-500kb). It keeps the best quality that fits.',
           'Crop first: cut the table and background away with [Crop Image](/crop-image), so the KB are spent on the document itself.',
           'Only the pages asked for: one clear photo per page is enough, and every extra photo adds KB.',
         ],
@@ -1023,8 +1023,8 @@ export const TOOLS: Tool[] = [
       {
         h2: 'Common size limits for online forms',
         list: [
-          'Photo: often 20 KB to 50 KB in JPG, sometimes up to 100 KB. One click away: [20 KB](/compress-image-to-20kb) and [50 KB](/compress-image-to-50kb).',
-          'Signature: often 10 KB to 20 KB, black or blue ink on a white background.',
+          'Photo: often 20 KB to 50 KB in JPG, sometimes up to 100 KB. One click away: [20 KB](/compress-image-to-20kb), [30 KB](/compress-image-to-30kb) and [50 KB](/compress-image-to-50kb).',
+          'Signature: often 10 KB to 20 KB, black or blue ink on a white background; some forms want it under [10 KB](/compress-image-to-10kb).',
           'Certificates and documents: often 100 KB to 300 KB. See [100 KB](/compress-image-to-100kb) and [200 KB](/compress-image-to-200kb).',
           'Read the form’s own notice: it may also fix the dimensions in pixels, the format and the background colour.',
         ],
@@ -1151,7 +1151,7 @@ export const TOOLS: Tool[] = [
       {
         h2: 'Resizing to a size in KB',
         body: [
-          'Resizing sets the pixels and the KB follow from them. When a form gives both, resize to the pixels here, then bring the file under the KB limit with [Compress Image](/compress-image), or start from the [20 KB](/compress-image-to-20kb), [50 KB](/compress-image-to-50kb), [100 KB](/compress-image-to-100kb) or [200 KB](/compress-image-to-200kb) page. If the file is below a form’s minimum instead, such as 20 KB when 50 KB is asked for, use [Increase Image Size in KB](/increase-image-size-in-kb).',
+          'Resizing sets the pixels and the KB follow from them. When a form gives both, resize to the pixels here, then bring the file under the KB limit with [Compress Image](/compress-image), or start from the [10 KB](/compress-image-to-10kb), [20 KB](/compress-image-to-20kb), [30 KB](/compress-image-to-30kb), [50 KB](/compress-image-to-50kb), [100 KB](/compress-image-to-100kb) or [200 KB](/compress-image-to-200kb) page. If the file is below a form’s minimum instead, such as 20 KB when 50 KB is asked for, use [Increase Image Size in KB](/increase-image-size-in-kb).',
         ],
       },
     ],
@@ -2007,16 +2007,17 @@ export const TOOLS: Tool[] = [
     name: 'Unit Converter',
     short: 'Length, weight, area, volume, temperature and more',
     title: 'Unit Converter – Length, Weight, Area, Bigha & Gaj',
-    description: 'Convert between metric, imperial and Indian units: km, miles, kg, pounds, acres, bigha, gaj, litres, gallons, °C and °F. Instant and free.',
+    description: 'Convert km, miles, kg, pounds, litres, °C and °F, and Indian land units: gaj, guntha, acre and bigha, with the bigha size of your state.',
     h1: 'Unit converter: length, weight, area and more',
-    intro: 'Type a value in any box and every other unit updates. Indian land units (gaj, bigha, guntha) are included with the values most commonly used; bigha varies by state, so its size is shown.',
-    steps: ['Choose what you are measuring.', 'Type a number in any unit.', 'Read the others, or copy one.'],
+    intro: 'Type a value in any box and every other unit updates. Indian land units (gaj, guntha, bigha) are included. A bigha is not the same size everywhere, so choose your state’s size, or type the size used in your village in square feet.',
+    steps: ['Choose what you are measuring.', 'For land in bigha, choose your state’s size of a bigha, or type your own in square feet.', 'Type a number in any unit; every other unit updates.'],
     faqs: [
-      { q: 'How big is a bigha?', a: 'It differs by state. The converter uses 1,600 square yards (14,400 square feet, about 0.33 acre), the size usually given for West Bengal and Assam, and shows this next to the result. The table on this page lists common values in other states.' },
+      { q: 'How big is a bigha?', a: 'It depends on the state, and sometimes on the district. In West Bengal and Assam it is 14,400 square feet (1,600 square yards), the size the converter starts with. Where Rajasthan measures with the 165-foot chain it is 27,225 square feet, in Delhi and Haryana 9,075, and in Uttarakhand about 6,806. The table on this page lists every size the converter offers.' },
       { q: 'How many square feet are in a gaj?', a: 'One square gaj (square yard) is 9 square feet.' },
-      { q: 'How many bigha are in an acre?', a: 'At the 1,600 square yards used here, 3.025 bigha make an acre (4,840 ÷ 1,600). Where the bigha is bigger, as with the pucca bigha of 3,025 square yards in Rajasthan, an acre is only 1.6 bigha.' },
+      { q: 'How many bigha are in an acre?', a: 'It depends on the bigha. An acre is 3.025 bigha at the West Bengal size, 1.6 bigha (1 bigha 12 biswa) where a bigha is 3,025 square yards, 2.5 bigha with Rajasthan’s 132-foot chain, 4 bigha 16 biswa in Delhi and Haryana, and 6 bigha 8 biswa in Uttarakhand.' },
       { q: 'How many guntha are in an acre?', a: '40. A guntha is 121 square yards (1,089 square feet), and an acre is 4,840 square yards.' },
-      { q: 'How do I convert my own state’s bigha?', a: 'Find the local size of a bigha in square feet, from the table on this page or your land records office. Convert your area to square feet here, then divide by that number.' },
+      { q: 'How do I convert my own state’s bigha?', a: 'Choose Area, then pick your state in “Size of a bigha”. If your state or district is not in the list, choose “Other: type your own size” and enter one bigha in square feet; the tehsil or patwari can tell you the size used in your village.' },
+      { q: 'Where do the bigha sizes come from?', a: 'From state government sources: West Bengal’s registration department, Assam’s statistical handbook, Bihar’s revenue glossary, Delhi’s revenue department, Haryana’s land records site, a Punjab government table of land measures, Rajasthan’s Land Records Rules of 1957, Gujarat’s revenue department and the Uttarakhand Academy of Administration. Uttar Pradesh, Madhya Pradesh, Himachal Pradesh and Jharkhand are not listed, because no official state-wide size was found.' },
     ],
     sections: [
       {
@@ -2024,25 +2025,52 @@ export const TOOLS: Tool[] = [
         list: [
           'Gaj: one square yard (about 0.836 square metre); plot sizes in north India are usually given in gaj.',
           'Guntha: 121 square yards, common in Maharashtra, Gujarat and Karnataka; 40 guntha make an acre.',
-          'Bigha: differs from state to state. The converter uses 1,600 square yards and shows this next to the result.',
+          'Bigha: differs from state to state, and in some states from district to district. Choose your state in the converter, or type your own size in square feet; it starts at 14,400 square feet, the West Bengal and Assam size.',
           'Acre and hectare: one hectare is about 2.47 acres.',
         ],
-        body: ['Before buying or selling land, confirm the local value of bigha or other regional units with the land records office, since the same name can mean quite different areas in neighbouring districts.'],
+        body: ['Before buying or selling land, confirm the size of a bigha or other local unit with the tehsil or patwari, since the same name can mean quite different areas in neighbouring districts.'],
       },
       {
         h2: 'How big is a bigha in each state?',
-        body: ['These are values commonly published for each state. Within a state the bigha can still differ from district to district, and sources disagree, so treat them as a guide and check the local value before any land deal.'],
+        body: [
+          'These are the sizes the converter offers, from state government sources. Within a state a bigha can still differ from district to district, or even village to village, so check the figure with the tehsil or patwari before any land deal.',
+          'Not listed: Uttar Pradesh, Madhya Pradesh, Himachal Pradesh and Jharkhand, where no official state-wide size was found. Choose “Other” in the converter and type the local size in square feet.',
+        ],
         table: {
-          head: ['State', 'One bigha, roughly', 'In square yards (gaj)'],
+          head: ['State or area', 'One bigha', 'An acre is'],
           rows: [
-            ['West Bengal, Assam', '14,400 sq ft (used by this converter)', '1,600'],
-            ['Uttar Pradesh', 'about 27,000 sq ft', 'about 3,000'],
-            ['Bihar', 'about 27,220 sq ft', 'about 3,025'],
-            ['Rajasthan (pucca bigha)', '27,225 sq ft', '3,025'],
-            ['Rajasthan (kachha bigha), Gujarat', 'about 17,424 sq ft', 'about 1,936'],
-            ['Punjab', 'about 9,000 sq ft', 'about 1,000'],
+            ['West Bengal', '14,400 sq ft (20 katha of 720 sq ft)', '3.025 bigha'],
+            ['Assam', '14,400 sq ft (5 katha, 100 lessa)', '3.025 bigha'],
+            ['Bihar, Patna area', 'about 27,220 sq ft (20 katha of about 1,361 sq ft)', 'about 1.6 bigha'],
+            ['Delhi', '9,075 sq ft (about 1,008 sq yd)', '4 bigha 16 biswa'],
+            ['Haryana, where land is recorded in bigha', '9,075 sq ft', '4 bigha 16 biswa'],
+            ['Punjab: Fazilka, Ropar, former Patiala, Nabha, Malerkotla', '9,075 sq ft', '4 bigha 16 biswa'],
+            ['Punjab: Ludhiana, former Jind state', '27,225 sq ft (3,025 sq yd)', '1 bigha 12 biswa'],
+            ['Rajasthan, 165 ft chain', '27,225 sq ft', '1 bigha 12 biswa'],
+            ['Rajasthan, 152½ ft chain', '23,256 sq ft', '1 bigha 17½ biswa'],
+            ['Rajasthan, 150 ft chain', '22,500 sq ft', 'about 1.94 bigha'],
+            ['Rajasthan, 132 ft chain', '17,424 sq ft', '2½ bigha'],
+            ['Rajasthan, 127½ ft chain', '16,256 sq ft', 'about 2.68 bigha'],
+            ['Rajasthan, 110 ft chain', '12,100 sq ft', '3 bigha 12 biswa'],
+            ['Gujarat, Saurashtra (vigha of 16 guntha)', '17,424 sq ft', '2½ vigha'],
+            ['Gujarat, former Gaekwad areas of Saurashtra (24 guntha)', '26,136 sq ft', 'about 1.67 vigha'],
+            ['Uttarakhand', 'about 6,806 sq ft (82½ ft × 82½ ft)', '6 bigha 8 biswa'],
           ],
         },
+      },
+      {
+        h2: 'Which chain does a Rajasthan district use?',
+        body: [
+          'Rajasthan’s Land Revenue (Land Records) Rules, 1957 list the measuring chain for each district. One chain by one chain makes a bigha, so a longer chain means a bigger bigha. Some districts use more than one, depending on the former state an area belonged to; the rules name the districts as they were then.',
+        ],
+        list: [
+          '165 ft: Alwar and Jhunjhunu; parts of Jaipur, Tonk, Sawai Madhopur, Sikar, Bikaner, Churu, Ganganagar, Udaipur, Chittorgarh, Kota and Jhalawar.',
+          '152½ ft: parts of Udaipur, Chittorgarh and Bhilwara.',
+          '150 ft: Dholpur; parts of Sawai Madhopur and Chittorgarh.',
+          '132 ft: Bharatpur, Jodhpur, Barmer, Jalore, Pali, Nagaur, Jaisalmer, Sirohi, Dungarpur, Banswara and Bundi; parts of Jaipur, Tonk, Udaipur, Bhilwara, Kota and Jhalawar.',
+          '127½ ft: parts of Bikaner, Churu and Ganganagar.',
+          '110 ft: part of Sikar, the former Sikar thikana.',
+        ],
       },
       {
         h2: 'What it converts',
@@ -2058,7 +2086,7 @@ export const TOOLS: Tool[] = [
       },
     ],
     related: ['number-to-words', 'age-calculator', 'case-converter'],
-    keywords: ['unit converter', 'cm to inches', 'kg to pounds', 'acre to bigha', 'bigha to square feet', 'gaj to square feet'],
+    keywords: ['unit converter', 'cm to inches', 'kg to pounds', 'acre to bigha', 'bigha to square feet', 'bigha size by state', 'bigha in rajasthan', 'gaj to square feet'],
   },
   {
     slug: 'number-to-words',
