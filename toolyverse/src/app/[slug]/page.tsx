@@ -7,6 +7,7 @@ import { Rich, Sections } from '@/components/Sections';
 import { ToolList } from '@/components/ToolList';
 import { getViewer } from '@/lib/auth/session';
 import { SITE } from '@/lib/config';
+import { faqLd, hreflangs, siteLd } from '@/lib/seo';
 import { CONTENT_UPDATED, categoryById, categoryBySlug, categoryPath, toolBySlug, toolNo, toolPath, toolsIn, type Category, type Tool } from '@/lib/tools/registry';
 import { accessFor, allToolStates } from '@/lib/tools/settings';
 import { ToolHost } from '@/tools/ToolHost';
@@ -28,7 +29,7 @@ export async function generateMetadata({ params }: PageProps<'/[slug]'>): Promis
 
 function meta(title: string, description: string, path: string, tool?: Tool): Metadata {
   // A page in two languages points at both versions (hreflang), each naming itself too.
-  const languages = tool?.alternates ? { [tool.lang === 'hi' ? 'hi-IN' : 'en-IN']: path, ...tool.alternates } : undefined;
+  const languages = tool ? hreflangs(tool, path) : undefined;
   return {
     // Google shows about 60 characters: the brand is added only when it still fits.
     title: { absolute: title.length + SITE.name.length + 3 <= 62 ? `${title} | ${SITE.name}` : title },
@@ -72,8 +73,9 @@ function Crumbs({ items }: { items: { name: string; href?: string }[] }) {
   );
 }
 
-const crumbLd = (items: { name: string; href: string }[]) => ({
+const crumbLd = (id: string, items: { name: string; href: string }[]) => ({
   '@type': 'BreadcrumbList',
+  '@id': id,
   itemListElement: items.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: `${SITE.url}${c.href}` })),
 });
 
@@ -81,18 +83,38 @@ async function CategoryPage({ cat }: { cat: Category }) {
   const states = await allToolStates();
   const tools = toolsIn(cat.id).filter((t) => states.get(t.slug)?.enabled);
   const members = new Set(tools.filter((t) => states.get(t.slug)?.access === 'members').map((t) => t.slug));
+  const url = `${SITE.url}${categoryPath(cat)}`;
   return (
     <div className="mx-auto max-w-[1180px] px-4 pt-8 sm:px-6">
+      {/* One connected graph: the page, its breadcrumb, its tools and questions, and the site it belongs to. */}
       <JsonLd
         data={{
           '@context': 'https://schema.org',
           '@graph': [
-            { '@type': 'CollectionPage', name: cat.h1 ?? cat.name, description: cat.description, url: `${SITE.url}${categoryPath(cat)}` },
-            crumbLd([
+            {
+              '@type': 'CollectionPage',
+              '@id': `${url}#webpage`,
+              url,
+              name: cat.h1 ?? cat.name,
+              description: cat.description,
+              inLanguage: 'en-IN',
+              isPartOf: { '@id': `${SITE.url}/#website` },
+              breadcrumb: { '@id': `${url}#breadcrumb` },
+              primaryImageOfPage: { '@type': 'ImageObject', url: `${url}/opengraph-image` },
+              dateModified: cat.updated ?? CONTENT_UPDATED,
+              mainEntity: {
+                '@type': 'ItemList',
+                '@id': `${url}#tools`,
+                numberOfItems: tools.length,
+                itemListElement: tools.map((t, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE.url}${toolPath(t)}`, name: t.name })),
+              },
+            },
+            crumbLd(`${url}#breadcrumb`, [
               { name: 'Home', href: '/' },
               { name: cat.name, href: categoryPath(cat) },
             ]),
-            ...(cat.faqs ? [{ '@type': 'FAQPage', mainEntity: cat.faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1') } })) }] : []),
+            ...(cat.faqs?.length ? [faqLd(`${url}#faq`, `${url}#webpage`, cat.faqs)] : []),
+            ...siteLd(),
           ],
         }}
       />
@@ -147,60 +169,57 @@ async function ToolPage({ tool }: { tool: Tool }) {
   const cat = categoryById.get(tool.category)!;
   const related = tool.related.map((s) => toolBySlug.get(s)!).filter((t) => t && states.get(t.slug)?.enabled);
   const url = `${SITE.url}${toolPath(tool)}`;
+  const inLanguage = tool.lang === 'hi' ? 'hi-IN' : 'en-IN';
+  const updated = tool.updated ?? CONTENT_UPDATED;
   // Big working screens get the full width; the help text stays at reading width.
   const runs = tool.opens ?? tool.slug;
-  // Typing pages also describe the page itself, and leave out FAQPage: Google now shows FAQ results
-  // only for government and health sites, and the typing pages were built after that change.
-  const typing = tool.category === 'typing';
   const wide =['pdf-editor', 'gstr1-to-excel', 'gstr3b-to-excel', 'gstr1-vs-gstr3b', 'gstr2b-merger', 'gstr2b-vs-purchase-register', 'tally-journal-entry-excel', 'excel-to-tally-xml-converter', 'tally-xml-import', 'tally-xml-export', 'tally-xml-converter', 'pdf-to-excel', 'pdf-to-word', 'word-to-excel'].includes(runs);
 
   return (
     <article lang={tool.lang}>
+      {/* One connected graph: the page, the tool it carries, its breadcrumb and questions, and the site.
+          No ratings: there are no real ones to show. */}
       <JsonLd
         data={{
           '@context': 'https://schema.org',
           '@graph': [
             {
+              '@type': 'WebPage',
+              '@id': `${url}#webpage`,
+              url,
+              name: tool.title,
+              description: tool.description,
+              inLanguage,
+              isPartOf: { '@id': `${SITE.url}/#website` },
+              breadcrumb: { '@id': `${url}#breadcrumb` },
+              primaryImageOfPage: { '@type': 'ImageObject', url: `${url}/opengraph-image` },
+              dateModified: updated,
+              mainEntity: { '@id': `${url}#app` },
+            },
+            {
               '@type': 'WebApplication',
+              '@id': `${url}#app`,
               name: tool.name,
               url,
               description: tool.description,
-              applicationCategory: tool.category === 'gst' || tool.category === 'tally' ? 'FinanceApplication' : typing ? 'EducationalApplication' : 'UtilitiesApplication',
+              applicationCategory: tool.category === 'gst' || tool.category === 'tally' ? 'FinanceApplication' : tool.category === 'typing' ? 'EducationalApplication' : 'UtilitiesApplication',
               operatingSystem: 'Any (runs in the browser)',
               browserRequirements: 'Requires JavaScript',
               isAccessibleForFree: true,
-              inLanguage: tool.lang === 'hi' ? 'hi-IN' : 'en-IN',
+              inLanguage,
               screenshot: `${url}/opengraph-image`,
               ...(tool.featureList ? { featureList: tool.featureList } : {}),
-              dateModified: tool.updated ?? CONTENT_UPDATED,
+              dateModified: updated,
               offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' },
               publisher: { '@id': `${SITE.url}/#org` },
             },
-            crumbLd([
+            crumbLd(`${url}#breadcrumb`, [
               { name: 'Home', href: '/' },
               { name: cat.name, href: categoryPath(cat) },
               { name: tool.name, href: toolPath(tool) },
             ]),
-            ...(typing
-              ? [
-                  {
-                    '@type': 'WebPage',
-                    '@id': `${url}#webpage`,
-                    url,
-                    name: tool.title,
-                    description: tool.description,
-                    inLanguage: 'en-IN',
-                    isPartOf: { '@id': `${SITE.url}/#website` },
-                    dateModified: tool.updated ?? CONTENT_UPDATED,
-                    mainEntity: { '@type': 'WebApplication', name: tool.name, url },
-                  },
-                ]
-              : [
-                  {
-                    '@type': 'FAQPage',
-                    mainEntity: tool.faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1') } })),
-                  },
-                ]),
+            ...(tool.faqs.length ? [faqLd(`${url}#faq`, `${url}#webpage`, tool.faqs)] : []),
+            ...siteLd(),
           ],
         }}
       />

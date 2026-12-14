@@ -158,10 +158,11 @@ export const TYPING_PAGES: Tool[] = [
     ...typing,
     slug: 'hindi-typing-test',
     no: 83,
+    updated: '2026-12-14',
     preset: { lang: 'hi', tab: 'test' },
     name: 'Hindi Typing Test',
     short: 'Hindi typing test in Unicode: InScript, phonetic or your own keyboard',
-    title: 'Hindi Typing Test – Unicode, InScript & Phonetic',
+    title: 'Hindi Typing Test – Mangal (Unicode), InScript, Phonetic',
     description: 'Hindi typing test in Unicode Devanagari. Type with InScript, phonetic Roman letters or your own Hindi keyboard, and see WPM and accuracy live. Free.',
     h1: 'Hindi typing test (हिंदी टाइपिंग टेस्ट)',
     intro:
@@ -196,6 +197,7 @@ export const TYPING_PAGES: Tool[] = [
     ],
     faqs: [
       { q: 'Is this test in Unicode or Krutidev?', a: 'Unicode. Krutidev is an older font that draws Hindi letters on top of English keys; text typed in it is not real Hindi to a computer. Unicode Hindi works everywhere: in documents, emails, searches and government portals. See [Krutidev vs Unicode](/krutidev-vs-unicode).' },
+      { q: 'Is this the Mangal font typing test that exams ask for?', a: 'Yes. Exam notices that ask for Hindi typing “in Mangal font” mean Unicode Hindi, and Mangal is the Unicode Hindi font of Windows, so this test matches. Such exams often let you choose InScript or Remington (GAIL) as the layout: InScript is built in here, and Remington works through “My keyboard”.' },
       { q: 'Does it support Remington (GAIL)?', a: 'Not built in. If you have a Remington keyboard program on your computer, choose “My keyboard” and type with it as usual.' },
       { q: 'Can I take the Hindi test on my phone?', a: 'Yes. Choose “My keyboard” and switch your phone keyboard to Hindi, for example Gboard with Hindi added. The built-in InScript and phonetic keyboards need a physical keyboard.' },
     ],
@@ -238,6 +240,7 @@ export const TYPING_PAGES: Tool[] = [
   {
     ...typing,
     slug: 'hindi-typing-practice',
+    updated: '2026-12-14',
     no: 85,
     preset: { lang: 'hi', tab: 'levels' },
     name: 'Hindi Typing Practice',
@@ -262,7 +265,7 @@ export const TYPING_PAGES: Tool[] = [
       },
     ],
     faqs: [
-      { q: 'Which keyboard should I learn for Hindi?', a: 'InScript if you will type Hindi at work or for a government exam that uses Unicode: it is the Indian standard and is built into Windows. Phonetic typing is easiest to start with if you already type English well.' },
+      { q: 'Which keyboard should I learn for Hindi?', a: 'InScript if you will type Hindi at work or for a government exam that uses Unicode, which notices often call Mangal font: it is the Indian standard and is built into Windows. Phonetic typing is easiest to start with if you already type English well.' },
       { q: 'Can I practise Hindi typing without installing anything?', a: 'Yes. The InScript and phonetic keyboards are built into this page; they work on any computer with an ordinary keyboard.' },
     ],
     related: ['hindi-typing-test', 'how-to-type-in-hindi', 'hindi-keyword-typing-practice', 'typing-practice-for-beginners'],
@@ -927,9 +930,9 @@ export const TYPING_PAGES: Tool[] = [
     preset: { lang: 'hi', tab: 'drills', input: 'inscript' },
     name: 'InScript Keyboard Chart',
     short: 'The InScript Hindi layout as a printable chart, with a PDF',
-    title: 'InScript Hindi Keyboard Chart – Printable PDF Layout',
+    title: 'InScript Hindi Keyboard Chart (Mangal) – Printable PDF',
     description: 'The InScript Hindi keyboard layout as a printable chart: every key with and without Shift, plus tips for vowel signs and conjuncts. Free PDF download.',
-    h1: 'InScript Hindi keyboard chart',
+    h1: 'InScript Hindi keyboard chart for Mangal (Unicode)',
     intro:
       'InScript is the standard Hindi keyboard layout in India and the Hindi keyboard built into Windows. This chart shows the Devanagari character on every key, with and without Shift, and you can download it as a PDF to print and keep beside your keyboard. Below it: how the layout is organised, how vowel signs and conjuncts are typed, and exercises with the InScript keyboard built in, so you can practise without installing anything.',
     steps: ['Download and print the chart, or keep this page open.', 'Rest your fingers on the home row: ो े ् ि ु under the left hand, प र क त च under the right.', 'Start with the InScript home row exercise below.', 'Move on to vowel signs and conjuncts, then the Hindi typing test.'],
@@ -964,12 +967,13 @@ export const TYPING_PAGES: Tool[] = [
     ],
     faqs: [
       { q: 'Is InScript the Windows Hindi keyboard?', a: 'Yes. The Hindi keyboard Windows adds by default, called “Hindi Traditional”, is InScript. See [How to Type in Hindi](/how-to-type-in-hindi) to turn it on.' },
+      { q: 'Is this the Mangal keyboard?', a: 'Mangal is a font, not a keyboard: it is the Unicode Hindi font of Windows. Text typed with InScript is Unicode and shows in Mangal, so this is the chart to learn when an exam or office asks for Hindi typing in Mangal font. Some exams also allow Remington (GAIL) with Mangal, which places the letters differently.' },
       { q: 'Can I print the InScript chart?', a: 'Yes. Download the PDF and print it on A4 paper in landscape. It is free to print and to share for practice.' },
       { q: 'Should I learn InScript or Remington?', a: 'InScript for Unicode Hindi at work, and for exams that allow it; Remington if your exam requires it. The [Krutidev vs Unicode](/krutidev-vs-unicode) guide explains why notices name different fonts.' },
     ],
     related: ['how-to-type-in-hindi', 'hindi-typing-practice', 'typing-exercises', 'krutidev-vs-unicode'],
-    keywords: ['inscript keyboard', 'inscript keyboard chart', 'hindi keyboard chart', 'inscript hindi keyboard layout pdf', 'hindi typing keyboard chart', 'inscript layout'],
-    updated: '2026-12-08',
+    keywords: ['inscript keyboard', 'inscript keyboard chart', 'hindi keyboard chart', 'inscript hindi keyboard layout pdf', 'hindi typing keyboard chart', 'inscript layout', 'mangal font keyboard chart'],
+    updated: '2026-12-14',
   },
   {
     ...typing,

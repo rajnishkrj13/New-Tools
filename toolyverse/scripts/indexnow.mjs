@@ -26,7 +26,11 @@ if (!keyFile) {
 const key = keyFile.slice(0, -4);
 
 const xml = await (await fetch(`${base}/sitemap.xml`)).text();
-const entries = [...xml.matchAll(/<url>\s*<loc>([^<]+)<\/loc>(?:\s*<lastmod>([^<]+)<\/lastmod>)?/g)].map((m) => ({ url: m[1], lastmod: m[2] ?? '' }));
+// Each <url> block is read on its own: in pages with two languages the hreflang links come
+// between <loc> and <lastmod>, and pictures add <image:loc> lines.
+const entries = [...xml.matchAll(/<url>([\s\S]*?)<\/url>/g)]
+  .map((m) => ({ url: m[1].match(/<loc>([^<]+)<\/loc>/)?.[1] ?? '', lastmod: m[1].match(/<lastmod>([^<]+)<\/lastmod>/)?.[1] ?? '' }))
+  .filter((e) => e.url);
 const sent = existsSync(stateFile) ? JSON.parse(readFileSync(stateFile, 'utf8')) : {};
 const changed = entries.filter((e) => sent[e.url] !== e.lastmod);
 if (!changed.length) {

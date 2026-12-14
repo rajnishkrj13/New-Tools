@@ -96,6 +96,7 @@ export const EDITOR_PAGES: Tool[] = [
   {
     ...editor,
     slug: 'add-text-to-pdf',
+    updated: '2026-12-14',
     no: 27,
     focus: 'addtext',
     name: 'Add Text to PDF',
@@ -120,6 +121,8 @@ export const EDITOR_PAGES: Tool[] = [
     faqs: [
       { q: 'Can I add text in Hindi?', a: 'Yes. Type or paste Hindi; it is shaped correctly on screen and in the downloaded PDF.' },
       { q: 'Can I change the existing text instead?', a: 'Yes, use Edit Text: click a line of the PDF and type. The old words are replaced, not covered.' },
+      { q: 'Can I add text to a PDF without Adobe Acrobat?', a: 'Yes. Everything happens in your browser: choose Add Text, click where the words should go, type and download. The PDF then opens as usual in Adobe Reader and every other PDF reader.' },
+      { q: 'Can I add text to a PDF on my phone?', a: 'Yes, in Chrome or Safari, with no app to install. Choose Add Text, tap the spot on the page and type; zoom in first for small boxes.' },
       { q: 'Will the added text be selectable and searchable?', a: 'Yes. It is real text in the PDF, so it can be selected, copied and found with search.' },
     ],
     related: ['pdf-editor', 'fill-pdf-form', 'watermark-pdf', 'sign-pdf'],
@@ -128,6 +131,7 @@ export const EDITOR_PAGES: Tool[] = [
   {
     ...editor,
     slug: 'edit-scanned-pdf',
+    updated: '2026-12-14',
     no: 28,
     focus: 'ocr',
     name: 'Edit Scanned PDF',
@@ -158,6 +162,7 @@ export const EDITOR_PAGES: Tool[] = [
       { q: 'Is the scan uploaded for OCR?', a: 'No. The recognition engine runs in your browser; only the engine itself is downloaded the first time.' },
       { q: 'Will the downloaded PDF look the same?', a: 'Yes. The page picture is kept as it is; the recognised words are added as an invisible text layer so the file becomes searchable.' },
       { q: 'Can it read handwriting?', a: 'Printed text works best. Neat handwriting may be partly recognised, but expect mistakes.' },
+      { q: 'Can I convert a scanned PDF to Word?', a: 'Yes, with [PDF to Word](/pdf-to-word): it reads scanned pages with OCR, in English and Indian languages, and gives an editable Word file. This page keeps the file a PDF and makes its text searchable and editable in place.' },
     ],
     related: ['pdf-editor', 'image-to-text', 'compress-pdf', 'redact-pdf'],
     keywords: ['edit scanned pdf', 'ocr pdf', 'scanned pdf to editable', 'hindi ocr pdf', 'make pdf searchable', 'pdf ocr online free'],
@@ -165,6 +170,7 @@ export const EDITOR_PAGES: Tool[] = [
   {
     ...editor,
     slug: 'redact-pdf',
+    updated: '2026-12-14',
     no: 29,
     focus: 'redact',
     name: 'Redact PDF',
@@ -190,6 +196,8 @@ export const EDITOR_PAGES: Tool[] = [
       },
     ],
     faqs: [
+      { q: 'What does it mean to redact a PDF?', a: 'To redact is to remove private details, such as names, account numbers or addresses, before a document is shared. In a PDF the words have to be deleted from the file, not just covered, so that nobody can copy or recover them.' },
+      { q: 'Can I redact a PDF without Acrobat Pro?', a: 'Yes, free and in your browser: mark the text or areas, or use Find and redact, then download. The marked words are removed from the file itself.' },
       { q: 'How is this different from a black rectangle?', a: 'A rectangle only covers the text; it can still be selected or copied. Redaction removes the text and pictures under the box from the file.' },
       { q: 'Can it find all phone numbers or PAN numbers for me?', a: 'Yes. Find and redact looks for emails, phone numbers, PAN, Aadhaar (with its check digit), card numbers or any word, and covers every match.' },
       { q: 'Can I undo a redaction after downloading?', a: 'No, that is the point. Keep your original file if you might need the hidden text again.' },
@@ -258,6 +266,7 @@ export const EDITOR_PAGES: Tool[] = [
   {
     ...editor,
     slug: 'hindi-pdf-editor',
+    updated: '2026-12-14',
     no: 32,
     focus: 'edittext',
     lang: 'hi',
@@ -296,7 +305,7 @@ export const EDITOR_PAGES: Tool[] = [
     faqs: [
       { q: 'क्या यह PDF एडिटर मुफ़्त है?', a: 'हाँ, सभी फ़ीचर मुफ़्त हैं और डाउनलोड किए PDF पर कोई वॉटरमार्क नहीं आता।' },
       { q: 'क्या मैं PDF में पहले से लिखा हिंदी टेक्स्ट बदल सकता हूँ?', a: 'हाँ। Edit Text चुनकर उस लाइन पर क्लिक करें और नया टेक्स्ट लिखें। अगर PDF का फ़ॉन्ट उपलब्ध न हो, तो मिलता-जुलता हिंदी फ़ॉन्ट लगता है।' },
-      { q: 'क्या मोबाइल पर PDF एडिट कर सकते हैं?', a: 'हाँ, किसी भी मोबाइल ब्राउज़र में। बारीक बदलाव के लिए बड़ी स्क्रीन ज़्यादा आसान रहती है।' },
+      { q: 'Mobile se PDF edit kaise kare?', a: 'यह पेज मोबाइल के Chrome या Safari में खोलें और ऊपर के बटन से PDF चुनें। Edit Text पर टैप करें, जिस लाइन को बदलना है उसे छुएँ और लिखें, फिर Download PDF दबाएँ। कोई ऐप नहीं चाहिए; बारीक बदलाव के लिए बड़ी स्क्रीन ज़्यादा आसान रहती है।' },
       { q: 'स्कैन किया हुआ हिंदी PDF कैसे एडिट करें?', a: 'PDF खोलने पर टेक्स्ट पहचानने (OCR) का विकल्प आता है। भाषा में “Hindi” या “English and Hindi” चुनें, फिर टेक्स्ट एडिट करें।' },
       { q: 'क्या मेरी फ़ाइल अपलोड होती है?', a: 'नहीं। फ़ाइल आपके डिवाइस पर ही खुलती और सेव होती है।' },
     ],

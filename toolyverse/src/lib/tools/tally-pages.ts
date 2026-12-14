@@ -83,10 +83,10 @@ export const TALLY_TOOLS: Tool[] = [
     slug: 'excel-to-tally-xml-converter',
     category: 'tally',
     no: 66,
-    updated: '2026-12-08',
+    updated: '2026-12-14',
     name: 'Excel to Tally XML Converter',
     short: 'Turn any Excel or CSV of entries into Tally import XML',
-    title: 'Excel to Tally XML Converter – Free, All Voucher Types',
+    title: 'Excel to Tally XML Converter – TallyPrime & ERP 9, Free',
     description: 'Convert Excel, XLS or CSV entries to Tally XML: match your columns, group rows into vouchers, check debit and credit, and download XML for TallyPrime or ERP 9.',
     h1: 'Excel to Tally XML converter',
     intro:
@@ -442,7 +442,7 @@ export const TALLY_TOOLS: Tool[] = [
     slug: 'bank-statement-to-tally',
     category: 'tally',
     no: 107,
-    updated: '2026-12-10',
+    updated: '2026-12-14',
     name: 'Bank Statement to Tally',
     short: 'Turn a bank statement PDF or Excel into Tally vouchers',
     title: 'Bank Statement to Tally – PDF or Excel to Tally XML',
@@ -507,6 +507,7 @@ export const TALLY_TOOLS: Tool[] = [
     faqs: [
       { q: 'Is my bank statement uploaded?', a: 'No. The statement is read in your browser and the XML is made there. Nothing is sent to our server, which matters for a document with your account number and every transaction on it.' },
       { q: 'Does it connect to Tally?', a: 'No. It makes an XML file, and you import it in Tally yourself (Gateway of Tally → Import → Transactions). It works the same for TallyPrime and Tally.ERP 9.' },
+      { q: 'How is this different from TallyPrime’s own bank statement import?', a: 'Recent TallyPrime releases can import some bank statements themselves. This tool makes a standard Tally XML file instead, so it works with Tally.ERP 9 and every TallyPrime release. It reads PDF, Excel and CSV statements, scanned ones too, checks every balance before anything reaches Tally, and picks each ledger with your own rules. The statement is read in your browser, not uploaded.' },
       { q: 'Where do entries no rule matches go?', a: 'To Suspense A/c, unless you choose another ledger. After importing, open the Suspense ledger in Tally and move each entry to its proper ledger, or add a rule and convert the statement again.' },
       {
         q: 'What if a balance does not match?',

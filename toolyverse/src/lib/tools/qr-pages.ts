@@ -500,6 +500,7 @@ export const QR_PAGES: Tool[] = [
     ...qr,
     slug: 'upi-qr-code-generator',
     no: 53,
+    updated: '2026-12-14',
     preset: { type: 'upi' },
     name: 'UPI QR Code Generator',
     short: 'Payment QR for GPay, PhonePe, Paytm and BHIM',
@@ -536,6 +537,7 @@ export const QR_PAGES: Tool[] = [
     faqs: [
       { q: 'Which apps can scan this UPI QR code?', a: 'Any UPI app: Google Pay, PhonePe, Paytm, BHIM, Amazon Pay, WhatsApp Pay and bank apps.' },
       { q: 'Is there any fee?', a: 'No. Making the code is free, and the UPI payments themselves go directly from the customer’s bank to yours; Toolyverse never touches them.' },
+      { q: 'What is a UPI ID, and how is this different from a merchant QR?', a: 'A UPI ID, also called a VPA (virtual payment address), is the address payments are sent to, such as shopname@okaxis; your UPI app shows it on your profile. This page puts that UPI ID, your name and any amount into a standard UPI QR code that every UPI app can scan. A merchant QR from a bank or payment app is made for a merchant account, which can come with extras such as a sound box and settlement reports; this code simply sends the money to the UPI ID inside it.' },
       { q: 'Is my UPI ID safe to share in a QR code?', a: 'Yes. A UPI ID only lets people send you money. Never share your UPI PIN; no genuine payment ever needs it to receive money.' },
       { q: 'What is the maximum amount?', a: 'You can set up to ₹1,00,000, the usual UPI limit for a payment like this. Leave the amount empty to let the payer type it.' },
     ],
