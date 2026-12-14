@@ -9,6 +9,8 @@ const parse = (s: string) => {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
   return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : null;
 };
+/** "1 day" but "0 days" and "2 days". */
+const unit = (n: number, word: string) => (n === 1 ? word : `${word}s`);
 
 export default function AgeCalculator() {
   const [birth, setBirth] = useState('2000-01-01');
@@ -37,14 +39,15 @@ export default function AgeCalculator() {
         {d && nb ? (
           <>
             <p className="display text-[2.3rem] leading-tight">
-              {d.years} <span className="text-ink-3">years</span> {d.months} <span className="text-ink-3">months</span> {d.days} <span className="text-ink-3">days</span>
+              {d.years} <span className="text-ink-3">{unit(d.years, 'year')}</span> {d.months} <span className="text-ink-3">{unit(d.months, 'month')}</span> {d.days}{' '}
+              <span className="text-ink-3">{unit(d.days, 'day')}</span>
             </p>
             <dl className="mt-5 grid gap-x-8 gap-y-2 font-mono text-[0.95rem] sm:grid-cols-2">
               {[
                 ['Total months', n.format(d.totalMonths)],
                 ['Total weeks', n.format(d.totalWeeks)],
                 ['Total days', n.format(d.totalDays)],
-                ['Next birthday', `${nb.date.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}, ${nb.weekday} (${nb.days ? `in ${nb.days} days` : 'today'})`],
+                ['Next birthday', `${nb.date.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}, ${nb.weekday} (${nb.days ? `in ${nb.days} ${unit(nb.days, 'day')}` : 'today'})`],
               ].map(([k, v]) => (
                 <div key={k} className="flex justify-between gap-4 border-b border-dashed border-rule-2 py-1.5">
                   <dt className="text-ink-2">{k}</dt>
