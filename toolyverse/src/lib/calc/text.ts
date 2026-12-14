@@ -41,7 +41,9 @@ export function changeCase(text: string, mode: CaseMode): string {
 export function countText(text: string) {
   const graphemes =
     typeof Intl !== 'undefined' && 'Segmenter' in Intl ? [...new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(text)].length : [...text].length;
-  const words = text.match(/[\p{L}\p{N}\p{M}][\p{L}\p{N}\p{M}'’.-]*/gu)?.length ?? 0;
+  // A word runs on through letters, digits, marks, apostrophes, dots and hyphens. A comma joins
+  // only two digits, so 1,250 and 12,34,567 are one word each while one,two stays two.
+  const words = text.match(/[\p{L}\p{N}\p{M}](?:[\p{L}\p{N}\p{M}'’.-]|(?<=\p{Nd}),(?=\p{Nd}))*/gu)?.length ?? 0;
   const sentences = text.split(/[.!?।]+(?:\s|$)/u).filter((s) => /[\p{L}\p{N}]/u.test(s)).length;
   const paragraphs = text.split(/\n\s*\n/).filter((p) => p.trim()).length;
   const noSpaces = text.replace(/\s/g, '');
@@ -56,10 +58,13 @@ export function dateDiff(a: Date, b: Date) {
   // Whole calendar months first; a later day of month than b's does not complete the month.
   let total = (b.getFullYear() - a.getFullYear()) * 12 + (b.getMonth() - a.getMonth());
   if (b.getDate() < a.getDate()) total -= 1;
-  // The anchor is a + total months, kept inside the month (31 Jan + 1 month = 28/29 Feb).
+  // The anchor is a + total months, kept inside the month (31 Jan + 1 month = 28/29 Feb). Whole
+  // years from 29 February are the exception: in a year without one the birthday is 1 March, as in
+  // nextBirthday, so the age turns on 1 March (25 years 0 days, not 25 years 1 day).
   const y = a.getFullYear() + Math.floor((a.getMonth() + total) / 12);
   const m = (a.getMonth() + total) % 12;
-  const anchor = new Date(y, m, Math.min(a.getDate(), new Date(y, m + 1, 0).getDate()));
+  const last = new Date(y, m + 1, 0).getDate();
+  const anchor = m === a.getMonth() && a.getDate() > last ? new Date(y, m + 1, 1) : new Date(y, m, Math.min(a.getDate(), last));
   const days = Math.round((utc(b) - utc(anchor)) / 864e5);
   const totalDays = Math.round((utc(b) - utc(a)) / 864e5);
   return { years: Math.floor(total / 12), months: total % 12, days, totalDays, totalWeeks: Math.floor(totalDays / 7), totalMonths: total };

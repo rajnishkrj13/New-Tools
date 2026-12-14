@@ -28,7 +28,9 @@ export default function CompressImage(props: ToolProps) {
         const bitmap = await loadBitmap(file);
         let r;
         if (mode === 'target') {
-          const target = Number(kb) * 1024;
+          // A KB is counted as 1,000 bytes, as in Compress PDF and Signature Resizer: 20 KB means at most
+          // 20,000 bytes, so the file passes whether the portal counts a KB as 1,000 or 1,024 bytes.
+          const target = Math.floor(Number(kb) * 1000);
           if (!(target > 0)) throw new Error('Enter a target size in KB.');
           r = await squeeze(bitmap, format, target, shrink);
         } else {
@@ -103,6 +105,7 @@ export default function CompressImage(props: ToolProps) {
               </div>
             ))}
           </dl>
+          {result && <p className="mt-2 text-[0.85rem] text-ink-3">{result.blob.size.toLocaleString('en-IN')} bytes</p>}
           {busy && <Spinner text="Compressing…" />}
           {error && <Notice tone="bad">{error}</Notice>}
           {result && !result.reached && <Notice tone="warn">Could not get under {kb} KB at this size. Tick “Also reduce dimensions”, or choose a larger target.</Notice>}

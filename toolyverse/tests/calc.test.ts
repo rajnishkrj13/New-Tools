@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { checkGstin, gst, gstinCheckChar, r2 } from '../src/lib/calc/gst';
 import { groupIndian, numberToWords } from '../src/lib/calc/words';
 import { UNIT_GROUPS, convert, tidy } from '../src/lib/calc/units';
-import { changeCase, countText, dateDiff } from '../src/lib/calc/text';
+import { changeCase, countText, dateDiff, nextBirthday } from '../src/lib/calc/text';
 
 describe('GST', () => {
   it('adds and removes GST', () => {
@@ -84,8 +84,44 @@ describe('text', () => {
     expect(c.sentences).toBe(3);
   });
 
+  it('counts a number written with commas as one word', () => {
+    expect(countText('1,250').words).toBe(1);
+    expect(countText('12,34,567').words).toBe(1);
+    expect(countText('₹1,250.50 and 12,34,567 rupees').words).toBe(4);
+    expect(countText('१,२५० रुपये').words).toBe(2);
+    // A comma between letters, or one followed by a space, still separates words.
+    expect(countText('one,two').words).toBe(2);
+    expect(countText('Pages 1, 2, 3').words).toBe(4);
+    expect(countText('1,250, 300').words).toBe(2);
+    expect(countText('a1,b2').words).toBe(2);
+  });
+
   it('measures age in calendar terms', () => {
     expect(dateDiff(new Date(2000, 0, 31), new Date(2000, 2, 1))).toMatchObject({ years: 0, months: 1, days: 1, totalDays: 30 });
     expect(dateDiff(new Date(1990, 5, 15), new Date(2026, 10, 16))).toMatchObject({ years: 36, months: 5, days: 1 });
+  });
+
+  it('keeps month ends inside the month', () => {
+    expect(dateDiff(new Date(2001, 0, 31), new Date(2001, 1, 28))).toMatchObject({ years: 0, months: 0, days: 28 });
+    expect(dateDiff(new Date(2001, 0, 31), new Date(2001, 2, 1))).toMatchObject({ years: 0, months: 1, days: 1 });
+    expect(dateDiff(new Date(2000, 0, 31), new Date(2000, 1, 29))).toMatchObject({ years: 0, months: 0, days: 29 });
+    expect(dateDiff(new Date(2001, 2, 31), new Date(2001, 4, 1))).toMatchObject({ years: 0, months: 1, days: 1 });
+  });
+
+  it('turns a 29 February birthday on 1 March in other years, as the next birthday does', () => {
+    const born = new Date(2000, 1, 29);
+    expect(dateDiff(born, new Date(2025, 1, 28))).toMatchObject({ years: 24, months: 11, days: 30, totalMonths: 299 });
+    expect(dateDiff(born, new Date(2025, 2, 1))).toMatchObject({ years: 25, months: 0, days: 0, totalMonths: 300, totalDays: 9132 });
+    expect(dateDiff(born, new Date(2025, 2, 2))).toMatchObject({ years: 25, months: 0, days: 1 });
+    expect(dateDiff(born, new Date(2025, 2, 28))).toMatchObject({ years: 25, months: 0, days: 27 });
+    expect(dateDiff(born, new Date(2025, 2, 29))).toMatchObject({ years: 25, months: 1, days: 0 });
+    // In a leap year the birthday is 29 February itself.
+    expect(dateDiff(born, new Date(2028, 1, 29))).toMatchObject({ years: 28, months: 0, days: 0 });
+    expect(dateDiff(born, new Date(2028, 2, 1))).toMatchObject({ years: 28, months: 0, days: 1 });
+    // On the day the next birthday is shown, the age is whole years.
+    for (let year = 2001; year <= 2030; year++) {
+      const next = nextBirthday(born, new Date(year, 0, 15));
+      expect(dateDiff(born, next.date), String(year)).toMatchObject({ years: year - 2000, months: 0, days: 0 });
+    }
   });
 });
