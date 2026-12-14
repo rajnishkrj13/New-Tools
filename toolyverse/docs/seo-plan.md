@@ -177,7 +177,7 @@ These are new pages. Each would answer a search people make, but new pages must 
 3. **Word Counter counted "1,250" as two words.** A comma ended a word, so numbers written with commas counted double (Microsoft Word counts them as one). **Fixed on 14 December 2026 (commit 464204c):** a comma between two digits now stays inside the word, so 1,250 and 12,34,567 are one word each, while one,two is still two. The FAQ says so (`countText` in `src/lib/calc/text.ts`).
 4. **Age Calculator and 29 February birthdays.** In a year without 29 February, the age went from "24 years, 11 months, 30 days" on 28 February straight to "25 years, 0 months, 1 day" on 1 March, so no day showed exactly 25 years. **Fixed on 14 December 2026 (commit 464204c):** the age now goes up on 1 March (25 years, 0 months, 0 days), the same day the next birthday is shown. The FAQ says so (`dateDiff` in `src/lib/calc/text.ts`).
 5. **Two category descriptions are a little long**: GST tools (161 characters) and Tally tools (162). Google may cut the last word. Not changed, as they were not part of this plan.
-6. **Age Calculator always writes plurals**: "1 months", "1 days", and "in 1 days" when the next birthday is tomorrow (`src/tools/age-calculator.tsx`, lines 40 and 47). Not fixed yet.
+6. **Age Calculator always wrote plurals**: "1 months", "1 days", and "in 1 days" when the next birthday was tomorrow. **Fixed on 14 December 2026 (commit 1ed5310):** it now writes "1 day", "1 month" and "1 year" (`src/tools/age-calculator.tsx`).
 
 ## 8. After the next deploy
 
@@ -191,7 +191,7 @@ These are new pages. Each would answer a search people make, but new pages must 
 
 ## 9. Checks after the changes
 
-All changes in sections 4 and 5 were applied on 14 December 2026. Every changed tool and category carries `updated: '2026-12-14'`, so the sitemap gives Google and Bing a new date for exactly those pages. The changes are in commit 2577888 (SEO) and 464204c (the tool fixes in section 7), pushed to main on 14 December 2026.
+All changes in sections 4 and 5 were applied on 14 December 2026. Every changed tool and category carries `updated: '2026-12-14'`, so the sitemap gives Google and Bing a new date for exactly those pages. The changes are in commit 2577888 (SEO), and 464204c and 1ed5310 (the tool fixes in section 7), pushed to main on 14 December 2026.
 
 **Tests and build** (in `toolyverse`):
 
@@ -236,7 +236,7 @@ These are fast because the database is on the same computer. On the live server 
 - Resize Image table: passport size, US visa and the 4 × 6 inch print, at 200 and 300 DPI. A signature row was left out: there is no single standard signature size.
 - Number to Words: its FAQ on the largest number was wrong ("99,99,99,99,99,99,999 … up to the trillions"). The tool takes 18 digits and goes up to quadrillions; the answer now says so.
 - Age Calculator: the "how the age is worked out" list ends with a worked example, computed with the tool's own code.
-- Tool behaviour found while writing the text is listed in section 7 (items 3 to 6 are new). Items 1, 3 and 4 were then fixed in a separate session. The tests, type check, lint and build above were run again on the code with those fixes, and the changed pages (Age Calculator, Word Counter, Compress Image and others) were checked again on the production build.
+- Tool behaviour found while writing the text is listed in section 7 (items 3 to 6 are new). Items 1, 3 and 4 were then fixed in a separate session. The tests, type check, lint and build above were run again on the code with those fixes, and the changed pages (Age Calculator, Word Counter, Compress Image and others) were checked again on the production build. Item 6 was fixed after that; the tests, type check and lint pass with it too.
 
 ## 10. Sources
 
