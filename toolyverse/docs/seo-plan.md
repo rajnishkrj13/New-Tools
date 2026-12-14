@@ -172,10 +172,10 @@ These are new pages. Each would answer a search people make, but new pages must 
 
 ## 7. Problems found in the tools (follow-ups, not SEO text)
 
-1. **Compress Image counted a KB as 1,024 bytes.** "Compress image to 20 KB" could return up to 20,480 bytes, which a portal that counts 1 KB as 1,000 bytes sees as "20.4 KB" and rejects. **Fixed on 14 December 2026 (not committed yet):** it now counts 1 KB as 1,000 bytes, like Compress PDF, Signature Resizer and Increase Image Size, so the file passes either way. It also shows the exact size in bytes (`src/tools/compress-image.tsx`).
+1. **Compress Image counted a KB as 1,024 bytes.** "Compress image to 20 KB" could return up to 20,480 bytes, which a portal that counts 1 KB as 1,000 bytes sees as "20.4 KB" and rejects. **Fixed on 14 December 2026 (commit 464204c):** it now counts 1 KB as 1,000 bytes, like Compress PDF, Signature Resizer and Increase Image Size, so the file passes either way. It also shows the exact size in bytes (`src/tools/compress-image.tsx`).
 2. **Word Counter** works out speaking time but does not show it. Either show it, or leave the page text as it is now (it no longer claims it).
-3. **Word Counter counted "1,250" as two words.** A comma ended a word, so numbers written with commas counted double (Microsoft Word counts them as one). **Fixed on 14 December 2026 (not committed yet):** a comma between two digits now stays inside the word, so 1,250 and 12,34,567 are one word each, while one,two is still two. The FAQ says so (`countText` in `src/lib/calc/text.ts`).
-4. **Age Calculator and 29 February birthdays.** In a year without 29 February, the age went from "24 years, 11 months, 30 days" on 28 February straight to "25 years, 0 months, 1 day" on 1 March, so no day showed exactly 25 years. **Fixed on 14 December 2026 (not committed yet):** the age now goes up on 1 March (25 years, 0 months, 0 days), the same day the next birthday is shown. The FAQ says so (`dateDiff` in `src/lib/calc/text.ts`).
+3. **Word Counter counted "1,250" as two words.** A comma ended a word, so numbers written with commas counted double (Microsoft Word counts them as one). **Fixed on 14 December 2026 (commit 464204c):** a comma between two digits now stays inside the word, so 1,250 and 12,34,567 are one word each, while one,two is still two. The FAQ says so (`countText` in `src/lib/calc/text.ts`).
+4. **Age Calculator and 29 February birthdays.** In a year without 29 February, the age went from "24 years, 11 months, 30 days" on 28 February straight to "25 years, 0 months, 1 day" on 1 March, so no day showed exactly 25 years. **Fixed on 14 December 2026 (commit 464204c):** the age now goes up on 1 March (25 years, 0 months, 0 days), the same day the next birthday is shown. The FAQ says so (`dateDiff` in `src/lib/calc/text.ts`).
 5. **Two category descriptions are a little long**: GST tools (161 characters) and Tally tools (162). Google may cut the last word. Not changed, as they were not part of this plan.
 6. **Age Calculator always writes plurals**: "1 months", "1 days", and "in 1 days" when the next birthday is tomorrow (`src/tools/age-calculator.tsx`, lines 40 and 47). Not fixed yet.
 
@@ -191,7 +191,7 @@ These are new pages. Each would answer a search people make, but new pages must 
 
 ## 9. Checks after the changes
 
-All changes in sections 4 and 5 were applied on 14 December 2026. Every changed tool and category carries `updated: '2026-12-14'`, so the sitemap gives Google and Bing a new date for exactly those pages. Nothing is committed yet.
+All changes in sections 4 and 5 were applied on 14 December 2026. Every changed tool and category carries `updated: '2026-12-14'`, so the sitemap gives Google and Bing a new date for exactly those pages. The changes are in commit 2577888 (SEO) and 464204c (the tool fixes in section 7), pushed to main on 14 December 2026.
 
 **Tests and build** (in `toolyverse`):
 
