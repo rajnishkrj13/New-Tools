@@ -157,7 +157,7 @@ function LineEditor({
         }
       }}
     >
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[10rem_minmax(12rem,1fr)_8rem_8rem_9rem]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2 lg:grid-cols-[10rem_minmax(12rem,1fr)_8rem_8rem_9rem]">
         <label className="block">
           <span className="label mb-1 block">Date</span>
           <input type="date" className={field('date')} aria-invalid={bad('date')} value={e.date ?? read.date} onChange={(ev) => onChange({ date: ev.target.value })} />
@@ -881,7 +881,7 @@ export default function BankStatementToTally(props: ToolProps) {
                     <option value="in">Money in</option>
                   </select>
                   <input className="field !min-h-9 py-1 text-sm" list="bank-ledgers" value={r.ledger} placeholder="Ledger" aria-label={`Rule ${k + 1}: ledger`} onChange={(e) => setRule(k, { ledger: e.target.value })} />
-                  <button type="button" className="h-9 text-lg leading-none text-ink-3 hover:text-ink" aria-label={`Remove rule ${k + 1}`} onClick={() => setRules(rules.filter((_, j) => j !== k))}>
+                  <button type="button" className="h-9 text-lg leading-none text-ink-3 hover:text-ink max-lg:h-11 max-lg:min-w-11" aria-label={`Remove rule ${k + 1}`} onClick={() => setRules(rules.filter((_, j) => j !== k))}>
                     ×
                   </button>
                 </div>
@@ -907,7 +907,7 @@ export default function BankStatementToTally(props: ToolProps) {
                 ...(editCount || show === 'edited' ? [['edited', `${addedLines.size ? 'Corrected or added' : 'Corrected'} (${editCount})`]] : []),
               ] as [Show, string][]
             ).map(([k, label]) => (
-              <button key={k} type="button" className={`border px-2.5 py-1 ${show === k ? 'border-ink bg-ink text-paper' : 'border-rule'}`} onClick={() => (setShow(k), setLimit(150))}>
+              <button key={k} type="button" className={`border px-2.5 py-1 max-lg:min-h-11 ${show === k ? 'border-ink bg-ink text-paper' : 'border-rule'}`} onClick={() => (setShow(k), setLimit(150))}>
                 {label}
               </button>
             ))}
@@ -1051,7 +1051,7 @@ export default function BankStatementToTally(props: ToolProps) {
 
           <SectionTitle n={3}>Tally XML</SectionTitle>
           <details className="mt-3 border border-rule px-3 py-2 text-[0.92rem]">
-            <summary className="cursor-pointer font-medium">Voucher types and numbers</summary>
+            <summary className="cursor-pointer font-medium max-lg:py-2.5">Voucher types and numbers</summary>
             <div className="mt-3 grid gap-3 sm:grid-cols-3">
               {KINDS.map((k) => (
                 <label key={k} className="block">

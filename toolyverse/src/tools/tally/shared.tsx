@@ -272,7 +272,7 @@ export function IssueList({ issues, vouchers, atLabel = 'Row' }: { issues: Issue
     <div className="mt-3">
       <div className="flex flex-wrap gap-2 text-sm">
         {(['all', 'error', 'warning'] as const).map((k) => (
-          <button key={k} type="button" className={`border px-2.5 py-1 ${show === k ? 'border-ink bg-ink text-paper' : 'border-rule'}`} onClick={() => setShow(k)}>
+          <button key={k} type="button" className={`border px-2.5 py-1 max-lg:min-h-11 ${show === k ? 'border-ink bg-ink text-paper' : 'border-rule'}`} onClick={() => setShow(k)}>
             {k === 'all' ? `All (${issues.length})` : k === 'error' ? `Errors (${issues.filter((x) => x.level === 'error').length})` : `Warnings (${issues.filter((x) => x.level === 'warning').length})`}
           </button>
         ))}

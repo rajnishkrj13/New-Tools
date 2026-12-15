@@ -51,7 +51,7 @@ export default function ConvertImage(props: ToolProps) {
             <span className="truncate">{f.name}</span>
             <span className="flex items-center gap-3">
               <span className="font-mono text-ink-3">{formatSize(f.size)}</span>
-              <button type="button" className="text-ink-3 hover:text-bad" aria-label={`Remove ${f.name}`} onClick={() => setFiles(files.filter((_, j) => j !== i))}>
+              <button type="button" className="text-ink-3 hover:text-bad max-lg:min-h-11 max-lg:min-w-11" aria-label={`Remove ${f.name}`} onClick={() => setFiles(files.filter((_, j) => j !== i))}>
                 ✕
               </button>
             </span>

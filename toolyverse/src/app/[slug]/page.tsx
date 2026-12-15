@@ -58,7 +58,7 @@ function Crumbs({ items }: { items: { name: string; href?: string }[] }) {
           <li key={c.name} className="flex gap-2">
             {i > 0 && <span aria-hidden="true">/</span>}
             {c.href ? (
-              <Link href={c.href} className="hover:text-ink">
+              <Link href={c.href} className="relative hover:text-ink before:absolute before:-inset-x-1 before:-inset-y-3.5 before:content-['']">
                 {c.name}
               </Link>
             ) : (

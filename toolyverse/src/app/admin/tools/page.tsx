@@ -24,7 +24,7 @@ export default async function AdminTools() {
                 <form key={t.slug} action={saveTool} className={`border bg-card p-4 ${s.enabled ? 'border-ink' : 'border-rule-2 opacity-80'}`}>
                   <input type="hidden" name="slug" value={t.slug} />
                   <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-                    <div className="min-w-[12rem] flex-1">
+                    <div className="min-w-0 flex-[1_1_12rem]">
                       <p className="label">№{toolNo(t)}</p>
                       <Link href={toolPath(t)} className="display text-[1.25rem] hover:text-signal">
                         {t.name}

@@ -13,8 +13,8 @@ export function SiteHeader({ viewer, announcement }: { viewer: Viewer; announcem
           {announcement}
         </div>
       ) : null}
-      <div className="mx-auto flex max-w-[1180px] items-center gap-6 px-4 py-3 sm:px-6 lg:gap-4 xl:gap-6">
-        <Link href="/" aria-label="Toolyverse home" className="shrink-0">
+      <div className="mx-auto flex max-w-[1180px] flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 min-[360px]:gap-x-6 sm:px-6 lg:flex-nowrap lg:gap-4 xl:gap-6">
+        <Link href="/" aria-label="Toolyverse home" className="flex min-h-11 shrink-0 items-center lg:block lg:min-h-0">
           <Logo />
         </Link>
         <nav aria-label="Tool categories" className="hidden flex-1 items-center gap-0.5 lg:flex">
@@ -28,25 +28,25 @@ export function SiteHeader({ viewer, announcement }: { viewer: Viewer; announcem
           {viewer ? (
             <>
               {isStaff(viewer.role) && (
-                <Link href="/admin" className="label rounded-xs border border-rule-2 px-2 py-1 !text-ink hover:border-ink">
+                <Link href="/admin" className="label inline-flex min-h-11 items-center rounded-xs border border-rule-2 px-2 py-1 !text-ink hover:border-ink lg:inline lg:min-h-0">
                   Admin
                 </Link>
               )}
-              <Link href="/account" className="hidden text-[0.93rem] font-medium text-ink-2 hover:text-ink sm:inline">
-                {viewer.name.split(' ')[0]}
+              <Link href="/account" className="hidden min-h-11 items-center text-[0.93rem] font-medium text-ink-2 hover:text-ink sm:inline-flex lg:inline lg:min-h-0">
+                <span className="max-lg:max-w-40 max-lg:truncate">{viewer.name.split(' ')[0]}</span>
               </Link>
               <form action={logout}>
-                <button className="text-[0.93rem] text-ink-3 hover:text-ink" type="submit">
+                <button className="min-h-11 px-1 text-[0.93rem] text-ink-3 hover:text-ink lg:min-h-0 lg:px-0" type="submit">
                   Log out
                 </button>
               </form>
             </>
           ) : (
             <>
-              <Link href="/login" className="px-2 text-[0.93rem] font-medium text-ink-2 hover:text-ink">
+              <Link href="/login" className="inline-flex min-h-11 items-center px-2 text-[0.93rem] font-medium text-ink-2 hover:text-ink lg:inline lg:min-h-0">
                 Log in
               </Link>
-              <Link href="/signup" className="btn !min-h-9 !px-3.5 text-[0.9rem]">
+              <Link href="/signup" className="btn !min-h-11 !px-3.5 text-[0.9rem] lg:!min-h-9">
                 Sign up free
               </Link>
             </>
@@ -54,9 +54,9 @@ export function SiteHeader({ viewer, announcement }: { viewer: Viewer; announcem
         </div>
       </div>
       {/* Until the row in the header above appears (lg); with md here, tablets had neither. */}
-      <nav aria-label="Tool categories" className="flex gap-1 overflow-x-auto border-t border-rule px-3 py-1.5 lg:hidden">
+      <nav aria-label="Tool categories" className="flex scroll-px-3 gap-1 overflow-x-auto overscroll-x-contain border-t border-rule px-3 py-1 lg:hidden">
         {CATEGORIES.map((c) => (
-          <Link key={c.id} href={categoryPath(c)} className="shrink-0 rounded-xs px-2.5 py-1 text-sm font-medium text-ink-2 hover:bg-paper-2">
+          <Link key={c.id} href={categoryPath(c)} className="inline-flex min-h-11 shrink-0 items-center rounded-xs px-2.5 text-sm font-medium whitespace-nowrap text-ink-2 hover:bg-paper-2">
             {c.name}
           </Link>
         ))}

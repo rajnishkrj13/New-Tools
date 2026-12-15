@@ -168,7 +168,7 @@ export default function WordToExcel(props: ToolProps) {
           )}
           {res.read.blocks.length > 0 && (
             <details className="mt-4">
-              <summary className="cursor-pointer text-sm underline">Text outside tables ({res.read.blocks.length})</summary>
+              <summary className="cursor-pointer text-sm underline max-lg:py-2.5">Text outside tables ({res.read.blocks.length})</summary>
               <div className="mt-2 max-h-72 overflow-y-auto border border-rule p-2 text-[0.88rem]" dir="auto">
                 {res.read.blocks.slice(0, 300).map((b, i) => (
                   <p key={i} dir="auto" className={b.kind === 'heading' ? 'mt-2 font-semibold' : b.kind === 'list' ? 'pl-4' : 'mt-1'}>

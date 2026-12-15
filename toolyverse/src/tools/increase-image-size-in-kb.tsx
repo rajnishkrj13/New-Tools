@@ -82,7 +82,7 @@ export default function IncreaseImageSize(props: ToolProps) {
   const before = fit ? fit.bytes.length - fit.padded : 0;
   return (
     <Bench>
-      <div className="grid gap-8 lg:grid-cols-[360px_1fr]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[360px_1fr]">
         <div className="space-y-5">
           <Field label="Make it at least (KB)">
             <div className="flex flex-wrap gap-2">

@@ -150,7 +150,7 @@ export default function PhotoWithNameAndDate(props: ToolProps) {
   const fit = made?.fit;
   return (
     <Bench>
-      <div className="grid gap-8 lg:grid-cols-[340px_1fr]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[340px_1fr]">
         <div className="space-y-5">
           <Field label="Name">
             <input className="field" value={name} onChange={(e) => setName(e.target.value)} placeholder="As in your application" autoComplete="name" maxLength={60} />
@@ -227,7 +227,7 @@ export default function PhotoWithNameAndDate(props: ToolProps) {
             <div className="bg-paper-2 p-3">
               <BlobImage blob={made?.blob ?? null} alt="The photo with name and date, as it will be saved" className="block h-auto w-[220px] max-w-full border border-ink" />
             </div>
-            <div className="min-w-[220px] flex-1 text-[0.92rem]" aria-live="polite">
+            <div className="min-w-0 flex-[1_1_220px] text-[0.92rem]" aria-live="polite">
               {made && (
                 <p className="font-mono">
                   {made.w} × {made.h} px · {formatSize(made.blob.size)} <span className="text-ink-3">({made.blob.size.toLocaleString('en-IN')} bytes)</span>

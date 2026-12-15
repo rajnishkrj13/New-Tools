@@ -64,13 +64,13 @@ export default function ChangeImageDpi(props: ToolProps) {
 
   return (
     <Bench>
-      <div className="grid gap-8 md:grid-cols-[minmax(0,260px)_1fr]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-8 md:grid-cols-[minmax(0,260px)_minmax(0,1fr)]">
         <div className="bg-paper-2 p-3">
           <BlobImage blob={file} alt={`The chosen image, ${file.name}`} className="mx-auto block max-h-[300px] w-auto max-w-full border border-ink" />
         </div>
         <div className="space-y-5">
           <div>
-            <p className="font-mono text-[0.95rem]">
+            <p className="font-mono text-[0.95rem] [overflow-wrap:anywhere]">
               {file.name} · {facts.format === 'png' ? 'PNG' : 'JPG'} · {facts.width} × {facts.height} px · {formatSize(bytes.length)}
             </p>
             <p className="mt-1 text-[0.92rem] text-ink-2">

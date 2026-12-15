@@ -110,7 +110,7 @@ export default function GstLateFeeCalculator(props: ToolProps) {
 
   return (
     <Bench>
-      <div className="grid gap-8 md:grid-cols-[1.1fr_1fr]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-8 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
         <div className="space-y-5">
           <div className="flex flex-wrap gap-3">
             <Segmented
@@ -277,7 +277,7 @@ export default function GstLateFeeCalculator(props: ToolProps) {
                         ))}
                   </dl>
                   <div className="mt-4 flex items-end justify-between gap-3">
-                    <div>
+                    <div className="min-w-0 [overflow-wrap:anywhere]">
                       <p className="label">{withInterest && interestTotal ? 'Late fee and interest' : 'Late fee'}</p>
                       <p className="display text-[2.4rem] tabular-nums">{whole(total)}</p>
                     </div>

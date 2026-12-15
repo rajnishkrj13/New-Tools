@@ -87,7 +87,7 @@ export default function ResizeImage(props: ToolProps) {
 
   return (
     <Bench>
-      <div className="grid gap-8 lg:grid-cols-[360px_1fr]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[360px_1fr]">
         <div className="space-y-5">
           <Segmented label="Unit" value={unit} onChange={changeUnit} options={[{ value: 'px', label: 'Pixels' }, { value: 'cm', label: 'cm' }, { value: 'pct', label: 'Percent' }]} />
           {unit === 'pct' ? (

@@ -94,6 +94,8 @@ body {
   font-size: 16px;
   line-height: 1.6;
   font-feature-settings: 'ss02';
+  /* A long file name, GSTIN or URL wraps at the edge of its box instead of widening the page. */
+  overflow-wrap: break-word;
 }
 
 ::selection {
@@ -203,6 +205,33 @@ textarea.field {
   background: var(--paper-2);
   border-color: var(--ink);
   color: var(--ink);
+}
+
+/*
+ * Phones and tablets (below the lg breakpoint, 64rem): buttons and one-line fields are at least
+ * 44 px tall for fingers, even where a tool makes them more compact for the desktop with
+ * !min-h-9 or !min-h-10. Doubled classes outrank those utilities in the same layer.
+ */
+@layer utilities {
+  @media (width < 64rem) {
+    .btn.btn,
+    input.field.field,
+    select.field.field {
+      min-height: 2.75rem !important;
+    }
+    /* Text-style action buttons keep their look and line height; only the area that takes a tap grows. */
+    button.underline {
+      position: relative;
+    }
+    button.underline::after {
+      content: '';
+      position: absolute;
+      inset: -0.75rem -0.25rem;
+    }
+    input[type='range'] {
+      min-height: 2.75rem;
+    }
+  }
 }
 
 /* The drop area for files: a dashed "tray". */

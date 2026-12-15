@@ -32,13 +32,13 @@ export default async function TypingResult({ searchParams }: Props) {
       <nav aria-label="Breadcrumb" className="label">
         <ol className="flex flex-wrap gap-x-2">
           <li>
-            <Link href="/" className="hover:text-ink">
+            <Link href="/" className="relative hover:text-ink before:absolute before:-inset-x-1 before:-inset-y-3.5 before:content-['']">
               Home
             </Link>
           </li>
           <li className="flex gap-2">
             <span aria-hidden="true">/</span>
-            <Link href="/typing-tools" className="hover:text-ink">
+            <Link href="/typing-tools" className="relative hover:text-ink before:absolute before:-inset-x-1 before:-inset-y-3.5 before:content-['']">
               Typing tools
             </Link>
           </li>

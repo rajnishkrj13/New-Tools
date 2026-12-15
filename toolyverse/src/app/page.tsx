@@ -96,13 +96,13 @@ export default async function Home() {
                 <ul className="mt-4 space-y-0.5 text-[0.92rem]">
                   {tools.slice(0, 4).map((t) => (
                     <li key={t.slug}>
-                      <Link href={toolPath(t)} className="inline-block py-[3px] underline decoration-rule-2 underline-offset-[3px] hover:decoration-ink">
+                      <Link href={toolPath(t)} className="inline-block py-2.5 underline decoration-rule-2 underline-offset-[3px] hover:decoration-ink lg:py-[3px]">
                         {t.name}
                       </Link>
                     </li>
                   ))}
                 </ul>
-                <Link href={categoryPath(c)} className="label mt-3 inline-flex min-h-6 items-center !text-ink hover:underline">
+                <Link href={categoryPath(c)} className="label mt-3 inline-flex min-h-11 items-center !text-ink hover:underline lg:min-h-6">
                   All {tools.length} →
                 </Link>
               </div>

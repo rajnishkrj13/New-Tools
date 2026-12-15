@@ -56,7 +56,7 @@ export default function TallyJournalEntryTemplates(props: ToolProps) {
   return (
     <div className="space-y-4">
       <Bench>
-        <div className="grid gap-3 sm:grid-cols-[1fr_12rem_9rem_10rem]">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2 md:grid-cols-[1fr_12rem_9rem_10rem]">
           <label className="block">
             <span className="label mb-1 block">Search templates</span>
             <input className="field" placeholder="rent, GST, TDS, EMI, depreciation…" value={q} onChange={(e) => setQ(e.target.value)} />
@@ -105,7 +105,7 @@ export default function TallyJournalEntryTemplates(props: ToolProps) {
               <button type="button" className="btn btn-ghost" onClick={() => download(new TextEncoder().encode(vouchersXml(vouchersOf(all.filter((t) => picked.has(t.id))), profileFor('prime'))), 'tally-template-entries.xml', XML_TYPE)}>
                 Tally XML
               </button>
-              <button type="button" className="text-sm underline" onClick={() => setPicked(new Set())}>
+              <button type="button" className="text-sm underline max-lg:min-h-11" onClick={() => setPicked(new Set())}>
                 Clear choice
               </button>
             </>
@@ -164,7 +164,7 @@ export default function TallyJournalEntryTemplates(props: ToolProps) {
                       <input className="field !min-h-9 py-1 text-right font-mono" inputMode="decimal" value={l.pct} onChange={(e) => upd({ pct: parseAmount(e.target.value) || 0 })} aria-label={`Percent ${i + 1}`} />
                     </td>
                     <td className="w-8">
-                      <button type="button" aria-label={`Remove line ${i + 1}`} className="text-ink-3 hover:text-bad" onClick={() => setEdit({ ...edit, lines: edit.lines.filter((_, k) => k !== i) })}>
+                      <button type="button" aria-label={`Remove line ${i + 1}`} className="text-ink-3 hover:text-bad max-lg:min-h-11 max-lg:min-w-11" onClick={() => setEdit({ ...edit, lines: edit.lines.filter((_, k) => k !== i) })}>
                         ✕
                       </button>
                     </td>
@@ -206,6 +206,7 @@ export default function TallyJournalEntryTemplates(props: ToolProps) {
               <div className="grid grid-cols-[1.5rem_1fr_auto] items-center gap-2 py-2.5">
                 <input
                   type="checkbox"
+                  className="max-lg:size-6"
                   aria-label={`Choose ${t.name}`}
                   checked={picked.has(t.id)}
                   onChange={(e) => {
@@ -215,13 +216,13 @@ export default function TallyJournalEntryTemplates(props: ToolProps) {
                     setPicked(n);
                   }}
                 />
-                <button type="button" className="text-left" onClick={() => setOpen(isOpen ? null : t.id)} aria-expanded={isOpen}>
+                <button type="button" className="text-left max-lg:min-h-11" onClick={() => setOpen(isOpen ? null : t.id)} aria-expanded={isOpen}>
                   <span className="font-semibold">{t.name}</span>
                   <span className="ml-2 text-sm text-ink-3">
                     {t.type} · {t.custom ? 'My template' : t.category}
                   </span>
                 </button>
-                <button type="button" className="text-sm underline" onClick={() => toCreator([t])}>
+                <button type="button" className="text-sm underline max-lg:min-h-11 max-lg:px-2" onClick={() => toCreator([t])}>
                   Use
                 </button>
               </div>
@@ -248,7 +249,7 @@ export default function TallyJournalEntryTemplates(props: ToolProps) {
                       {t.custom ? 'Edit' : 'Copy and change'}
                     </button>
                     {t.custom && (
-                      <button type="button" className="underline hover:text-bad" onClick={() => void saveMine(mine.filter((x) => x.id !== t.id))}>
+                      <button type="button" className="underline hover:text-bad max-lg:min-h-11" onClick={() => void saveMine(mine.filter((x) => x.id !== t.id))}>
                         Delete
                       </button>
                     )}

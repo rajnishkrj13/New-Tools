@@ -249,7 +249,7 @@ export default function TallyXmlExport(props: ToolProps) {
       </div>
       <XmlPreview xml={outXml} />
       <details className="mt-4">
-        <summary className="cursor-pointer text-sm underline">How to export other data from Tally</summary>
+        <summary className="cursor-pointer text-sm underline max-lg:py-2.5">How to export other data from Tally</summary>
         <div className="mt-2">{howTo}</div>
       </details>
     </Bench>

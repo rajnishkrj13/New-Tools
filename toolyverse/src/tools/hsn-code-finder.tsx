@@ -139,7 +139,7 @@ export default function HsnCodeFinder() {
                             {parents.map((p, i) => (
                               <span key={p.code}>
                                 {i > 0 && ' › '}
-                                <button type="button" className="hover:underline" title={`Show everything under ${p.code}`} onClick={() => ask(p.code)}>
+                                <button type="button" className="hover:underline max-lg:min-h-11" title={`Show everything under ${p.code}`} onClick={() => ask(p.code)}>
                                   {p.code}
                                 </button>{' '}
                                 {brief(p)}

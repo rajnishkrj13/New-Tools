@@ -144,7 +144,7 @@ export default function GstInvoiceGenerator(props: ToolProps) {
   };
 
   return (
-    <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
       <Bench className="print:hidden">
         <div className="grid gap-6 md:grid-cols-2">
           <PartyFields title="From (your business)" value={seller} onChange={setSeller} />
@@ -178,7 +178,7 @@ export default function GstInvoiceGenerator(props: ToolProps) {
                   ))}
                 </select>
                 {items.length > 1 && (
-                  <button type="button" className="col-span-6 justify-self-end text-sm text-ink-3 hover:text-bad" onClick={() => setItems(items.filter((_, j) => j !== i))}>
+                  <button type="button" className="col-span-6 justify-self-end text-sm text-ink-3 hover:text-bad max-lg:min-h-11 max-lg:px-2" onClick={() => setItems(items.filter((_, j) => j !== i))}>
                     Remove item
                   </button>
                 )}
@@ -281,7 +281,7 @@ export default function GstInvoiceGenerator(props: ToolProps) {
           </tbody>
         </table>
         <div className="mt-3 flex justify-end">
-          <table className="min-w-[260px] border-collapse">
+          <table className="min-w-[min(260px,100%)] border-collapse">
             <tbody>
               <tr>
                 <td className="py-0.5 pr-4">Taxable value</td>

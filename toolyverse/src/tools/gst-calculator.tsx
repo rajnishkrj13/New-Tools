@@ -30,7 +30,7 @@ export default function GstCalculator() {
 
   return (
     <Bench>
-      <div className="grid gap-8 md:grid-cols-[1fr_1fr]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="space-y-5">
           <Field label="Amount (₹)">
             <input className="field !text-[1.25rem] tabular-nums" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} aria-describedby="gst-mode" />
@@ -68,19 +68,19 @@ export default function GstCalculator() {
           </p>
         </div>
 
-        <div className="border-t border-ink pt-4 md:border-l md:border-t-0 md:pl-8 md:pt-0">
+        <div className="border-t border-ink pt-4 [overflow-wrap:anywhere] md:border-l md:border-t-0 md:pl-8 md:pt-0">
           {res ? (
             <>
               <dl className="font-mono text-[0.98rem]">
                 {rows.map(([k, v]) => (
-                  <div key={k} className="flex justify-between border-b border-dashed border-rule-2 py-2.5">
+                  <div key={k} className="flex justify-between gap-3 border-b border-dashed border-rule-2 py-2.5">
                     <dt className="text-ink-2">{k}</dt>
-                    <dd className="tabular-nums">{rupees(v)}</dd>
+                    <dd className="min-w-0 text-right tabular-nums">{rupees(v)}</dd>
                   </div>
                 ))}
               </dl>
-              <div className="mt-4 flex items-end justify-between">
-                <div>
+              <div className="mt-4 flex items-end justify-between gap-3">
+                <div className="min-w-0">
                   <p className="label">{mode === 'add' ? 'Price including GST' : 'Price you entered'}</p>
                   <p className="display text-[2.4rem] tabular-nums">{rupees(res.total)}</p>
                 </div>

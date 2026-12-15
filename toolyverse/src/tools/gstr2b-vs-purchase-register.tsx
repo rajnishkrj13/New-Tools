@@ -471,7 +471,7 @@ export default function Gstr2bVsPurchaseRegister(props: ToolProps) {
                   </span>
                   {many ? (
                     <details className="border border-rule bg-card">
-                      <summary className="cursor-pointer px-2 py-1.5">{cols.length ? cols.map((c) => books.reg.columns[c]).join(' + ') : 'Not in the register'}</summary>
+                      <summary className="cursor-pointer px-2 py-1.5 max-lg:py-2.5">{cols.length ? cols.map((c) => books.reg.columns[c]).join(' + ') : 'Not in the register'}</summary>
                       <div className="max-h-52 overflow-auto border-t border-rule px-2 py-1">
                         {books.reg.columns.map((h, c) => (
                           <label key={c} className="flex items-center gap-2 py-0.5">
@@ -835,7 +835,7 @@ export default function Gstr2bVsPurchaseRegister(props: ToolProps) {
                           </button>
                           {f && (
                             <details className="mt-1">
-                              <summary className="cursor-pointer underline">Message for {f.lines.length === 1 ? '1 bill' : `${f.lines.length} bills`}</summary>
+                              <summary className="cursor-pointer underline max-lg:py-2.5">Message for {f.lines.length === 1 ? '1 bill' : `${f.lines.length} bills`}</summary>
                               <pre className="mt-1 max-w-[34rem] whitespace-pre-wrap border border-rule bg-card p-2 font-sans text-[0.82rem]">{f.text}</pre>
                               <button type="button" className="btn mt-1 !py-1" onClick={() => void copy(f.text, s.gstin)}>
                                 {copied === s.gstin ? 'Copied' : 'Copy message'}

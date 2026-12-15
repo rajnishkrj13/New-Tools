@@ -210,7 +210,7 @@ export default function QrCodeGenerator(props: ToolProps) {
             <legend className="label mb-2">What should the code open?</legend>
             <div className="flex flex-wrap gap-1.5">
               {QUICK.map((t) => (
-                <button key={t} type="button" onClick={() => setType(t)} aria-pressed={type === t} className={`min-h-9 border px-3 text-[0.88rem] ${type === t ? 'border-ink bg-ink text-paper' : 'border-rule-2 bg-card hover:border-ink'}`}>
+                <button key={t} type="button" onClick={() => setType(t)} aria-pressed={type === t} className={`min-h-11 border px-3 text-[0.88rem] lg:min-h-9 ${type === t ? 'border-ink bg-ink text-paper' : 'border-rule-2 bg-card hover:border-ink'}`}>
                   {typeDef(t).label}
                 </button>
               ))}
@@ -476,7 +476,7 @@ export default function QrCodeGenerator(props: ToolProps) {
 function Panel({ title, open, children }: { title: string; open?: boolean; children: ReactNode }) {
   return (
     <details className="group mt-4 border-t border-rule pt-3" open={open}>
-      <summary className="label flex cursor-pointer list-none items-center gap-2 py-1 select-none">
+      <summary className="label flex min-h-11 cursor-pointer list-none items-center gap-2 py-1 select-none lg:min-h-0">
         <span className="inline-block w-3 transition-transform group-open:rotate-90" aria-hidden="true">
           ›
         </span>
@@ -770,7 +770,7 @@ function Batch({ style, first = false }: { style: QrStyle; first?: boolean }) {
     </section>
   ) : (
     <details className="group mt-8 border-t border-rule pt-4">
-      <summary className="label flex cursor-pointer list-none items-center gap-2 select-none">
+      <summary className="label flex min-h-11 cursor-pointer list-none items-center gap-2 select-none lg:min-h-0">
         <span className="inline-block w-3 transition-transform group-open:rotate-90" aria-hidden="true">
           ›
         </span>

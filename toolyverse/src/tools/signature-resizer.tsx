@@ -138,7 +138,7 @@ export default function SignatureResizer(props: ToolProps) {
   const fit = made?.fit;
   return (
     <Bench>
-      <div className="grid gap-8 lg:grid-cols-[340px_1fr]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[340px_1fr]">
         <div className="space-y-5">
           <Group label="What it is" hint="Sets the size and KB below to common values; change them to match your form.">
             <Segmented label="What it is" value={kind?.id ?? 'custom'} onChange={choose} options={[...KINDS.map((k) => ({ value: k.id, label: k.label })), { value: 'custom', label: 'Other' }]} />
@@ -195,10 +195,10 @@ export default function SignatureResizer(props: ToolProps) {
             <CropBox cropper={cropper} ratio={ratio} alt="The signature photo, with the frame that chooses the part to keep" />
           </div>
           <div className="mt-5 flex flex-wrap items-start gap-5">
-            <div className="bg-paper-2 p-3" style={{ width: made ? Math.min(made.w * 2, 480) + 24 : 200 }}>
+            <div className="max-w-full bg-paper-2 p-3" style={{ width: made ? Math.min(made.w * 2, 480) + 24 : 200 }}>
               <BlobImage blob={made?.blob ?? null} alt="The result, shown enlarged" className="block h-auto w-full border border-ink" />
             </div>
-            <div className="min-w-[220px] flex-1 text-[0.92rem]" aria-live="polite">
+            <div className="min-w-0 flex-[1_1_220px] text-[0.92rem]" aria-live="polite">
               {made && (
                 <p className="font-mono">
                   {made.w} × {made.h} px · {formatSize(made.blob.size)} <span className="text-ink-3">({made.blob.size.toLocaleString('en-IN')} bytes)</span>

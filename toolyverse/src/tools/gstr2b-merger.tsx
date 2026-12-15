@@ -44,7 +44,7 @@ function Zone({ label, hint, multiple, onFiles, children }: { label: string; hin
       }}
     >
       <div className="flex flex-wrap items-center gap-4">
-        <p className="min-w-[220px] flex-1 text-[0.9rem] text-ink-2">{hint}</p>
+        <p className="min-w-0 flex-[1_1_220px] text-[0.9rem] text-ink-2">{hint}</p>
         <button type="button" className="btn" onClick={() => input.current?.click()}>
           {label}
         </button>
@@ -381,7 +381,7 @@ export default function Gstr2bMerger(props: ToolProps) {
                           <Chip tone={st.tone}>{st.text}</Chip>
                         </td>
                         <td>
-                          <button type="button" className="text-ink-3 hover:text-bad" aria-label={`Remove ${p.filename}`} onClick={() => (setFiles(files.filter((x) => x.id !== f.id)), setResult(null))}>
+                          <button type="button" className="text-ink-3 hover:text-bad max-lg:min-h-11 max-lg:min-w-11" aria-label={`Remove ${p.filename}`} onClick={() => (setFiles(files.filter((x) => x.id !== f.id)), setResult(null))}>
                             ✕
                           </button>
                         </td>

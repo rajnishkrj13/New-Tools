@@ -367,7 +367,7 @@ export default function TallyJournalEntryExcel(props: ToolProps) {
         const errs = check.issues.filter((x) => x.voucher === i && x.level === 'error');
         return (
           <section key={v.id} className="border border-ink bg-card" aria-label={`Voucher ${v.number || i + 1}`}>
-            <div className="grid gap-2 border-b border-rule bg-paper-2 p-3 sm:grid-cols-[9.5rem_9rem_8rem_1fr_9.5rem]">
+            <div className="grid grid-cols-[minmax(0,1fr)] gap-2 border-b border-rule bg-paper-2 p-3 sm:grid-cols-2 md:grid-cols-[9.5rem_9rem_8rem_1fr_9.5rem]">
               <label className="block">
                 <span className="label mb-0.5 block">Date</span>
                 <input type="date" className="field !min-h-9 py-1" value={v.date} onChange={(e) => set(v.id, { date: e.target.value })} />
@@ -424,7 +424,7 @@ export default function TallyJournalEntryExcel(props: ToolProps) {
                         <input className="field !min-h-9 py-1" value={l.bill} placeholder="INV-101" onChange={(e) => setLine(v.id, j, { bill: e.target.value })} aria-label={`Bill reference, line ${j + 1}`} />
                       </td>
                       <td className="pr-2 text-center">
-                        <button type="button" className="text-ink-3 hover:text-bad" aria-label={`Remove line ${j + 1}`} onClick={() => set(v.id, { lines: v.lines.length > 1 ? v.lines.filter((_, k) => k !== j) : [blankLine()] })}>
+                        <button type="button" className="text-ink-3 hover:text-bad max-lg:min-h-11 max-lg:min-w-11" aria-label={`Remove line ${j + 1}`} onClick={() => set(v.id, { lines: v.lines.length > 1 ? v.lines.filter((_, k) => k !== j) : [blankLine()] })}>
                           ✕
                         </button>
                       </td>
@@ -463,7 +463,7 @@ export default function TallyJournalEntryExcel(props: ToolProps) {
                 </tfoot>
               </table>
             </div>
-            <div className="grid gap-2 border-t border-rule p-3 sm:grid-cols-[1fr_auto]">
+            <div className="grid grid-cols-[minmax(0,1fr)] gap-2 border-t border-rule p-3 sm:grid-cols-[1fr_auto]">
               <label className="block">
                 <span className="label mb-0.5 block">Narration</span>
                 <textarea className="field min-h-[2.5rem] py-1.5" rows={1} value={v.narration} onChange={(e) => set(v.id, { narration: e.target.value })} />
@@ -475,7 +475,7 @@ export default function TallyJournalEntryExcel(props: ToolProps) {
                 <button type="button" className="underline" onClick={() => (setSaving(v.id), setSaveName(v.narration.replace(/^being\s+/i, '').slice(0, 50)))}>
                   Save as template
                 </button>
-                <button type="button" className="underline hover:text-bad" onClick={() => setList((cur) => (cur.length > 1 ? cur.filter((x) => x.id !== v.id) : [newVoucher({ number: 'JV-001' })]))}>
+                <button type="button" className="underline hover:text-bad max-lg:min-h-11" onClick={() => setList((cur) => (cur.length > 1 ? cur.filter((x) => x.id !== v.id) : [newVoucher({ number: 'JV-001' })]))}>
                   Delete
                 </button>
               </div>

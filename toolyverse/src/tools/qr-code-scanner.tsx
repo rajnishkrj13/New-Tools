@@ -319,7 +319,7 @@ function Result({ f }: { f: Found }) {
       </div>
       {c.kind === 'upi' && <p className="mt-2 text-[0.8rem] text-ink-3">“Pay with a UPI app” works on a phone with GPay, PhonePe, Paytm or BHIM installed.</p>}
       <details className="mt-3 text-[0.85rem]">
-        <summary className="cursor-pointer text-ink-3">Exactly what the code holds</summary>
+        <summary className="cursor-pointer text-ink-3 max-lg:py-2.5">Exactly what the code holds</summary>
         <pre className="mt-1 max-h-48 overflow-auto whitespace-pre-wrap break-all border border-rule bg-paper-2 p-2 font-mono text-[0.8rem]">{f.text}</pre>
       </details>
       <p className="mt-2 text-[0.8rem] text-ink-3">

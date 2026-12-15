@@ -49,7 +49,7 @@ export default function PdfEditor(props: ToolProps) {
           PDF Editor{props.maxMb ? ` · files up to ${props.maxMb} MB` : ''}
           {!props.signedIn && props.memberMaxMb && props.maxMb && props.memberMaxMb > props.maxMb ? ` (${props.memberMaxMb} MB with a free account)` : ''}
         </span>
-        <button type="button" className="label !text-paper hover:underline" onClick={() => setFull(!full)}>
+        <button type="button" className="label !text-paper hover:underline max-lg:min-h-11 max-lg:px-2" onClick={() => setFull(!full)}>
           {full ? 'Exit full screen' : 'Full screen'}
         </button>
       </div>

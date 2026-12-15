@@ -56,7 +56,7 @@ export default function CompressImage(props: ToolProps) {
   const saved = result ? 1 - result.blob.size / file.size : 0;
   return (
     <Bench>
-      <div className="grid gap-8 lg:grid-cols-[360px_1fr]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[360px_1fr]">
         <div className="space-y-5">
           <Segmented label="How to compress" value={mode} onChange={setMode} options={[{ value: 'target', label: 'To a size' }, { value: 'quality', label: 'By quality' }]} />
           {mode === 'target' ? (

@@ -32,7 +32,7 @@ export function SavedPages({ pages }: { pages: [path: string, name: string][] })
         {saved.map(([path, name]) => (
           <li key={path}>
             {/* A plain link: the service worker answers it from the saved copy. */}
-            <a href={path}>{name}</a>
+            <a href={path} className="inline-block py-2.5 lg:py-0">{name}</a>
           </li>
         ))}
       </ul>

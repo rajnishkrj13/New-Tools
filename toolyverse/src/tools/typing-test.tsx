@@ -278,7 +278,7 @@ function TestSetup(p: {
         <label className="flex flex-wrap items-center gap-3">
           <span className="label">Exam format</span>
           <select
-            className="field !w-auto"
+            className="field !w-auto max-w-full"
             value={p.examId}
             onChange={(e) => {
               const v = e.target.value as ExamId | '';
@@ -435,7 +435,7 @@ function Drills({ texts, progress, onStart, onWeak }: { texts: Texts; progress: 
       </div>
       <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {texts.drills.map((d) => (
-          <li key={d.id} className="flex flex-col border border-rule bg-card p-4">
+          <li key={d.id} className="flex min-w-0 flex-col border border-rule bg-card p-4">
             <p className="display text-[1.2rem]" lang={lang}>
               {d.name}
             </p>
@@ -483,7 +483,7 @@ function Keywords({ texts, progress, onStart }: { texts: Texts; progress: Progre
   const toggle = (w: string) => setPicked((p) => (p.includes(w) ? p.filter((x) => x !== w) : [...p, w]));
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_300px]">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[1fr_300px]">
       <div>
         <div className="flex flex-wrap gap-1.5" role="group" aria-label="Keyword categories">
           {names.map((n) => (
@@ -495,7 +495,7 @@ function Keywords({ texts, progress, onStart }: { texts: Texts; progress: Progre
                 setCategory(n);
                 setSearch('');
               }}
-              className={`border px-2.5 py-1 text-[0.88rem] ${!q && category === n ? 'border-ink bg-ink text-paper' : 'border-rule bg-card hover:border-ink'}`}
+              className={`border px-2.5 py-1 text-[0.88rem] max-lg:min-h-11 ${!q && category === n ? 'border-ink bg-ink text-paper' : 'border-rule bg-card hover:border-ink'}`}
             >
               {n.replace('Hindi Vocabulary: ', '')}
             </button>
@@ -510,7 +510,7 @@ function Keywords({ texts, progress, onStart }: { texts: Texts; progress: Progre
               type="button"
               aria-pressed={picked.includes(w)}
               onClick={() => toggle(w)}
-              className={`border px-2 py-1 text-[0.92rem] ${picked.includes(w) ? 'border-signal bg-[color-mix(in_srgb,var(--signal)_12%,var(--card))]' : 'border-rule bg-card hover:border-ink'}`}
+              className={`border px-2 py-1 text-[0.92rem] max-lg:min-h-11 ${picked.includes(w) ? 'border-signal bg-[color-mix(in_srgb,var(--signal)_12%,var(--card))]' : 'border-rule bg-card hover:border-ink'}`}
             >
               {w}
             </button>

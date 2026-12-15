@@ -36,7 +36,7 @@ export function Drop({ accept, title, hint, onFiles, extra }: { accept: string; 
         if (e.dataTransfer.files.length) onFiles(Array.from(e.dataTransfer.files));
       }}
     >
-      <div className="min-w-[240px] flex-1">
+      <div className="min-w-0 flex-[1_1_240px]">
         <p className="display text-[1.2rem]">{title}</p>
         <p className="text-[0.88rem] text-ink-3">{hint}</p>
       </div>
@@ -113,7 +113,7 @@ export function ReturnFiles({ rets, expected, onRemove }: { rets: Ret[]; expecte
                   )}
                 </td>
                 <td>
-                  <button type="button" className="text-ink-3 hover:text-bad" aria-label={`Remove ${r.file}`} onClick={() => onRemove(i)}>
+                  <button type="button" className="text-ink-3 hover:text-bad max-lg:min-h-11 max-lg:min-w-11" aria-label={`Remove ${r.file}`} onClick={() => onRemove(i)}>
                     ✕
                   </button>
                 </td>

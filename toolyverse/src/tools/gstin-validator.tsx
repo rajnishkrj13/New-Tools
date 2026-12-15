@@ -39,16 +39,16 @@ export default function GstinValidator() {
           </div>
           <ul className="mt-2 border-t border-ink">
             {results.map((r, i) => (
-              <li key={`${r.gstin}-${i}`} className="grid gap-x-6 gap-y-1 border-b border-rule py-3 sm:grid-cols-[12rem_1fr]">
-                <div className="flex items-center gap-2">
+              <li key={`${r.gstin}-${i}`} className="grid grid-cols-[minmax(0,1fr)] gap-x-6 gap-y-1 border-b border-rule py-3 sm:grid-cols-[12rem_1fr]">
+                <div className="flex min-w-0 items-center gap-2">
                   <span
-                    className="inline-flex h-5 w-5 items-center justify-center text-[0.75rem] font-bold text-white"
+                    className="inline-flex h-5 w-5 shrink-0 items-center justify-center text-[0.75rem] font-bold text-white"
                     style={{ background: r.valid ? 'var(--ok)' : 'var(--bad)' }}
                     aria-label={r.valid ? 'Valid' : 'Not valid'}
                   >
                     {r.valid ? '✓' : '!'}
                   </span>
-                  <span className="font-mono">{r.gstin || r.input}</span>
+                  <span className="min-w-0 font-mono [overflow-wrap:anywhere]">{r.gstin || r.input}</span>
                 </div>
                 {r.valid ? (
                   <dl className="grid grid-cols-[auto_1fr] gap-x-3 text-[0.92rem]">
