@@ -4,7 +4,11 @@ import { useState } from 'react';
 import { countText } from '@/lib/calc/text';
 import { Bench } from './kit';
 
-const mins = (m: number) => (m < 1 ? `${Math.max(0, Math.round(m * 60))} sec` : `${Math.floor(m)} min ${Math.round((m % 1) * 60)} sec`);
+// Whole seconds first, so 59.6 sec shows as 1m 0s, not 0m 60s.
+const mins = (m: number) => {
+  const t = Math.max(0, Math.round(m * 60));
+  return t < 60 ? `${t}s` : `${Math.floor(t / 60)}m ${t % 60}s`;
+};
 
 export default function WordCounter() {
   const [text, setText] = useState('');
@@ -17,10 +21,11 @@ export default function WordCounter() {
     ['Sentences', n.format(c.sentences)],
     ['Paragraphs', n.format(c.paragraphs)],
     ['Reading time', mins(c.readingMinutes)],
+    ['Speaking time', mins(c.speakingMinutes)],
   ];
   return (
     <Bench>
-      <dl className="grid grid-cols-2 border-l border-t border-ink sm:grid-cols-3 lg:grid-cols-6" aria-live="polite">
+      <dl className="grid grid-cols-2 border-l border-t border-ink sm:grid-cols-4 lg:grid-cols-7" aria-live="polite">
         {stats.map(([k, v]) => (
           <div key={k} className="border-b border-r border-ink px-3 py-2.5">
             <dt className="label">{k}</dt>
