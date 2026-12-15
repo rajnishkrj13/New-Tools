@@ -67,7 +67,7 @@ function PartyFields({ title, value, onChange }: { title: string; value: Party; 
           <select className="field" value={value.state} onChange={set('state')}>
             {states.map(([c, n]) => (
               <option key={c} value={c}>
-                {c} Â· {n}
+                {c} · {n}
               </option>
             ))}
           </select>
@@ -225,8 +225,8 @@ export default function GstInvoiceGenerator(props: ToolProps) {
             <p className="whitespace-pre-line">{seller.address}</p>
             {seller.gstin && <p>GSTIN: <b className="font-mono">{seller.gstin}</b></p>}
             <p>
-              {GST_STATES[seller.state]} ({seller.state}){seller.phone ? ` Â· ${seller.phone}` : ''}
-              {seller.email ? ` Â· ${seller.email}` : ''}
+              {GST_STATES[seller.state]} ({seller.state}){seller.phone ? ` · ${seller.phone}` : ''}
+              {seller.email ? ` · ${seller.email}` : ''}
             </p>
           </div>
           <div className="text-right">
