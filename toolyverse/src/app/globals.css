@@ -91,11 +91,25 @@ body {
   background: var(--paper);
   color: var(--ink);
   font-family: var(--font-sans);
-  font-size: 16px;
+  /* 1rem, not 16px: the same at the default size, and it follows a reader who sets larger text. */
+  font-size: 1rem;
   line-height: 1.6;
   font-feature-settings: 'ss02';
   /* A long file name, GSTIN or URL wraps at the edge of its box instead of widening the page. */
   overflow-wrap: break-word;
+}
+
+/*
+ * With large text (200% on a phone) a grid's lone column, or a fieldset, would size itself to its
+ * longest word and push past the screen. A grid-cols-* utility still sets real columns over this.
+ */
+@layer base {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  fieldset {
+    min-width: 0;
+  }
 }
 
 ::selection {

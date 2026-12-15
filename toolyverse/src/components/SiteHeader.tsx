@@ -24,7 +24,7 @@ export function SiteHeader({ viewer, announcement }: { viewer: Viewer; announcem
             </Link>
           ))}
         </nav>
-        <div className="ml-auto flex shrink-0 items-center gap-2 whitespace-nowrap">
+        <div className="ml-auto flex max-w-full shrink-0 flex-wrap items-center gap-2 whitespace-nowrap max-[14rem]:whitespace-normal">
           {viewer ? (
             <>
               {isStaff(viewer.role) && (
@@ -46,7 +46,7 @@ export function SiteHeader({ viewer, announcement }: { viewer: Viewer; announcem
               <Link href="/login" className="inline-flex min-h-11 items-center px-2 text-[0.93rem] font-medium text-ink-2 hover:text-ink lg:inline lg:min-h-0">
                 Log in
               </Link>
-              <Link href="/signup" className="btn !min-h-11 !px-3.5 text-[0.9rem] lg:!min-h-9">
+              <Link href="/signup" className="btn !min-h-11 !px-3.5 text-center text-[0.9rem] lg:!min-h-9">
                 Sign up free
               </Link>
             </>

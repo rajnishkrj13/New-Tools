@@ -13,7 +13,10 @@ export function LogoMark({ size = 28 }: { size?: number }) {
 export function Logo() {
   return (
     <span className="flex items-center gap-2">
-      <LogoMark />
+      {/* With very large text (about 200% on a small phone) the word alone fits; the mark steps aside. */}
+      <span className="contents max-[14rem]:hidden">
+        <LogoMark />
+      </span>
       {/* 24 px makes the wordmark "large text" for contrast rules, so the red "verse" (4:1) passes. */}
       <span className="display text-[1.5rem] font-bold tracking-tight">
         Tooly<span className="text-signal">verse</span>

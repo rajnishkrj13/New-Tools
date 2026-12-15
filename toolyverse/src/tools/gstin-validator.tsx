@@ -51,7 +51,7 @@ export default function GstinValidator() {
                   <span className="min-w-0 font-mono [overflow-wrap:anywhere]">{r.gstin || r.input}</span>
                 </div>
                 {r.valid ? (
-                  <dl className="grid grid-cols-[auto_1fr] gap-x-3 text-[0.92rem]">
+                  <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 text-[0.92rem]">
                     <dt className="text-ink-3">State</dt>
                     <dd>
                       {r.state} ({r.gstin.slice(0, 2)})

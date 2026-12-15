@@ -203,7 +203,7 @@ export default function TallyJournalEntryTemplates(props: ToolProps) {
           const isOpen = open === t.id;
           return (
             <div key={t.id} className="border-b border-rule">
-              <div className="grid grid-cols-[1.5rem_1fr_auto] items-center gap-2 py-2.5">
+              <div className="grid grid-cols-[1.5rem_minmax(0,1fr)_auto] items-center gap-2 py-2.5">
                 <input
                   type="checkbox"
                   className="max-lg:size-6"

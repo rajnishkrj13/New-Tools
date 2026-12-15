@@ -216,7 +216,7 @@ export default function QrCodeGenerator(props: ToolProps) {
               ))}
               <select
                 aria-label="More QR code types"
-                className={`field !min-h-9 !w-auto !py-0 text-[0.88rem] ${QUICK.includes(type) ? '' : '!border-ink font-medium'}`}
+                className={`field !min-h-9 !w-auto max-w-full !py-0 text-[0.88rem] ${QUICK.includes(type) ? '' : '!border-ink font-medium'}`}
                 value={QUICK.includes(type) ? '' : type}
                 onChange={(e) => e.target.value && setType(e.target.value as QrType)}
               >
@@ -510,7 +510,7 @@ function Colour({ label, value, onChange, disabled }: { label: string; value: st
       <span className="flex items-center gap-2">
         <input type="color" value={value} disabled={disabled} onChange={(e) => onChange(e.target.value)} className="h-10 w-12 cursor-pointer border border-ink bg-card p-0.5" aria-label={`${label} picker`} />
         <input
-          className="field !w-28 font-mono text-[0.88rem]"
+          className="field !w-28 min-w-0 font-mono text-[0.88rem]"
           value={text}
           disabled={disabled}
           maxLength={7}

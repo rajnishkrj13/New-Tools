@@ -74,7 +74,7 @@ export default function UnitConverter() {
           const mine = u.id === from.id;
           const text = mine ? source.text : source.text.trim() && Number.isFinite(value) ? tidy(convert(value, from, u)) : '';
           return (
-            <label key={u.id} className="grid grid-cols-[minmax(0,1fr)_11rem] items-center gap-3 border-b border-rule pb-3">
+            <label key={u.id} className="grid grid-cols-[minmax(0,1fr)_11rem] items-center max-[18rem]:grid-cols-[minmax(0,1fr)] gap-3 border-b border-rule pb-3">
               <span>
                 <span className="block text-[0.95rem] font-medium">{u.label}</span>
                 {u.note && <span className="block text-[0.78rem] text-ink-3">{u.note}</span>}

@@ -9,7 +9,7 @@ export function ToolList({ tools, members }: { tools: Tool[]; members?: Set<stri
         const cat = categoryById.get(t.category)!;
         return (
           <li key={t.slug} className="border-b border-rule">
-            <Link href={toolPath(t)} className="group grid grid-cols-[3.2rem_1fr_auto] items-baseline gap-x-3 py-3.5 sm:grid-cols-[4rem_15rem_1fr_auto]">
+            <Link href={toolPath(t)} className="group grid grid-cols-[3.2rem_minmax(0,1fr)_auto] items-baseline gap-x-3 py-3.5 sm:grid-cols-[4rem_15rem_1fr_auto]">
               <span className="label tabular-nums" style={{ color: `var(--${t.category})` }}>
                 №{toolNo(t)}
               </span>

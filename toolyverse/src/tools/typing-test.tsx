@@ -376,7 +376,7 @@ function Levels({ lang, ready, progress, highlight, onStart }: { lang: Lang; rea
           const open = unlocked(progress, lang, LEVELS, l.id);
           return (
             <li key={l.id} className={`flex flex-col border bg-card p-4 ${highlight === l.id ? 'border-ink' : 'border-rule'}`}>
-              <p className="flex items-baseline justify-between gap-2">
+              <p className="flex items-baseline justify-between gap-2 max-[18rem]:flex-wrap max-[18rem]:gap-y-0">
                 <span className="display text-[1.25rem]">
                   <span className="text-ink-3">{i + 1}.</span> {l.name}
                 </span>

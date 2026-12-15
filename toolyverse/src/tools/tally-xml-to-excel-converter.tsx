@@ -118,7 +118,7 @@ export default function TallyXmlToExcel(props: ToolProps) {
           <p className="mt-1 text-sm text-ink-2">These parts of the XML have no column of their own. They are listed on the &ldquo;Not converted&rdquo; sheet so nothing goes missing without notice; single values are on &ldquo;Other fields&rdquo;.</p>
           <ul className="mt-2 divide-y divide-rule border border-rule text-sm">
             {read.unsupported.map((u) => (
-              <li key={u.path} className="grid grid-cols-[1fr_4rem] gap-2 px-3 py-1.5">
+              <li key={u.path} className="grid grid-cols-[minmax(0,1fr)_4rem] gap-2 px-3 py-1.5">
                 <span className="font-mono">{u.path}</span>
                 <span className="text-right">{u.count}×</span>
               </li>

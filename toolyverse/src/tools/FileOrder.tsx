@@ -12,7 +12,7 @@ export function FileOrder({ files, onChange }: { files: File[]; onChange: (f: Fi
   return (
     <ol className="border-t border-ink" aria-label="Files, in order">
       {files.map((f, i) => (
-        <li key={`${f.name}-${f.size}-${i}`} className="grid grid-cols-[2rem_1fr_auto] items-center gap-3 border-b border-rule py-2">
+        <li key={`${f.name}-${f.size}-${i}`} className="grid grid-cols-[2rem_minmax(0,1fr)_auto] items-center gap-3 border-b border-rule py-2">
           <span className="label tabular-nums">{String(i + 1).padStart(2, '0')}</span>
           <span className="min-w-0">
             <span className="block truncate text-[0.95rem] font-medium" title={f.name}>

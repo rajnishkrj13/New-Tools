@@ -39,7 +39,7 @@ export function Sections({ sections }: { sections: Section[] }) {
                 const at = item.indexOf(': ');
                 const label = at > 0 && at < 40 ? item.slice(0, at) : null;
                 return (
-                  <li key={item.slice(0, 40)} className="grid grid-cols-[1rem_1fr] gap-2 text-ink-2">
+                  <li key={item.slice(0, 40)} className="grid grid-cols-[1rem_minmax(0,1fr)] gap-2 text-ink-2">
                     <span className="mt-[0.6rem] h-1.5 w-1.5 bg-signal" aria-hidden="true" />
                     <span>
                       {label && <b className="font-semibold text-ink">{label}: </b>}

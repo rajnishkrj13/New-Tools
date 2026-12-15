@@ -289,7 +289,7 @@ function Result({ f }: { f: Found }) {
         <p className="display text-[1.15rem]">{c.title}</p>
         <span className="text-[0.8rem] text-ink-3">{f.source}</span>
       </div>
-      <dl className="mt-2 grid grid-cols-[minmax(7rem,max-content)_1fr] gap-x-4 gap-y-1 text-[0.92rem]">
+      <dl className="mt-2 grid grid-cols-[minmax(7rem,max-content)_minmax(0,1fr)] gap-x-4 gap-y-1 text-[0.92rem]">
         {c.fields.map(([k, v], i) => (
           <div key={i} className="contents">
             <dt className="text-ink-3">{k}</dt>

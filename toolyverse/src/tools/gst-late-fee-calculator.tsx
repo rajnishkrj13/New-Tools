@@ -195,13 +195,13 @@ export default function GstLateFeeCalculator(props: ToolProps) {
           {withInterest && (
             <fieldset>
               <legend className="label mb-1">Tax paid in cash with the late return (for interest)</legend>
-              <div className="grid grid-cols-[minmax(5.5rem,auto)_1fr_1fr] items-center gap-x-2 gap-y-1.5 text-[0.9rem]">
-                <span />
+              <div className="grid grid-cols-[minmax(5.5rem,auto)_minmax(0,1fr)_minmax(0,1fr)] items-center gap-x-2 gap-y-1.5 text-[0.9rem] max-[18rem]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+                <span className="max-[18rem]:hidden" />
                 <span className="text-[0.78rem] text-ink-3">Paid in cash (₹)</span>
                 <span className="text-[0.78rem] text-ink-3">Already in cash ledger (₹)</span>
                 {heads.map((h) => (
                   <div key={h.key} className="contents">
-                    <span className="text-ink-2">{h.label}</span>
+                    <span className="text-ink-2 max-[18rem]:col-span-2">{h.label}</span>
                     <input
                       className={`field !min-h-10 tabular-nums ${Number.isNaN(h.paid) ? '!border-bad' : ''}`}
                       inputMode="decimal"
@@ -248,14 +248,14 @@ export default function GstLateFeeCalculator(props: ToolProps) {
               {days > 0 && (
                 <>
                   <dl className="mt-4 font-mono text-[0.88rem]">
-                    <div className="flex justify-between gap-3 border-b border-dashed border-rule-2 py-2">
+                    <div className="flex justify-between gap-3 border-b border-dashed border-rule-2 py-2 max-[18rem]:flex-wrap max-[18rem]:gap-y-0">
                       <dt className="text-ink-2">
                         Late fee: {whole(fee.perDay)} × {days} day{days === 1 ? '' : 's'}
                         {fee.uncapped > fee.cap && <span className="block text-[0.8rem] text-ink-3">capped at {whole(fee.cap)}{nil ? ' for a nil return' : ` for turnover ${TURNOVER_LABEL[tv]}`}, reached on day {fee.capReachedOn}</span>}
                       </dt>
                       <dd className="tabular-nums">{whole(fee.total)}</dd>
                     </div>
-                    <div className="flex justify-between gap-3 border-b border-dashed border-rule-2 py-1.5 pl-3 text-[0.85rem] text-ink-3">
+                    <div className="flex justify-between gap-3 border-b border-dashed border-rule-2 py-1.5 pl-3 max-[18rem]:flex-wrap max-[18rem]:gap-y-0 text-[0.85rem] text-ink-3">
                       <dt>CGST + SGST/UTGST</dt>
                       <dd className="tabular-nums">
                         {whole(fee.cgst)} + {whole(fee.sgst)}
@@ -265,7 +265,7 @@ export default function GstLateFeeCalculator(props: ToolProps) {
                       heads
                         .filter((h) => h.base > 0)
                         .map((h) => (
-                          <div key={h.key} className="flex justify-between gap-3 border-b border-dashed border-rule-2 py-2">
+                          <div key={h.key} className="flex justify-between gap-3 border-b border-dashed border-rule-2 py-2 max-[18rem]:flex-wrap max-[18rem]:gap-y-0">
                             <dt className="text-ink-2">
                               Interest on {h.label}
                               <span className="block text-[0.8rem] text-ink-3">

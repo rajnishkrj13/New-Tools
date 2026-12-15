@@ -44,7 +44,7 @@ export default function PdfEditor(props: ToolProps) {
 
   return (
     <div className={full ? 'fixed inset-0 z-50 flex flex-col bg-paper' : 'border border-ink'}>
-      <div className="flex items-center justify-between gap-3 border-b border-ink bg-ink px-3 py-1.5 text-paper">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 border-b border-ink bg-ink px-3 py-1.5 text-paper">
         <span className="label !text-paper">
           PDF Editor{props.maxMb ? ` · files up to ${props.maxMb} MB` : ''}
           {!props.signedIn && props.memberMaxMb && props.maxMb && props.memberMaxMb > props.maxMb ? ` (${props.memberMaxMb} MB with a free account)` : ''}

@@ -170,7 +170,7 @@ export default function TallyXmlConverter(props: ToolProps) {
             <span className="label">Rename voucher types (blank keeps the name)</span>
             <div className="mt-1 grid gap-1 sm:grid-cols-2">
               {typeCounts.map(([t]) => (
-                <label key={t} className="grid grid-cols-[10rem_1fr] items-center gap-2 text-sm">
+                <label key={t} className="grid grid-cols-[10rem_minmax(0,1fr)] items-center gap-2 text-sm">
                   <span className="truncate">{t}</span>
                   <input className="field !min-h-8 py-0.5" placeholder={t} value={types[t] ?? ''} onChange={(e) => setTypes({ ...types, [t]: e.target.value })} />
                 </label>
@@ -185,7 +185,7 @@ export default function TallyXmlConverter(props: ToolProps) {
       <input className="field !min-h-9 mt-2 max-w-xs py-1 text-sm" placeholder="Filter ledgers…" value={filter} onChange={(e) => setFilter(e.target.value)} aria-label="Filter ledgers" />
       <div className="mt-2 max-h-72 overflow-y-auto border border-rule">
         {shownLedgers.slice(0, 500).map((n) => (
-          <label key={n} className="grid grid-cols-[1fr_1fr] items-center gap-2 border-b border-rule px-2 py-1 text-sm last:border-b-0">
+          <label key={n} className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-center gap-2 border-b border-rule px-2 py-1 text-sm last:border-b-0">
             <span className="truncate" title={n}>
               {n}
             </span>

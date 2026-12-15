@@ -146,7 +146,7 @@ export function LedgerMasters({ vouchers, known, company }: { vouchers: Voucher[
         <>
           <div className="mt-2 max-h-64 overflow-y-auto">
             {list.map((l) => (
-              <div key={l.name} className="grid grid-cols-[1fr_14rem] items-center gap-2 border-b border-rule py-1 text-sm">
+              <div key={l.name} className="grid grid-cols-[minmax(0,1fr)_14rem] items-center gap-2 border-b border-rule py-1 text-sm">
                 <span className="truncate" title={l.name}>
                   {l.name}
                 </span>
@@ -279,7 +279,7 @@ export function IssueList({ issues, vouchers, atLabel = 'Row' }: { issues: Issue
       </div>
       <ul className="mt-2 max-h-[22rem] divide-y divide-rule overflow-y-auto border border-rule text-[0.9rem]">
         {list.slice(0, limit).map((x, i) => (
-          <li key={i} className="grid grid-cols-[4.5rem_1fr] gap-2 px-3 py-1.5">
+          <li key={i} className="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-2 px-3 py-1.5">
             <span className="label" style={{ color: x.level === 'error' ? 'var(--bad)' : 'var(--warn)' }}>
               {x.level}
             </span>

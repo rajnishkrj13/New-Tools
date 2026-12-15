@@ -182,7 +182,7 @@ export default function ExcelToTallyXml(props: ToolProps) {
       </div>
       <div className="mt-3 grid gap-x-4 gap-y-2 sm:grid-cols-2 lg:grid-cols-3">
         {FIELDS.map((f) => (
-          <label key={f.key} className="grid grid-cols-[9.5rem_1fr] items-center gap-2 text-sm">
+          <label key={f.key} className="grid grid-cols-[9.5rem_minmax(0,1fr)] items-center gap-2 text-sm">
             <span className={f.key === 'ledger' ? 'font-semibold' : ''}>{f.label}</span>
             <select className="field !min-h-9 py-1 text-sm" value={mapping[f.key]} onChange={(e) => setMapping({ ...mapping, [f.key as FieldKey]: Number(e.target.value) })}>
               <option value={-1}>— not in this file —</option>

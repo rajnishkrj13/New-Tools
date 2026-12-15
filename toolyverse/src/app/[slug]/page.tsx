@@ -261,7 +261,7 @@ async function ToolPage({ tool }: { tool: Tool }) {
           <h2>{tool.lang === 'hi' ? 'कैसे इस्तेमाल करें' : `How to use ${tool.name}`}</h2>
           <ol className="mt-4 space-y-3">
             {tool.steps.map((s, i) => (
-              <li key={s} className="grid grid-cols-[2.2rem_1fr] gap-2">
+              <li key={s} className="grid grid-cols-[2.2rem_minmax(0,1fr)] gap-2">
                 <span className="display text-[1.4rem] leading-none text-signal">{i + 1}</span>
                 <span className="text-ink-2">{s}</span>
               </li>

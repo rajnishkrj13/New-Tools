@@ -49,7 +49,7 @@ export default function AgeCalculator() {
                 ['Total days', n.format(d.totalDays)],
                 ['Next birthday', `${nb.date.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}, ${nb.weekday} (${nb.days ? `in ${nb.days} ${unit(nb.days, 'day')}` : 'today'})`],
               ].map(([k, v]) => (
-                <div key={k} className="flex justify-between gap-4 border-b border-dashed border-rule-2 py-1.5">
+                <div key={k} className="flex justify-between gap-4 border-b border-dashed border-rule-2 py-1.5 max-[18rem]:flex-wrap max-[18rem]:gap-y-0">
                   <dt className="text-ink-2">{k}</dt>
                   <dd className="text-right">{v}</dd>
                 </div>

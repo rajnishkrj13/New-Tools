@@ -254,7 +254,7 @@ export function ReturnConverter({ cfg, props }: { cfg: ConverterConfig; props: T
           <Section title="How it works">
             <ol className="space-y-2">
               {cfg.how.map((t, i) => (
-                <li key={t} className="grid grid-cols-[1.8rem_1fr] gap-2 text-ink-2">
+                <li key={t} className="grid grid-cols-[1.8rem_minmax(0,1fr)] gap-2 text-ink-2">
                   <span className="display text-[1.2rem] leading-none text-signal">{i + 1}</span>
                   {t}
                 </li>

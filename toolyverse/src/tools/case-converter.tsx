@@ -34,7 +34,7 @@ export default function CaseConverter() {
           Remove extra spaces
         </button>
       </div>
-      <div className="mt-4 flex gap-2">
+      <div className="mt-4 flex flex-wrap gap-2">
         <button type="button" className="btn" onClick={() => copy(text)}>
           {copied ? 'Copied' : 'Copy text'}
         </button>
