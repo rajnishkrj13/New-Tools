@@ -195,7 +195,7 @@ export const CATEGORIES: Category[] = [
     mark: 'Gs',
     blurb: 'Calculate GST, make invoices, convert GSTR-1 and 3B to Excel, reconcile returns and input tax credit.',
     title: 'GST Tools – Calculator, Invoice, GSTR-1/3B Excel, Reconcile',
-    description: 'Free GST tools: calculator, GSTIN checker, invoice maker, GSTR-1/3B PDF to Excel, GSTR-1 vs 3B and GSTR-2B vs purchase register reconciliation. Nothing uploaded.',
+    description: 'Free GST tools: calculator, GSTIN checker, invoice maker, GSTR-1/3B PDF to Excel, GSTR-1 vs 3B and GSTR-2B vs purchase register reconciliation. No upload.',
     intro:
       'Tools for the GST work that comes up every day and at year end: tax on a price, checking a GSTIN, a clean tax invoice, and turning a year of GSTR-1, GSTR-3B and GSTR-2B files into checked, reconciled Excel workbooks. Returns are read in your browser and never uploaded.',
     sections: [
@@ -233,7 +233,7 @@ export const CATEGORIES: Category[] = [
     mark: 'Ty',
     blurb: 'Journal entries in Excel, Excel to Tally XML, Tally XML to Excel, import checks and templates.',
     title: 'Tally Journal Entry Generator – Excel, XML Import & Export',
-    description: 'Create Tally journal entries in Excel, convert Excel to Tally XML and Tally XML to Excel, check XML before import, and use 100+ templates. Free, nothing uploaded.',
+    description: 'Make Tally journal entries in Excel, convert Excel to Tally XML and Tally XML to Excel, check XML before import, use 100+ templates. Free, no upload.',
     intro:
       'Everything between a spreadsheet and Tally in one place: write vouchers in an Excel-style sheet, turn any Excel or XML into Tally import files, open Tally exports in Excel, check a file before importing it, and start from more than a hundred ready accounting entries. All the tools work on files in your browser, for TallyPrime and Tally.ERP 9; nothing is uploaded and nothing connects to your Tally.',
     sections: [
