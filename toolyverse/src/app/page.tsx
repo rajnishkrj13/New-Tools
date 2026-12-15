@@ -88,7 +88,7 @@ export default async function Home() {
                 <span className="absolute right-0 top-0 h-1.5 w-16" style={{ background: `var(--${c.id})` }} aria-hidden="true" />
                 <CategoryGlyph id={c.id} />
                 <h3 className="display mt-4 text-[1.6rem]">
-                  <Link href={categoryPath(c)} className="hover:text-signal">
+                  <Link href={categoryPath(c)} className="hover:text-signal max-lg:relative max-lg:before:absolute max-lg:before:inset-x-0 max-lg:before:-inset-y-1.5 max-lg:before:content-['']">
                     {c.name}
                   </Link>
                 </h3>
