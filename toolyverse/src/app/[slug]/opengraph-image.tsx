@@ -5,6 +5,8 @@ export const alt = 'Toolyverse';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
+const HINDI = /[ऀ-ॿ]/;
+
 const ACCENT: Record<string, string> = { pdf: '#c0402b', image: '#2a6a8a', gst: '#2c6a45', convert: '#8a5d16', typing: '#8a3b6a' };
 
 /** The picture shown when a tool or drawer is shared on WhatsApp, X or LinkedIn. */
@@ -12,8 +14,15 @@ export default async function Image({ params }: { params: Promise<{ slug: string
   const { slug } = await params;
   const tool = toolBySlug.get(slug);
   const cat = tool ? categoryById.get(tool.category) : categoryBySlug.get(slug);
-  const title = tool?.h1 ?? cat?.name ?? 'Toolyverse';
-  const line = tool?.short ?? cat?.blurb ?? '';
+  let title = tool?.h1 ?? cat?.name ?? 'Toolyverse';
+  let line = tool?.short ?? cat?.blurb ?? '';
+  // The picture renderer cannot shape Hindi (the ि sign and half letters come out in the wrong
+  // place), so pictures with Hindi text use the tool's English name and its English twin's line.
+  if (tool && HINDI.test(title + line)) {
+    const twin = toolBySlug.get(tool.alternates?.['en-IN']?.replace(/^\//, '') ?? '');
+    title = tool.name;
+    if (HINDI.test(line)) line = twin && !HINDI.test(twin.short) ? twin.short : '';
+  }
   const accent = ACCENT[cat?.id ?? 'pdf'];
   return new ImageResponse(
     (
