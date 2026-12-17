@@ -51,3 +51,7 @@ next-env.d.ts
 /public/ort
 /public/models
 /public/licenses
+
+# Playwright (npm run test:layout)
+/test-results
+/playwright-report

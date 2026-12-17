@@ -38,8 +38,7 @@ export function ToolSearch({ items }: { items: Item[] }) {
         onChange={(e) => setQ(e.target.value)}
         placeholder="e.g. compress pdf, photo under 50 kb, gst 18%"
         className="field !min-h-[3.25rem] !border-ink !text-[1.05rem]"
-        aria-controls="tool-search-results"
-      />
+        aria-controls={q.trim() ? 'tool-search-results' : undefined}      />
       {q.trim() && (
         <ul id="tool-search-results" className="absolute inset-x-0 top-full z-20 mt-1 border border-ink bg-card shadow-[4px_4px_0_var(--ink)]">
           {results.length ? (
